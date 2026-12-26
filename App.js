@@ -1,17 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  Alert,
+  SafeAreaView, ScrollView, StyleSheet, Text, TextInput,
+  TouchableOpacity, View, Alert, ActivityIndicator,
 } from 'react-native';
 import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from 'expo-speech-recognition';
+import {
+  auth, isFirebaseConfigured,
+  createEmailAccount, signInWithEmail, sendPasswordReset, signOutUser,
+  subscribeToAuth,
+} from './src/firebase';
 
 const LANGUAGES = [
   { label: 'தமிழ்', code: 'ta-IN' },
@@ -20,30 +20,79 @@ const LANGUAGES = [
 ];
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
   const [language, setLanguage] = useState('ta-IN');
   const [recognizing, setRecognizing] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [message, setMessage] = useState('மொழியைத் தேர்ந்தெடுத்து பேசத் தொடங்குங்கள்.');
 
+  useEffect(() => subscribeToAuth((nextUser) => {
+    setUser(nextUser);
+    setAuthReady(true);
+  }), []);
+
   useSpeechRecognitionEvent('start', () => {
     setRecognizing(true);
     setMessage('கேட்கிறது... பேசுங்கள்.');
   });
-
   useSpeechRecognitionEvent('end', () => {
     setRecognizing(false);
     setMessage('குரல் பதிவு முடிந்தது.');
   });
-
   useSpeechRecognitionEvent('result', (event) => {
     const spokenText = event.results?.[0]?.transcript ?? '';
     if (spokenText) setTranscript(spokenText);
   });
-
   useSpeechRecognitionEvent('error', (event) => {
     setRecognizing(false);
     setMessage(event.message || 'குரலை அடையாளம் காண முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');
   });
+
+  const handleAuth = async () => {
+    if (!isFirebaseConfigured) {
+      Alert.alert('Login setup தேவை', 'Email Login-ஐ இயக்க Firebase project உருவாக்கி அதன் config-ஐ பாதுகாப்பாக சேர்க்க வேண்டும். அதை அடுத்த கட்டத்தில் அமைப்போம்.');
+      return;
+    }
+    if (!email.trim() || !password) {
+      Alert.alert('விவரங்கள் தேவை', 'Email மற்றும் Password இரண்டையும் உள்ளிடுங்கள்.');
+      return;
+    }
+    setBusy(true);
+    try {
+      if (authMode === 'signup') await createEmailAccount(email.trim(), password);
+      else await signInWithEmail(email.trim(), password);
+    } catch (error) {
+      Alert.alert('Login பிரச்சினை', friendlyAuthError(error.code));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleReset = async () => {
+    if (!email.trim()) {
+      Alert.alert('Email தேவை', 'Password reset link பெற உங்கள் Email-ஐ உள்ளிடுங்கள்.');
+      return;
+    }
+    if (!isFirebaseConfigured) {
+      Alert.alert('Setup தேவை', 'முதலில் Firebase Email Authentication அமைக்க வேண்டும்.');
+      return;
+    }
+    setBusy(true);
+    try {
+      await sendPasswordReset(email.trim());
+      Alert.alert('Email அனுப்பப்பட்டது', 'Password reset link உங்கள் Email-க்கு அனுப்பப்பட்டது.');
+      setAuthMode('login');
+    } catch (error) {
+      Alert.alert('பிரச்சினை', friendlyAuthError(error.code));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const startListening = async () => {
     try {
@@ -55,10 +104,7 @@ export default function App() {
       }
       setTranscript('');
       ExpoSpeechRecognitionModule.start({
-        lang: language,
-        interimResults: true,
-        continuous: false,
-        addsPunctuation: true,
+        lang: language, interimResults: true, continuous: false, addsPunctuation: true,
       });
     } catch (error) {
       setRecognizing(false);
@@ -66,91 +112,164 @@ export default function App() {
     }
   };
 
-  const showComingSoon = (feature) => {
-    Alert.alert(feature, 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.');
-  };
+  if (!authReady) {
+    return <SafeAreaView style={styles.safeArea}><View style={styles.loading}>
+      <ActivityIndicator size="large" color="#13A879" />
+      <Text style={styles.status}>தயாராகிறது...</Text>
+    </View></SafeAreaView>;
+  }
+
+  if (!user) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView contentContainerStyle={styles.authContainer} keyboardShouldPersistTaps="handled">
+          <Text style={styles.logo}>🎙️</Text>
+          <Text style={styles.title}>Voice Entry AI</Text>
+          <Text style={styles.subtitle}>உங்கள் Smart Data Entry Assistant</Text>
+          <View style={styles.authCard}>
+            <Text style={styles.authTitle}>
+              {authMode === 'signup' ? 'Create Account' : 'Welcome Back'}
+            </Text>
+            <Text style={styles.fieldLabel}>Email</Text>
+            <TextInput
+              style={styles.input}
+              value={email}
+              onChangeText={setEmail}
+              placeholder="உங்கள் email"
+              placeholderTextColor="#8190A5"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              textContentType="emailAddress"
+            />
+            {authMode !== 'reset' && <>
+              <Text style={styles.fieldLabel}>Password</Text>
+              <TextInput
+                style={styles.input}
+                value={password}
+                onChangeText={setPassword}
+                placeholder="குறைந்தது 6 எழுத்துகள்"
+                placeholderTextColor="#8190A5"
+                secureTextEntry
+                autoCapitalize="none"
+                textContentType={authMode === 'signup' ? 'newPassword' : 'password'}
+              />
+            </>}
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={[styles.primaryButton, busy && styles.disabledButton]}
+              onPress={authMode === 'reset' ? handleReset : handleAuth}
+              disabled={busy}
+            >
+              {busy ? <ActivityIndicator color="#FFFFFF" /> :
+                <Text style={styles.primaryButtonText}>
+                  {authMode === 'signup' ? 'Create Account' : authMode === 'reset' ? 'Send Reset Link' : 'Login'}
+                </Text>}
+            </TouchableOpacity>
+            {authMode === 'login' && (
+              <TouchableOpacity onPress={() => setAuthMode('reset')} style={styles.textButton}>
+                <Text style={styles.linkText}>Forgot Password?</Text>
+              </TouchableOpacity>
+            )}
+            <View style={styles.switchRow}>
+              <Text style={styles.switchText}>
+                {authMode === 'signup' ? 'ஏற்கெனவே account உள்ளதா? ' : 'புதியவரா? '}
+              </Text>
+              <TouchableOpacity onPress={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setPassword(''); }}>
+                <Text style={styles.linkText}>{authMode === 'signup' ? 'Login' : 'Create Account'}</Text>
+              </TouchableOpacity>
+            </View>
+            {authMode === 'reset' && (
+              <TouchableOpacity onPress={() => setAuthMode('login')} style={styles.textButton}>
+                <Text style={styles.linkText}>Back to Login</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+          {!isFirebaseConfigured && (
+            <Text style={styles.setupNote}>
+              Login சேவையை இயக்குவதற்கான பாதுகாப்பான Firebase அமைப்பு அடுத்த கட்டத்தில் இணைக்கப்படும்.
+            </Text>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.logo}>🎙️</Text>
-          <Text style={styles.title}>Voice Entry AI</Text>
-          <Text style={styles.subtitle}>Speak • Scan • Enter • Convert</Text>
+        <View style={styles.topRow}>
+          <View>
+            <Text style={styles.title}>Voice Entry AI</Text>
+            <Text style={styles.subtitle}>{user.email}</Text>
+          </View>
+          <TouchableOpacity onPress={() => signOutUser()} style={styles.logoutButton}>
+            <Text style={styles.logoutText}>Logout</Text>
+          </TouchableOpacity>
         </View>
-
+        <Text style={styles.logo}>🎙️</Text>
         <Text style={styles.sectionTitle}>குரல் மொழி / Voice Language</Text>
         <View style={styles.languageRow}>
           {LANGUAGES.map((item) => (
-            <TouchableOpacity
-              key={item.code}
-              accessibilityRole="button"
-              style={[styles.languageButton, language === item.code && styles.languageSelected]}
-              onPress={() => setLanguage(item.code)}
-            >
-              <Text style={[styles.languageText, language === item.code && styles.languageTextSelected]}>
-                {item.label}
-              </Text>
+            <TouchableOpacity key={item.code} style={[styles.languageButton, language === item.code && styles.languageSelected]} onPress={() => setLanguage(item.code)}>
+              <Text style={[styles.languageText, language === item.code && styles.languageTextSelected]}>{item.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
-
-        <TouchableOpacity
-          accessibilityRole="button"
-          style={[styles.voiceButton, recognizing && styles.stopButton]}
-          onPress={recognizing ? () => ExpoSpeechRecognitionModule.stop() : startListening}
-        >
-          <Text style={styles.voiceButtonText}>
-            {recognizing ? '⏹  Stop Listening' : '🎤  Speak Now'}
-          </Text>
+        <TouchableOpacity style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={recognizing ? () => ExpoSpeechRecognitionModule.stop() : startListening}>
+          <Text style={styles.voiceButtonText}>{recognizing ? '⏹  Stop Listening' : '🎤  Speak Now'}</Text>
         </TouchableOpacity>
-
         <Text style={styles.status}>{message}</Text>
-
         <View style={styles.transcriptCard}>
           <Text style={styles.transcriptTitle}>Recognized Text / கண்டறிந்த உரை</Text>
-          <Text style={styles.transcript}>
-            {transcript || 'நீங்கள் பேசும் வார்த்தைகள் இங்கே தோன்றும்...'}
-          </Text>
+          <Text style={styles.transcript}>{transcript || 'நீங்கள் பேசும் வார்த்தைகள் இங்கே தோன்றும்...'}</Text>
         </View>
-
-        <TouchableOpacity
-          accessibilityRole="button"
-          style={styles.actionButton}
-          onPress={() => showComingSoon('📷 Scan Paper Form')}
-        >
-          <Text style={styles.actionButtonText}>📷  Scan Paper Form</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          accessibilityRole="button"
-          style={styles.actionButton}
-          onPress={() => showComingSoon('📄 Documents & Files')}
-        >
-          <Text style={styles.actionButtonText}>📄  Documents & Files</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          accessibilityRole="button"
-          style={styles.actionButton}
-          onPress={() => showComingSoon('📊 Excel & Word')}
-        >
-          <Text style={styles.actionButtonText}>📊  Excel & Word</Text>
-        </TouchableOpacity>
-
+        <TouchableOpacity style={styles.actionButton} onPress={() => Alert.alert('📷 Scan Paper Form', 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.')}><Text style={styles.actionButtonText}>📷  Scan Paper Form</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.actionButton} onPress={() => Alert.alert('📄 Documents & Files', 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.')}><Text style={styles.actionButtonText}>📄  Documents & Files</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.actionButton} onPress={() => Alert.alert('📊 Excel & Word', 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.')}><Text style={styles.actionButtonText}>📊  Excel & Word</Text></TouchableOpacity>
         <Text style={styles.footer}>Your Smart Data Entry Assistant</Text>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+function friendlyAuthError(code) {
+  const errors = {
+    'auth/invalid-email': 'Email முகவரி சரியாக இல்லை.',
+    'auth/user-not-found': 'இந்த Email-க்கு account இல்லை.',
+    'auth/wrong-password': 'Password தவறாக உள்ளது.',
+    'auth/invalid-credential': 'Email அல்லது Password சரிபார்க்கவும்.',
+    'auth/email-already-in-use': 'இந்த Email ஏற்கெனவே பதிவு செய்யப்பட்டுள்ளது.',
+    'auth/weak-password': 'குறைந்தது 6 எழுத்துகள் கொண்ட Password பயன்படுத்துங்கள்.',
+    'auth/network-request-failed': 'Internet connection சரிபார்க்கவும்.',
+    'auth/too-many-requests': 'பலமுறை முயற்சி செய்துள்ளீர்கள். சிறிது நேரம் கழித்து முயற்சிக்கவும்.',
+  };
+  return errors[code] || 'மீண்டும் முயற்சிக்கவும்.';
+}
+
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#101827' },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  authContainer: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
+  authCard: { width: '100%', backgroundColor: '#1B2940', borderRadius: 18, padding: 22, marginTop: 28 },
+  authTitle: { color: '#FFFFFF', fontSize: 24, fontWeight: 'bold', marginBottom: 22, textAlign: 'center' },
+  fieldLabel: { color: '#D5DEEA', fontSize: 15, marginBottom: 8, marginTop: 10 },
+  input: { width: '100%', backgroundColor: '#101827', borderWidth: 1, borderColor: '#52627A', borderRadius: 12, padding: 15, color: '#FFFFFF', fontSize: 16 },
+  primaryButton: { backgroundColor: '#13A879', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 22 },
+  disabledButton: { opacity: 0.65 },
+  primaryButtonText: { color: '#FFFFFF', fontSize: 17, fontWeight: 'bold' },
+  textButton: { alignItems: 'center', padding: 14 },
+  linkText: { color: '#8FE0C2', fontWeight: 'bold' },
+  switchRow: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: 12 },
+  switchText: { color: '#D5DEEA' },
+  setupNote: { color: '#AAB6C8', textAlign: 'center', lineHeight: 21, marginTop: 18 },
   container: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 25 },
-  header: { alignItems: 'center', marginBottom: 28 },
-  logo: { fontSize: 65 },
-  title: { color: '#FFFFFF', fontSize: 32, fontWeight: 'bold', marginTop: 10 },
-  subtitle: { color: '#AAB6C8', marginTop: 10 },
+  topRow: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
+  logoutButton: { backgroundColor: '#24344D', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10 },
+  logoutText: { color: '#FFFFFF', fontWeight: '600' },
+  logo: { fontSize: 65, textAlign: 'center', marginBottom: 12 },
+  title: { color: '#FFFFFF', fontSize: 30, fontWeight: 'bold', textAlign: 'center' },
+  subtitle: { color: '#AAB6C8', marginTop: 8, textAlign: 'center' },
   sectionTitle: { color: '#FFFFFF', fontSize: 16, fontWeight: '600', marginBottom: 12 },
   languageRow: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   languageButton: { borderWidth: 1, borderColor: '#52627A', paddingVertical: 10, paddingHorizontal: 17, borderRadius: 12 },
