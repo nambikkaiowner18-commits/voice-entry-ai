@@ -430,10 +430,18 @@ export default function App() {
             </TouchableOpacity>
           ))}
         </View>
-        <TouchableOpacity style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={recognizing ? () => ExpoSpeechRecognitionModule.stop() : startListening}>
+        <TouchableOpacity style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={listeningEnabled ? stopListening : startListening}>
           <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹  Stop Voice Mode' : '🎤  Start Voice Mode'}</Text>
         </TouchableOpacity>
         <Text style={styles.status}>{message}</Text>
+        {listeningEnabled && <View style={styles.voiceControls}>
+          <TouchableOpacity style={styles.smallControl} onPress={listeningPaused ? resumeListening : pauseListening}>
+            <Text style={styles.smallControlText}>{listeningPaused ? '▶ Resume' : 'Ⅱ Pause'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.smallControl, styles.stopSmallControl]} onPress={stopListening}>
+            <Text style={styles.smallControlText}>■ Stop</Text>
+          </TouchableOpacity>
+        </View>}
         <View style={styles.transcriptCard}>
           <Text style={styles.transcriptTitle}>Recognized Text / கண்டறிந்த உரை</Text>
           <Text style={styles.transcript}>{transcript || 'நீங்கள் பேசும் வார்த்தைகள் இங்கே தோன்றும்...'}</Text>
