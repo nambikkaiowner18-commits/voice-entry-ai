@@ -87,7 +87,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       val target = getFocusedFieldInfo() ?: return false
       val targetPackage = target["appPackage"].orEmpty()
       if (targetPackage.isBlank()) return false
-      if (target["viewId"].orEmpty().isBlank() && target["hint"].orEmpty().isBlank()) return false
+      if (target["viewId"].orEmpty().isBlank()) return false
       pendingInsertTarget = target
       pendingInsertValue = value
       pendingInsertAt = System.currentTimeMillis()
@@ -106,16 +106,6 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       pendingInsertAt = 0L
     }
 
-    fun insertIntoFocusedField(value: String): Boolean {
-      val service = activeService ?: return false
-      val root = service.rootInActiveWindow ?: return false
-      val node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
-      if (!node.isEditable || node.isPassword || !node.isEnabled || !node.isVisibleToUser) return false
-      val args = android.os.Bundle().apply {
-        putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
-      }
-      return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
-    }
   }
 
   override fun onServiceConnected() {
@@ -170,12 +160,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
           clearPendingInsert()
         } else if (eventPackage == pendingTarget["appPackage"]) {
           val targetViewId = pendingTarget["viewId"].orEmpty()
-          val targetHint = pendingTarget["hint"].orEmpty()
-          val stableMatch = if (targetViewId.isNotBlank()) {
-            viewId == targetViewId
-          } else {
-            targetHint.isNotBlank() && hint == targetHint
-          }
+          val stableMatch = targetViewId.isNotBlank() && viewId == targetViewId
           if (stableMatch) {
             val args = android.os.Bundle().apply {
               putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, pendingValue)
