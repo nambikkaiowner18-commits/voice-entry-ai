@@ -598,49 +598,96 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.topRow}>
-          <View>
-            <Text style={styles.title}>Voice Entry AI</Text>
-            <Text style={styles.subtitle}>{user.email}</Text>
+      <ScrollView contentContainerStyle={styles.homeContainer} showsVerticalScrollIndicator={false}>
+        <View style={styles.homeHeader}>
+          <View style={styles.brandMark}><Text style={styles.brandMarkText}>V</Text></View>
+          <View style={styles.homeHeaderText}>
+            <Text style={styles.brandEyebrow}>YOUR PERSONAL AI ASSISTANT</Text>
+            <Text style={styles.homeGreeting}>வணக்கம்!</Text>
           </View>
-          <TouchableOpacity onPress={handleSignOut} style={styles.logoutButton}>
-            <Text style={styles.logoutText}>Logout</Text>
+          <TouchableOpacity onPress={handleSignOut} style={styles.profileButton} accessibilityLabel="Logout">
+            <Text style={styles.profileButtonText}>↗</Text>
           </TouchableOpacity>
         </View>
-        <Text style={styles.logo}>🎙️</Text>
-        <Text style={styles.sectionTitle}>குரல் மொழி / Voice Language</Text>
-        <View style={styles.languageRow}>
-          {LANGUAGES.map((item) => (
-            <TouchableOpacity key={item.code} style={[styles.languageButton, language === item.code && styles.languageSelected]} onPress={() => setLanguage(item.code)}>
-              <Text style={[styles.languageText, language === item.code && styles.languageTextSelected]}>{item.label}</Text>
-            </TouchableOpacity>
-          ))}
+        <View style={styles.heroCard}>
+          <View style={styles.heroGlow} />
+          <Text style={styles.heroEyebrow}>VOICE ENTRY AI</Text>
+          <Text style={styles.heroTitle}>சொல்லுங்கள்.{"\n"}நாங்கள் நிரப்புகிறோம்.</Text>
+          <Text style={styles.heroSubtitle}>Speak naturally. Fill forms smarter.</Text>
+          <View style={styles.languagePanel}>
+            <Text style={styles.languageLabel}>VOICE LANGUAGE</Text>
+            <View style={styles.languageRow}>
+              {LANGUAGES.map((item) => (
+                <TouchableOpacity key={item.code} style={[styles.languageButton, language === item.code && styles.languageSelected]} onPress={() => setLanguage(item.code)}>
+                  <Text style={[styles.languageText, language === item.code && styles.languageTextSelected]}>{item.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+          <TouchableOpacity style={[styles.heroMicButton, listeningEnabled && styles.heroMicActive]} onPress={listeningEnabled ? stopListening : startListening}>
+            <Text style={styles.heroMicIcon}>{listeningEnabled ? '■' : '🎙️'}</Text>
+            <Text style={styles.heroMicText}>{listeningEnabled ? 'STOP VOICE MODE' : 'START VOICE MODE'}</Text>
+          </TouchableOpacity>
+          <Text style={styles.heroStatus}>{message}</Text>
+          {listeningEnabled && (
+            <View style={styles.voiceControls}>
+              <TouchableOpacity style={styles.smallControl} onPress={listeningPaused ? resumeListening : pauseListening}>
+                <Text style={styles.smallControlText}>{listeningPaused ? '▶ Resume' : 'Ⅱ Pause'}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.smallControl, styles.stopSmallControl]} onPress={stopListening}>
+                <Text style={styles.smallControlText}>■ Stop</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
-        <TouchableOpacity style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={listeningEnabled ? stopListening : startListening}>
-          <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹  Stop Voice Mode' : '🎤  Start Voice Mode'}</Text>
-        </TouchableOpacity>
-        <Text style={styles.status}>{message}</Text>
-        {listeningEnabled && <View style={styles.voiceControls}>
-          <TouchableOpacity style={styles.smallControl} onPress={listeningPaused ? resumeListening : pauseListening}>
-            <Text style={styles.smallControlText}>{listeningPaused ? '▶ Resume' : 'Ⅱ Pause'}</Text>
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionEyebrow}>GET THINGS DONE</Text>
+            <Text style={styles.homeSectionTitle}>என்ன செய்ய வேண்டும்?</Text>
+          </View>
+          <Text style={styles.sectionCount}>01 — 04</Text>
+        </View>
+        <View style={styles.featureGrid}>
+          <TouchableOpacity style={[styles.featureCard, styles.featureCardPrimary]} onPress={() => { setScreen('form'); setPendingField(null); setFormNotice('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.'); }}>
+            <Text style={styles.featureIcon}>✦</Text>
+            <Text style={styles.featureTitle}>Form Assistant</Text>
+            <Text style={styles.featureDescription}>குரலில் சொல்லி படிவம் நிரப்புங்கள்</Text>
+            <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.smallControl, styles.stopSmallControl]} onPress={stopListening}>
-            <Text style={styles.smallControlText}>■ Stop</Text>
+          <TouchableOpacity style={styles.featureCard} onPress={openScanner}>
+            <Text style={styles.featureIcon}>▧</Text>
+            <Text style={styles.featureTitle}>Smart Scanner</Text>
+            <Text style={styles.featureDescription}>படம் எடுத்து எழுத்துகளை வாசிக்கவும்</Text>
+            <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
-        </View>}
+          <TouchableOpacity style={styles.featureCard} onPress={openScanner}>
+            <Text style={styles.featureIcon}>▤</Text>
+            <Text style={styles.featureTitle}>My Documents</Text>
+            <Text style={styles.featureDescription}>PDF, Word, Excel கோப்புகளைத் தேர்வு</Text>
+            <Text style={styles.featureArrow}>↗</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.featureCard} onPress={openScanner}>
+            <Text style={styles.featureIcon}>⇄</Text>
+            <Text style={styles.featureTitle}>File Tools</Text>
+            <Text style={styles.featureDescription}>ஆவணங்களைத் தேர்வு செய்து தொடங்குங்கள்</Text>
+            <Text style={styles.featureArrow}>↗</Text>
+          </TouchableOpacity>
+        </View>
         <View style={styles.transcriptCard}>
-          <Text style={styles.transcriptTitle}>Recognized Text / கண்டறிந்த உரை</Text>
+          <View style={styles.transcriptHeader}>
+            <Text style={styles.transcriptTitle}>LIVE TRANSCRIPT</Text>
+            <View style={styles.liveIndicator}>
+              <View style={[styles.liveDot, listeningEnabled && styles.liveDotActive]} />
+              <Text style={styles.liveLabel}>{listeningEnabled ? 'LISTENING' : 'READY'}</Text>
+            </View>
+          </View>
           <Text style={styles.transcript}>{transcript || 'நீங்கள் பேசும் வார்த்தைகள் இங்கே தோன்றும்...'}</Text>
         </View>
-        <TouchableOpacity style={styles.actionButton} onPress={() => { setScreen('form'); setTranscript(''); setPendingField(null); setFormNotice('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.'); }}><Text style={styles.actionButtonText}>📝  Open Form Assistant</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.actionButton} onPress={openScanner}><Text style={styles.actionButtonText}>📷  Scan Paper Form</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.actionButton} onPress={openScanner}><Text style={styles.actionButtonText}>📄  Documents & Files</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.actionButton} onPress={openScanner}><Text style={styles.actionButtonText}>📊  Excel & Word</Text></TouchableOpacity>
-        <Text style={styles.footer}>Your Smart Data Entry Assistant</Text>
+        <Text style={styles.homeFooter}>MADE TO MAKE EVERYDAY TASKS EASIER</Text>
       </ScrollView>
     </SafeAreaView>
   );
+
 }
 
 function friendlyAuthError(error) {
@@ -671,7 +718,50 @@ const styles = StyleSheet.create({
   switchRow: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: 12 },
   switchText: { color: '#D5DEEA' },
   setupNote: { color: '#AAB6C8', textAlign: 'center', lineHeight: 21, marginTop: 18 },
-  container: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 25 },
+  container: { flexGrow: 1, alignItems: 'center', padding: 22, paddingBottom: 40 },
+  homeContainer: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 36 },
+  homeHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 22 },
+  brandMark: { width: 44, height: 44, borderRadius: 15, backgroundColor: '#7C5CFA', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  brandMarkText: { color: '#FFFFFF', fontSize: 25, fontWeight: '900' },
+  homeHeaderText: { flex: 1 },
+  brandEyebrow: { color: '#A99BFF', fontSize: 9, fontWeight: '800', letterSpacing: 1.6 },
+  homeGreeting: { color: '#FFFFFF', fontSize: 22, fontWeight: '800', marginTop: 2 },
+  profileButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#202B43', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#34415C' },
+  profileButtonText: { color: '#D9D3FF', fontSize: 22, fontWeight: '700' },
+  heroCard: { width: '100%', overflow: 'hidden', backgroundColor: '#222044', borderRadius: 26, padding: 21, borderWidth: 1, borderColor: '#51458C', marginBottom: 28 },
+  heroGlow: { position: 'absolute', width: 190, height: 190, borderRadius: 95, backgroundColor: '#5946A8', opacity: 0.28, right: -65, top: -75 },
+  heroEyebrow: { color: '#BDB3FF', fontSize: 10, fontWeight: '800', letterSpacing: 2 },
+  heroTitle: { color: '#FFFFFF', fontSize: 29, lineHeight: 37, fontWeight: '900', marginTop: 12 },
+  heroSubtitle: { color: '#C7C2E7', fontSize: 13, marginTop: 7 },
+  languagePanel: { marginTop: 20, padding: 12, borderRadius: 16, backgroundColor: '#191A36' },
+  languageLabel: { color: '#AAA5CE', fontSize: 9, fontWeight: '800', letterSpacing: 1.5, marginBottom: 10 },
+  languageRow: { flexDirection: 'row', gap: 8, marginBottom: 0, flexWrap: 'wrap' },
+  languageButton: { borderWidth: 1, borderColor: '#555174', paddingVertical: 9, paddingHorizontal: 14, borderRadius: 11 },
+  languageSelected: { backgroundColor: '#7257E8', borderColor: '#A99BFF' },
+  languageText: { color: '#D5DEEA', fontSize: 14 },
+  languageTextSelected: { color: '#FFFFFF', fontWeight: 'bold' },
+  heroMicButton: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: '#8B6CFF', paddingVertical: 16, borderRadius: 16, marginTop: 16 },
+  heroMicActive: { backgroundColor: '#B94A64' },
+  heroMicIcon: { color: '#FFFFFF', fontSize: 18 },
+  heroMicText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900', letterSpacing: 0.8 },
+  heroStatus: { color: '#C7C2E7', textAlign: 'center', fontSize: 12, marginTop: 12 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 14 },
+  sectionEyebrow: { color: '#8E81D8', fontSize: 9, fontWeight: '800', letterSpacing: 1.7 },
+  homeSectionTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: '800', marginTop: 4 },
+  sectionCount: { color: '#71809A', fontSize: 10, fontWeight: '700', paddingBottom: 4 },
+  featureGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, marginBottom: 22 },
+  featureCard: { width: '48%', minHeight: 155, backgroundColor: '#1A263B', borderRadius: 20, padding: 15, borderWidth: 1, borderColor: '#2D3B55' },
+  featureCardPrimary: { backgroundColor: '#29244D', borderColor: '#6255A1' },
+  featureIcon: { color: '#B6A9FF', fontSize: 24, fontWeight: '700', marginBottom: 14 },
+  featureTitle: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  featureDescription: { color: '#AAB6C8', fontSize: 11, lineHeight: 17, marginTop: 7, paddingRight: 6 },
+  featureArrow: { color: '#A99BFF', fontSize: 18, textAlign: 'right', marginTop: 'auto' },
+  transcriptHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  liveIndicator: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#66758D' },
+  liveDotActive: { backgroundColor: '#45D6A0' },
+  liveLabel: { color: '#AAB6C8', fontSize: 9, fontWeight: '800', letterSpacing: 1 },
+  homeFooter: { color: '#66758D', textAlign: 'center', fontSize: 9, fontWeight: '700', letterSpacing: 1.4, marginTop: 10, marginBottom: 12 },
   topRow: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
   logoutButton: { backgroundColor: '#24344D', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10 },
   logoutText: { color: '#FFFFFF', fontWeight: '600' },
