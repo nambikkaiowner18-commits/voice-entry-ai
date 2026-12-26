@@ -23,7 +23,8 @@
     "expo-file-system": "~19.0.21",
     "xlsx": "^0.18.5",
     "fflate": "^0.8.2",
-    "base64-arraybuffer": "^1.0.2"
+    "base64-arraybuffer": "^1.0.2",
+    "expo-pdf-text-extract": "^1.1.0"
   },
   "devDependencies": {}
 }
