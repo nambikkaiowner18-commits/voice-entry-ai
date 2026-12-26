@@ -24,7 +24,7 @@ import {
 import { createForm, FIELD_TYPES, validateForm } from './src/core/formEngine';
 import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
 import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
-import { isAccessibilityServiceEnabled, openAccessibilitySettings } from './modules/voice-entry-accessibility';
+import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, openAccessibilitySettings } from './modules/voice-entry-accessibility';
 import {
   isSupabaseConfigured,
   createEmailAccount, signInWithEmail, sendPasswordReset, signOutUser,
@@ -130,6 +130,7 @@ export default function App() {
   const [message, setMessage] = useState('மொழியைத் தேர்ந்தெடுத்து பேசத் தொடங்குங்கள்.');
   const [screen, setScreen] = useState('home');
   const [accessibilityEnabled, setAccessibilityEnabled] = useState(false);
+  const [accessibilityConnected, setAccessibilityConnected] = useState(false);
   const [accessibilityCheckBusy, setAccessibilityCheckBusy] = useState(false);
   const [formValues, setFormValues] = useState({});
   const [pendingField, setPendingField] = useState(null);
@@ -180,9 +181,13 @@ export default function App() {
     let alive = true;
     const refreshAccessibilityStatus = async () => {
       setAccessibilityCheckBusy(true);
-      const enabled = await isAccessibilityServiceEnabled();
+      const [enabled, connected] = await Promise.all([
+        isAccessibilityServiceEnabled(),
+        isAccessibilityServiceConnected(),
+      ]);
       if (alive) {
         setAccessibilityEnabled(enabled);
+        setAccessibilityConnected(connected);
         setAccessibilityCheckBusy(false);
       }
     };
@@ -259,8 +264,18 @@ export default function App() {
             <Text style={styles.transcriptTitle}>STEP 1 · ACCESSIBILITY PERMISSION</Text>
             <Text style={styles.status}>Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.</Text>
             <Text style={styles.status}>{accessibilityCheckBusy ? 'Permission status சரிபார்க்கப்படுகிறது...' : accessibilityEnabled ? '✓ Accessibility அனுமதி Enable செய்யப்பட்டுள்ளது.' : 'Accessibility அனுமதி இன்னும் Enable செய்யப்படவில்லை.'}</Text>
-            <TouchableOpacity style={styles.documentReadButton} onPress={async () => setAccessibilityEnabled(await isAccessibilityServiceEnabled())}>
-              <Text style={styles.documentReadButtonText}>↻ Check Permission Status</Text>
+            <Text style={styles.status}>{accessibilityConnected ? '✓ Accessibility service தற்போது இயங்குகிறது.' : accessibilityEnabled ? 'Permission ON. Service connection இன்னும் உறுதியாகவில்லை.' : 'Service connect ஆகவில்லை; முதலில் permission Enable செய்யுங்கள்.'}</Text>
+            <TouchableOpacity style={styles.documentReadButton} onPress={async () => {
+              setAccessibilityCheckBusy(true);
+              const [enabled, connected] = await Promise.all([
+                isAccessibilityServiceEnabled(),
+                isAccessibilityServiceConnected(),
+              ]);
+              setAccessibilityEnabled(enabled);
+              setAccessibilityConnected(connected);
+              setAccessibilityCheckBusy(false);
+            }}>
+              <Text style={styles.documentReadButtonText}>↻ Check Permission & Service</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.primaryButton} onPress={handleOpenAccessibilitySettings}>
