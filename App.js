@@ -23,6 +23,7 @@ import {
 } from 'expo-speech-recognition';
 import { createForm, FIELD_TYPES, validateForm } from './src/core/formEngine';
 import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
+import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
 import {
   isSupabaseConfigured,
   createEmailAccount, signInWithEmail, sendPasswordReset, signOutUser,
@@ -166,6 +167,7 @@ export default function App() {
   const [pdfFormFields, setPdfFormFields] = useState([{ id: 'field-1', label: '', value: '' }]);
   const [pdfDetectedFields, setPdfDetectedFields] = useState([]);
   const [pdfDetectedValues, setPdfDetectedValues] = useState({});
+  const [pendingPdfVoiceField, setPendingPdfVoiceField] = useState(null);
   const [pdfFieldsBusy, setPdfFieldsBusy] = useState(false);
   const [pdfTypedSignature, setPdfTypedSignature] = useState('');
   const [pdfFillBusy, setPdfFillBusy] = useState(false);
@@ -198,6 +200,15 @@ export default function App() {
       if (isFinalResult) {
         finalTranscriptRef.current = (finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText;
         setTranscript(finalTranscriptRef.current);
+        if (screen === 'scan' && pdfDetectedFields.length > 0) {
+          const parsedPdf = parsePdfFormVoiceCommand(pdfDetectedFields, spokenText);
+          if (parsedPdf.matched) {
+            setPendingPdfVoiceField(parsedPdf);
+            setScanNotice('குரலில் சொன்ன மதிப்பு கண்டறியப்பட்டது. Confirm செய்வதற்கு முன் சரிபார்க்கவும்.');
+          } else {
+            setScanNotice(parsedPdf.reason);
+          }
+        }
         if (screen === 'form') {
           const parsed = parseVoiceFieldCommand(PERSONAL_FORM, spokenText);
           setPendingField(parsed.matched ? parsed : null);
@@ -759,6 +770,16 @@ export default function App() {
     } catch (error) {
       setScanNotice('PDF Form Fields கண்டறிய முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally { setPdfFieldsBusy(false); }
+  };
+
+  const confirmPdfVoiceSuggestion = () => {
+    if (!pendingPdfVoiceField?.matched) return;
+    setPdfDetectedValues((current) => ({
+      ...current,
+      [pendingPdfVoiceField.fieldName]: pendingPdfVoiceField.value,
+    }));
+    setScanNotice(pendingPdfVoiceField.fieldName + ' மதிப்பு சேர்க்கப்பட்டது. PDF-ஐ சேமிப்பதற்கு முன் எல்லா values-யும் சரிபார்க்கவும்.');
+    setPendingPdfVoiceField(null);
   };
 
   const updateDetectedPdfFieldValue = (name, value) => {
@@ -1696,6 +1717,31 @@ export default function App() {
                 <TouchableOpacity style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={scanExistingPdfFormFields} disabled={pdfFieldsBusy || !scanFile?.uri}>
                   {pdfFieldsBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>⌕ Detect Existing Form Fields</Text>}
                 </TouchableOpacity>
+                {pdfDetectedFields.length > 0 && (
+                  <View style={styles.pdfExtractPanel}>
+                    <Text style={styles.pdfExtractTitle}>VOICE FIELD ENTRY</Text>
+                    <Text style={styles.pdfExtractHint}>Voice Mode-ஐ தொடங்கி, “Name is Arun” அல்லது “Phone 9876543210” என்று சொல்லுங்கள். ஒவ்வொரு குரல் மதிப்பும் Confirm செய்த பிறகே சேர்க்கப்படும்.</Text>
+                    <TouchableOpacity style={styles.pdfSaveButton} onPress={listeningEnabled ? stopListening : startListening} disabled={pdfFieldsBusy}>
+                      <Text style={styles.pdfPageButtonText}>{listeningEnabled ? '■ Stop Voice Mode' : '🎙 Start Voice Mode'}</Text>
+                    </TouchableOpacity>
+                    {listeningEnabled && <Text style={styles.pdfExtractHint}>{listeningPaused ? 'Voice Mode paused' : 'Listening is active • Field name + value சொல்லுங்கள்.'}</Text>}
+                    {pendingPdfVoiceField?.matched && (
+                      <View style={styles.pdfExtractPanel}>
+                        <Text style={styles.pdfExtractTitle}>REVIEW VOICE VALUE</Text>
+                        <Text style={styles.pdfExtractHint}>Field: {pendingPdfVoiceField.fieldName}</Text>
+                        <Text style={styles.pdfExtractHint}>Recognized value: {pendingPdfVoiceField.value}</Text>
+                        <View style={styles.pdfActionRow}>
+                          <TouchableOpacity style={styles.pdfSaveButton} onPress={confirmPdfVoiceSuggestion}>
+                            <Text style={styles.pdfPageButtonText}>✓ Confirm Value</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity style={styles.pdfPageButton} onPress={() => setPendingPdfVoiceField(null)}>
+                            <Text style={styles.pdfPageButtonText}>Discard</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    )}
+                  </View>
+                )}
                 {pdfDetectedFields.length > 0 && (
                   <View>
                     <Text style={styles.pdfExtractHint}>{pdfDetectedFields.length} fields found • Values are editable below</Text>
