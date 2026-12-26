@@ -4,6 +4,8 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 
 ## Current implementation
 
+- Premium dark-indigo and violet home dashboard with clear feature cards, prominent continuous voice control, language selection, and live transcript status.
+
 - Expo SDK 54 / React Native 0.81 starter.
 - Tamil, English, and Hindi speech-recognition UI.
 - Supabase email/password sign-up and sign-in integration.
@@ -47,6 +49,7 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 - Client-side validation is not a security boundary. Validate files and enforce access controls on the server.
 - iOS restricts unrestricted automation of other apps; provide user-guided alternatives.
 - Avoid repeated device tests during implementation; complete static/configuration checks and perform a consolidated Android/iOS test pass near the end.
+- Home dashboard visual refresh is committed; individual auth, form, and scanner screens still need a full visual consistency pass.
 
 ## Tech
 
