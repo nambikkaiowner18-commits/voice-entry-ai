@@ -2011,6 +2011,7 @@ export default function App() {
                 <Text style={styles.status}>Hint: {focusedExternalField.hint || 'கிடைக்கவில்லை'}</Text>
                 <Text style={styles.status}>View ID: {focusedExternalField.viewId || 'கிடைக்கவில்லை'}</Text>
                 <Text style={styles.status}>Type: {focusedExternalField.className || 'கிடைக்கவில்லை'}</Text>
+                <Text style={styles.status}>App ID: {focusedExternalField.appPackage || 'கிடைக்கவில்லை'}</Text>
               </View>
             ) : (
               <Text style={styles.status}>இன்னும் field தகவல் இல்லை. சாதாரண editable field ஒன்றைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும். சில Apps இந்த தகவலை வழங்காது.</Text>
