@@ -28,6 +28,15 @@ export const isAccessibilityServiceConnected = async () => {
   }
 };
 
+export const getFocusedAccessibilityFieldInfo = async () => {
+  if (Platform.OS !== 'android' || !nativeModule) return null;
+  try {
+    return await nativeModule.getFocusedFieldInfo();
+  } catch (_) {
+    return null;
+  }
+};
+
 export const openAccessibilitySettings = async () => {
   if (Platform.OS !== 'android' || !nativeModule) return false;
   try {
