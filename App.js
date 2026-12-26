@@ -349,7 +349,7 @@ export default function App() {
     const isText = fileName.endsWith('.txt');
     const isCsv = fileName.endsWith('.csv');
     const isDocx = fileName.endsWith('.docx');
-    const isExcel = /\\.(xlsx|xls)$/.test(fileName);
+    const isExcel = /\.(xlsx|xls)$/.test(fileName);
     if (!isText && !isCsv && !isDocx && !isExcel) {
       setScanNotice('PDF text extraction இன்னும் சேர்க்கப்படவில்லை. PDF கோப்பு இப்போது தேர்வு/preview மட்டுமே செய்யப்படும்.');
       return;
@@ -372,7 +372,7 @@ export default function App() {
         const base64 = await FileSystem.readAsStringAsync(scanFile.uri, { encoding: FileSystem.EncodingType.Base64 });
         if (isExcel) {
           const sheets = parseExcelBase64(base64, XLSX);
-          const preview = sheets.map((sheet) => 'SHEET: ' + sheet.sheetName + ' (' + sheet.rowCount + ' rows)\\n' + sheet.preview).join('\n\n');
+          const preview = sheets.map((sheet) => 'SHEET: ' + sheet.sheetName + ' (' + sheet.rowCount + ' rows)\n' + sheet.preview).join('\n\n');
           setDocumentText(preview.slice(0, 30000));
           setScanNotice('Excel வாசிக்கப்பட்டது. ஒவ்வொரு sheet-இன் முதல் 100 rows வரை preview காட்டப்படும்.');
         } else {
