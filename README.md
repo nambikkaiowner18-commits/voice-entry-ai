@@ -10,6 +10,9 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 - Password reset and logout integration.
 - Persistent Supabase auth session using React Native AsyncStorage.
 - Shared form validation and safe file-policy helpers in `src/core/`.
+- Camera capture and gallery image import for the scanner.
+- PDF, Word, Excel, and CSV file selection with local metadata preview.
+- On-device ML Kit printed-text OCR for supported scripts; OCR output is editable and must be reviewed.
 
 ## Supabase configuration
 
@@ -29,7 +32,7 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 1. Account and security — Supabase auth, session persistence, profile, and logout.
 2. Voice input — multilingual speech recognition, editable transcript, accurate number/name/address handling, and confirmation.
 3. Form assistant — map spoken answers to fields, ask for missing values, validate, and require review before entry.
-4. Paper scanner and OCR — capture/import, crop/enhance, printed and handwriting OCR where supported, confidence display, and review.
+4. Paper scanner and OCR — camera/gallery capture and printed-text OCR prototype are implemented; handwriting OCR, Tamil OCR, confidence scoring, and PDF OCR remain pending.
 5. Documents — file selection/preview, PDF/image handling, and reliable Word/Excel import/export.
 6. Guided automation — supported websites and Android accessibility workflows only with permission; iOS uses share/import/manual hand-off where direct automation is restricted.
 7. Privacy and reliability — least-privilege permissions, RLS, tests, and clear error states.
@@ -37,8 +40,10 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 ## Status and limitations
 
 - Supabase client code is integrated, but live authentication is **not yet verified**. Environment values still need to be configured and a consolidated device test is pending.
-- Speech recognition uses a native module and requires a compatible development build; physical-device testing is pending.
-- Scanner, OCR, document conversion, and cross-app automation are planned, not complete.
+- Speech recognition and ML Kit OCR use native modules and require a compatible development build; physical-device testing is pending.
+- Scanner capture, image selection, document selection, and on-device printed-text OCR prototype are integrated; native build and device verification are pending.
+- ML Kit text recognition is not a guarantee for handwriting or Tamil script. OCR text must be reviewed before use.
+- PDF/Word/Excel files are selected and previewed by name only; parsing, editing, and conversion are not yet implemented.
 - Client-side validation is not a security boundary. Validate files and enforce access controls on the server.
 - iOS restricts unrestricted automation of other apps; provide user-guided alternatives.
 - Avoid repeated device tests during implementation; complete static/configuration checks and perform a consolidated Android/iOS test pass near the end.
