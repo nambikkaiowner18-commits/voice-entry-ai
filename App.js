@@ -1721,9 +1721,20 @@ export default function App() {
                   <View style={styles.pdfExtractPanel}>
                     <Text style={styles.pdfExtractTitle}>VOICE FIELD ENTRY</Text>
                     <Text style={styles.pdfExtractHint}>Voice Mode-ஐ தொடங்கி, “Name is Arun” அல்லது “Phone 9876543210” என்று சொல்லுங்கள். ஒவ்வொரு குரல் மதிப்பும் Confirm செய்த பிறகே சேர்க்கப்படும்.</Text>
-                    <TouchableOpacity style={styles.pdfSaveButton} onPress={listeningEnabled ? stopListening : startListening} disabled={pdfFieldsBusy}>
-                      <Text style={styles.pdfPageButtonText}>{listeningEnabled ? '■ Stop Voice Mode' : '🎙 Start Voice Mode'}</Text>
-                    </TouchableOpacity>
+                    {!listeningEnabled ? (
+                      <TouchableOpacity style={styles.pdfSaveButton} onPress={startListening} disabled={pdfFieldsBusy}>
+                        <Text style={styles.pdfPageButtonText}>🎙 Start Voice Mode</Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                        <TouchableOpacity style={styles.pdfPageButton} onPress={listeningPaused ? resumeListening : pauseListening} disabled={pdfFieldsBusy}>
+                          <Text style={styles.pdfPageButtonText}>{listeningPaused ? '▶ Resume' : 'Ⅱ Pause'}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.pdfPageButton} onPress={stopListening} disabled={pdfFieldsBusy}>
+                          <Text style={styles.pdfPageButtonText}>■ Stop</Text>
+                        </TouchableOpacity>
+                      </View>
+                    )}
                     {listeningEnabled && <Text style={styles.pdfExtractHint}>{listeningPaused ? 'Voice Mode paused' : 'Listening is active • Field name + value சொல்லுங்கள்.'}</Text>}
                     {pendingPdfVoiceField?.matched && (
                       <View style={styles.pdfExtractPanel}>
