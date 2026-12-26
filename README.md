@@ -14,6 +14,7 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 - Shared form validation and safe file-policy helpers in `src/core/`.
 - Camera capture and gallery image import for the scanner.
 - TXT/CSV reading plus Word DOCX, Excel XLSX/XLS, and digitally generated PDF text extraction previews, editable locally.
+- Reviewed document text can be shared to other apps using the device share sheet; this shares text content, not an exported PDF or converted document file.
 - On-device ML Kit printed-text OCR for supported scripts; OCR output is editable and must be reviewed.
 
 ## Supabase configuration
@@ -35,7 +36,7 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 2. Voice input — multilingual speech recognition, editable transcript, accurate number/name/address handling, and confirmation.
 3. Form assistant — map spoken answers to fields, ask for missing values, validate, and require review before entry.
 4. Paper scanner and OCR — camera/gallery capture and printed-text OCR prototype are implemented; handwriting OCR, Tamil OCR, confidence scoring, and scanned-PDF OCR remain pending.
-5. Documents — TXT/CSV, Word DOCX, Excel workbook, and digital PDF text extraction are integrated; scanned-PDF OCR and reliable import/export remain pending.
+5. Documents — TXT/CSV, Word DOCX, Excel workbook, and digital PDF text extraction are integrated; scanned-PDF OCR and file conversion/export remains pending; reviewed text can be shared through the native share sheet.
 6. Guided automation — supported websites and Android accessibility workflows only with permission; iOS uses share/import/manual hand-off where direct automation is restricted.
 7. Privacy and reliability — least-privilege permissions, RLS, tests, and clear error states.
 
