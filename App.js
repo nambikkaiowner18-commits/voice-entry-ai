@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   SafeAreaView, ScrollView, StyleSheet, Text, TextInput,
   TouchableOpacity, View, Alert, ActivityIndicator,
@@ -42,6 +42,73 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [language, setLanguage] = useState('ta-IN');
   const [recognizing, setRecognizing] = useState(false);
+  const [listeningEnabled, setListeningEnabled] = useState(false);
+  const [listeningPaused, setListeningPaused] = useState(false);
+  const listeningEnabledRef = useRef(false);
+  const listeningPausedRef = useRef(false);
+  const restartTimerRef = useRef(null);
+  const sessionStartingRef = useRef(false);
+  const languageRef = useRef(language);
+
+  useEffect(() => { languageRef.current = language; }, [language]);
+  useEffect(() => () => {
+    listeningEnabledRef.current = false;
+    if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
+    try { ExpoSpeechRecognitionModule.abort(); } catch (_) {}
+  }, []);
+
+  const startRecognitionSession = () => {
+    if (!listeningEnabledRef.current || listeningPausedRef.current || sessionStartingRef.current) return;
+    sessionStartingRef.current = true;
+    try {
+      ExpoSpeechRecognitionModule.start({
+        lang: languageRef.current,
+        interimResults: true,
+        continuous: true,
+        maxAlternatives: 1,
+        addsPunctuation: true,
+      });
+    } catch (error) {
+      sessionStartingRef.current = false;
+      setMessage('Voice Recognition மீண்டும் தொடங்கவில்லை. Start அழுத்தி முயற்சிக்கவும்.');
+    }
+  };
+
+  const scheduleRecognitionRestart = () => {
+    if (!listeningEnabledRef.current || listeningPausedRef.current) return;
+    if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
+    restartTimerRef.current = setTimeout(() => {
+      restartTimerRef.current = null;
+      startRecognitionSession();
+    }, 800);
+  };
+
+  const stopListening = () => {
+    listeningEnabledRef.current = false;
+    listeningPausedRef.current = false;
+    setListeningEnabled(false);
+    setListeningPaused(false);
+    if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
+    restartTimerRef.current = null;
+    try { ExpoSpeechRecognitionModule.stop(); } catch (_) {}
+    setMessage('Voice Mode நிறுத்தப்பட்டது.');
+  };
+
+  const pauseListening = () => {
+    listeningPausedRef.current = true;
+    setListeningPaused(true);
+    if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
+    restartTimerRef.current = null;
+    try { ExpoSpeechRecognitionModule.stop(); } catch (_) {}
+    setMessage('Voice Mode Pause செய்யப்பட்டது.');
+  };
+
+  const resumeListening = () => {
+    listeningPausedRef.current = false;
+    setListeningPaused(false);
+    setMessage('மீண்டும் கேட்கத் தொடங்குகிறது...');
+    startRecognitionSession();
+  };
   const [transcript, setTranscript] = useState('');
   const [message, setMessage] = useState('மொழியைத் தேர்ந்தெடுத்து பேசத் தொடங்குங்கள்.');
   const [screen, setScreen] = useState('home');
@@ -171,10 +238,15 @@ export default function App() {
         return;
       }
       setTranscript('');
-      ExpoSpeechRecognitionModule.start({
-        lang: language, interimResults: false, continuous: false, addsPunctuation: true,
-      });
+      listeningEnabledRef.current = true;
+      listeningPausedRef.current = false;
+      setListeningEnabled(true);
+      setListeningPaused(false);
+      setMessage('🎙️ Voice Mode தொடங்குகிறது...');
+      startRecognitionSession();
     } catch (error) {
+      listeningEnabledRef.current = false;
+      setListeningEnabled(false);
       setRecognizing(false);
       setMessage('Voice Recognition தொடங்கவில்லை. Development build தேவைப்படலாம்.');
     }
@@ -292,8 +364,8 @@ export default function App() {
               </View>
             )}
           </View>
-          <TouchableOpacity style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={recognizing ? () => ExpoSpeechRecognitionModule.stop() : startListening}>
-            <Text style={styles.voiceButtonText}>{recognizing ? '⏹ Stop Listening' : '🎤 Speak a field value'}</Text>
+          <TouchableOpacity style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={listeningEnabled ? stopListening : startListening}>
+            <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ Stop Voice Mode' : '🎤 Start Continuous Voice'}</Text>
           </TouchableOpacity>
           {PERSONAL_FORM.fields.map((field) => (
             <View key={field.id} style={styles.formField}>
@@ -340,7 +412,7 @@ export default function App() {
           ))}
         </View>
         <TouchableOpacity style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={recognizing ? () => ExpoSpeechRecognitionModule.stop() : startListening}>
-          <Text style={styles.voiceButtonText}>{recognizing ? '⏹  Stop Listening' : '🎤  Speak Now'}</Text>
+          <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹  Stop Voice Mode' : '🎤  Start Voice Mode'}</Text>
         </TouchableOpacity>
         <Text style={styles.status}>{message}</Text>
         <View style={styles.transcriptCard}>
@@ -402,6 +474,10 @@ const styles = StyleSheet.create({
   stopButton: { backgroundColor: '#B94747' },
   voiceButtonText: { color: '#FFFFFF', fontSize: 20, fontWeight: 'bold' },
   status: { color: '#AAB6C8', textAlign: 'center', marginBottom: 16 },
+  voiceControls: { width: '100%', flexDirection: 'row', justifyContent: 'center', gap: 12, marginBottom: 16 },
+  smallControl: { backgroundColor: '#344765', paddingVertical: 11, paddingHorizontal: 22, borderRadius: 12 },
+  stopSmallControl: { backgroundColor: '#8F343F' },
+  smallControlText: { color: '#FFFFFF', fontWeight: '700' },
   transcriptCard: { width: '100%', minHeight: 125, backgroundColor: '#1B2940', borderRadius: 14, padding: 16, marginBottom: 20 },
   formField: { width: '100%', marginBottom: 12 },
   confirmCard: { backgroundColor: '#24344D', borderRadius: 12, padding: 14, marginTop: 12 },
