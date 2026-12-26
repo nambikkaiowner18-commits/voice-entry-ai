@@ -368,6 +368,82 @@ export default function App() {
     }
   };
 
+  const editSelectedPdfPages = async (mode) => {
+    if (!scanFile?.uri || !pdfTotalPages) {
+      setScanNotice('PDF Preview முழுமையாக load ஆன பிறகு பக்கங்களைத் தேர்ந்தெடுக்கவும்.');
+      return;
+    }
+    const pages = new Set();
+    const parts = String(pdfPageSelection || '').split(',').map((part) => part.trim()).filter(Boolean);
+    if (!parts.length) {
+      setScanNotice('பக்க எண்களை உள்ளிடுங்கள். உதா: 1,3-5');
+      return;
+    }
+    for (const part of parts) {
+      const match = part.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+      if (!match) {
+        setScanNotice('பக்க எண் வடிவம் சரியில்லை. உதா: 1,3-5');
+        return;
+      }
+      const first = Number(match[1]);
+      const last = match[2] ? Number(match[2]) : first;
+      if (first < 1 || last < first || last > pdfTotalPages) {
+        setScanNotice('பக்க எண்கள் 1 முதல் ' + pdfTotalPages + ' வரை இருக்க வேண்டும்.');
+        return;
+      }
+      for (let page = first; page <= last; page += 1) pages.add(page - 1);
+    }
+    if (mode === 'delete' && pages.size >= pdfTotalPages) {
+      setScanNotice('குறைந்தது ஒரு பக்கமாவது PDF-ல் இருக்க வேண்டும். எல்லா பக்கங்களையும் நீக்க முடியாது.');
+      return;
+    }
+    setPdfExportBusy(true);
+    setScanNotice(mode === 'rotate' ? 'தேர்ந்தெடுத்த பக்கங்கள் 90° clockwise சுழற்றப்படுகின்றன...' : 'தேர்ந்தெடுத்த பக்கங்கள் நீக்கப்பட்டு புதிய PDF உருவாக்கப்படுகிறது...');
+    try {
+      if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
+      const sourcePath = scanFile.uri.startsWith('file://')
+        ? decodeURIComponent(scanFile.uri.slice(7))
+        : scanFile.uri;
+      const baseName = (scanFile.name || 'voice-entry-document')
+        .replace(/\\.[^.]+$/, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 38) || 'voice-entry-document';
+      const suffix = mode === 'rotate' ? '-rotated-pages.pdf' : '-without-selected-pages.pdf';
+      const outputName = baseName + suffix;
+      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
+      await withPdfDocument(sourcePath, async (pdfDocument) => {
+        if (pdfDocument.pageCount !== pdfTotalPages) {
+          throw new Error('PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.');
+        }
+        if (mode === 'rotate') {
+          for (const pageIndex of Array.from(pages).sort((a, b) => a - b)) {
+            await pdfDocument.rotatePage(pageIndex, 90);
+          }
+        } else {
+          for (const pageIndex of Array.from(pages).sort((a, b) => b - a)) {
+            await pdfDocument.deletePage(pageIndex);
+          }
+        }
+        await pdfDocument.save(outputPath);
+      });
+      await PdfFiles.saveToDownloads(outputPath, outputName);
+      const pageList = Array.from(pages).sort((a, b) => a - b).map((page) => page + 1).join(', ');
+      setScanNotice(mode === 'rotate'
+        ? 'பக்கங்கள் 90° clockwise சுழற்றப்பட்டு புதிய PDF சேமிக்கப்பட்டது. பக்கங்கள்: ' + pageList + '. Original மாற்றப்படவில்லை.'
+        : 'தேர்ந்தெடுத்த பக்கங்கள் நீக்கப்பட்ட புதிய PDF சேமிக்கப்பட்டது. நீக்கப்பட்ட பக்கங்கள்: ' + pageList + '. Original மாற்றப்படவில்லை.');
+      setPdfPreviewOpen(false);
+    } catch (error) {
+      setScanNotice((mode === 'rotate' ? 'PDF பக்கங்களைச் சுழற்ற முடியவில்லை: ' : 'PDF பக்கங்களை நீக்க முடியவில்லை: ') + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
+      setPdfExportBusy(false);
+    }
+  };
+
+  const rotateSelectedPdfPages = () => editSelectedPdfPages('rotate');
+  const deleteSelectedPdfPages = () => editSelectedPdfPages('delete');
+
+
   const choosePdfToMerge = async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
@@ -970,6 +1046,24 @@ export default function App() {
                   {pdfExportBusy
                     ? <ActivityIndicator color="#FFFFFF" />
                     : <Text style={styles.pdfPageButtonText}>⇄ Split PDF and Save Both Files</Text>}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
+                  onPress={rotateSelectedPdfPages}
+                  disabled={pdfExportBusy || !pdfTotalPages}
+                >
+                  {pdfExportBusy
+                    ? <ActivityIndicator color="#FFFFFF" />
+                    : <Text style={styles.pdfPageButtonText}>↻ Rotate Selected Pages 90°</Text>}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
+                  onPress={deleteSelectedPdfPages}
+                  disabled={pdfExportBusy || !pdfTotalPages}
+                >
+                  {pdfExportBusy
+                    ? <ActivityIndicator color="#FFFFFF" />
+                    : <Text style={styles.pdfPageButtonText}>− Delete Selected Pages and Save</Text>}
                 </TouchableOpacity>
               </View>
 
