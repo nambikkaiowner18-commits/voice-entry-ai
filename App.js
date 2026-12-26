@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share,
   TouchableOpacity, View, Alert, ActivityIndicator,
@@ -153,6 +154,12 @@ export default function App() {
   const [pdfWatermarkText, setPdfWatermarkText] = useState('CONFIDENTIAL');
   const [pdfAddPageNumbers, setPdfAddPageNumbers] = useState(true);
   const [pdfMarkBusy, setPdfMarkBusy] = useState(false);
+  const [pdfSearchTerm, setPdfSearchTerm] = useState('');
+  const [pdfSearchResults, setPdfSearchResults] = useState([]);
+  const [pdfSearchBusy, setPdfSearchBusy] = useState(false);
+  const [pdfBookmarks, setPdfBookmarks] = useState([]);
+  const [pdfOutline, setPdfOutline] = useState([]);
+  const [pdfBookmarkTitle, setPdfBookmarkTitle] = useState('');
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -681,6 +688,70 @@ export default function App() {
     }
   };
 
+
+  const getPdfBookmarkStorageKey = () => 'voice-entry-ai:pdf-bookmarks:' + String(scanFile?.name || 'document');
+
+  const loadPdfBookmarks = async () => {
+    try {
+      const raw = await AsyncStorage.getItem(getPdfBookmarkStorageKey());
+      setPdfBookmarks(raw ? JSON.parse(raw) : []);
+    } catch (error) {
+      setPdfBookmarks([]);
+    }
+  };
+
+  const searchPdfText = async () => {
+    const term = String(pdfSearchTerm || '').trim();
+    if (!term) {
+      setScanNotice('தேட வேண்டிய வார்த்தையை உள்ளிடுங்கள்.');
+      return;
+    }
+    if (!scanFile?.uri || !pdfTotalPages) {
+      setScanNotice('PDF Preview load ஆன பிறகு தேடுங்கள்.');
+      return;
+    }
+    setPdfSearchBusy(true);
+    setPdfSearchResults([]);
+    setScanNotice('PDF முழுவதும் தேடப்படுகிறது...');
+    try {
+      const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
+      const results = await withPdfDocument(sourcePath, async (pdfDocument) => {
+        if (pdfDocument.pageCount !== pdfTotalPages) throw new Error('PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.');
+        return pdfDocument.searchText(term, 0, pdfDocument.pageCount - 1);
+      });
+      setPdfSearchResults(results || []);
+      setScanNotice(results?.length ? results.length + ' இடங்கள் கிடைத்தன.' : 'இந்த வார்த்தை PDF-ல் கிடைக்கவில்லை. Scanned PDF என்றால் OCR text தேவைப்படலாம்.');
+    } catch (error) {
+      setScanNotice('PDF-ல் தேட முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
+      setPdfSearchBusy(false);
+    }
+  };
+
+  const addCurrentPdfBookmark = async () => {
+    if (!pdfCurrentPage || !pdfTotalPages) return;
+    const title = String(pdfBookmarkTitle || '').trim() || 'Page ' + pdfCurrentPage;
+    const next = [...pdfBookmarks.filter((item) => item.page !== pdfCurrentPage), { page: pdfCurrentPage, title: title.slice(0, 60) }].sort((a, b) => a.page - b.page);
+    try {
+      await AsyncStorage.setItem(getPdfBookmarkStorageKey(), JSON.stringify(next));
+      setPdfBookmarks(next);
+      setPdfBookmarkTitle('');
+      setScanNotice('Page ' + pdfCurrentPage + ' bookmark சேமிக்கப்பட்டது.');
+    } catch (error) {
+      setScanNotice('Bookmark சேமிக்க முடியவில்லை. Storage அனுமதியைச் சரிபார்க்கவும்.');
+    }
+  };
+
+  const removePdfBookmark = async (page) => {
+    const next = pdfBookmarks.filter((item) => item.page !== page);
+    try {
+      await AsyncStorage.setItem(getPdfBookmarkStorageKey(), JSON.stringify(next));
+      setPdfBookmarks(next);
+    } catch (error) {
+      setScanNotice('Bookmark நீக்க முடியவில்லை.');
+    }
+  };
+
   const openPdfPreview = () => {
     if (!scanFile?.uri || !String(scanFile.name || '').toLowerCase().endsWith('.pdf')) {
       setScanNotice('PDF கோப்பை முதலில் தேர்ந்தெடுக்கவும்.');
@@ -689,7 +760,10 @@ export default function App() {
     setPdfCurrentPage(1);
     setPdfTotalPages(0);
     setPdfPreviewError('');
+    setPdfSearchResults([]);
+    setPdfOutline([]);
     setPdfPreviewOpen(true);
+    loadPdfBookmarks();
   };
 
   const goToPdfPage = (pageNumber) => {
@@ -1135,6 +1209,10 @@ export default function App() {
                     setPdfTotalPages(pageCount);
                     setPdfCurrentPage(1);
                     setPdfPreviewError('');
+                    const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
+                    withPdfDocument(sourcePath, async (pdfDocument) => pdfDocument.getOutline())
+                      .then((items) => setPdfOutline(items || []))
+                      .catch(() => setPdfOutline([]));
                   }}
                   onPageChange={({ page, pageCount }) => {
                     setPdfCurrentPage(page + 1);
@@ -1322,6 +1400,65 @@ export default function App() {
                   {pdfMarkBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>✦ Add Watermark / Page Numbers and Save</Text>}
                 </TouchableOpacity>
                 <Text style={styles.pdfExtractHint}>குறிப்பு: இவை PDF annotations ஆகச் சேர்க்கப்படும்; எல்லா PDF readers-லும் ஒரே மாதிரி காட்டப்படும் என்று உறுதி இல்லை.</Text>
+              </View>
+              <View style={styles.pdfExtractPanel}>
+                <Text style={styles.pdfExtractTitle}>SEARCH PDF TEXT</Text>
+                <TextInput
+                  style={styles.pdfPageInput}
+                  value={pdfSearchTerm}
+                  onChangeText={setPdfSearchTerm}
+                  placeholder="Search words in this PDF"
+                  placeholderTextColor="#8190A5"
+                  returnKeyType="search"
+                  onSubmitEditing={searchPdfText}
+                  editable={!pdfSearchBusy}
+                  accessibilityLabel="Search text inside PDF"
+                />
+                <TouchableOpacity style={[styles.pdfSaveButton, (pdfSearchBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={searchPdfText} disabled={pdfSearchBusy || !pdfTotalPages}>
+                  {pdfSearchBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>⌕ Search PDF</Text>}
+                </TouchableOpacity>
+                {pdfSearchResults.slice(0, 30).map((result, index) => (
+                  <TouchableOpacity key={'pdf-search-' + index} style={styles.pdfPageButton} onPress={() => goToPdfPage(result.page + 1)}>
+                    <Text style={styles.pdfPageButtonText}>Page {result.page + 1}: {String(result.text || '').slice(0, 140)}</Text>
+                  </TouchableOpacity>
+                ))}
+                {pdfSearchResults.length > 30 ? <Text style={styles.pdfExtractHint}>முதல் 30 தேடல் முடிவுகள் மட்டும் காட்டப்படுகின்றன.</Text> : null}
+              </View>
+              <View style={styles.pdfExtractPanel}>
+                <Text style={styles.pdfExtractTitle}>MY BOOKMARKS</Text>
+                <Text style={styles.pdfExtractHint}>தற்போதைய பக்கத்தை bookmark ஆகச் சேமிக்கலாம்.</Text>
+                <TextInput
+                  style={styles.pdfPageInput}
+                  value={pdfBookmarkTitle}
+                  onChangeText={setPdfBookmarkTitle}
+                  placeholder={'Bookmark name (optional)'}
+                  placeholderTextColor="#8190A5"
+                  maxLength={60}
+                  editable={!!pdfTotalPages}
+                />
+                <TouchableOpacity style={[styles.pdfSaveButton, !pdfTotalPages && styles.pdfPageButtonDisabled]} onPress={addCurrentPdfBookmark} disabled={!pdfTotalPages}>
+                  <Text style={styles.pdfPageButtonText}>＋ Bookmark Current Page ({pdfCurrentPage})</Text>
+                </TouchableOpacity>
+                {pdfBookmarks.map((bookmark) => (
+                  <View key={'pdf-bookmark-' + bookmark.page} style={styles.pdfPageControls}>
+                    <TouchableOpacity style={[styles.pdfPageButton, { flex: 1 }]} onPress={() => goToPdfPage(bookmark.page)}>
+                      <Text style={styles.pdfPageButtonText}>🔖 {bookmark.title} · Page {bookmark.page}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.pdfPageButton} onPress={() => removePdfBookmark(bookmark.page)}>
+                      <Text style={styles.pdfPageButtonText}>Remove</Text>
+                    </TouchableOpacity>
+                  </View>
+                ))}
+                {pdfOutline.length ? (
+                  <>
+                    <Text style={styles.pdfExtractTitle}>PDF DOCUMENT OUTLINE</Text>
+                    {pdfOutline.slice(0, 30).map((item, index) => (
+                      <TouchableOpacity key={'pdf-outline-' + index} style={styles.pdfPageButton} onPress={() => goToPdfPage(item.page + 1)}>
+                        <Text style={styles.pdfPageButtonText}>{'  '.repeat(Math.min(item.level || 0, 4))}{item.title} · Page {item.page + 1}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </>
+                ) : null}
               </View>
               <Text style={styles.pdfPreviewHint}>Swipe to move between pages. Pinch or double-tap to zoom.</Text>
             </View>
