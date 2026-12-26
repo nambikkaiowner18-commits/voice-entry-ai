@@ -6,7 +6,10 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
-import { parseCsvRows } from './src/core/documentReader';
+import { parseCsvRows, parseDocxText, parseExcelBase64 } from './src/core/documentReader';
+import { unzipSync, strFromU8 } from 'fflate';
+import * as XLSX from 'xlsx';
+import { decode as decodeBase64 } from 'base64-arraybuffer';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import {
   ExpoSpeechRecognitionModule,
@@ -342,22 +345,41 @@ export default function App() {
   const readTextDocument = async () => {
     if (!scanFile?.uri) return;
     const fileName = (scanFile.name || '').toLowerCase();
-    if (!fileName.endsWith('.txt') && !fileName.endsWith('.csv')) {
-      setScanNotice('இந்த கட்டத்தில் TXT மற்றும் CSV கோப்புகளின் உள்ளடக்கம் மட்டுமே வாசிக்கப்படும். PDF / Word / Excel வாசிப்பு அடுத்த கட்டத்தில் சேர்க்கப்படும்.');
+    const isText = fileName.endsWith('.txt');
+    const isCsv = fileName.endsWith('.csv');
+    const isDocx = fileName.endsWith('.docx');
+    const isExcel = /\\.(xlsx|xls)$/.test(fileName);
+    if (!isText && !isCsv && !isDocx && !isExcel) {
+      setScanNotice('PDF text extraction இன்னும் சேர்க்கப்படவில்லை. PDF கோப்பு இப்போது தேர்வு/preview மட்டுமே செய்யப்படும்.');
       return;
     }
     setDocumentBusy(true);
     setScanNotice('கோப்பின் உள்ளடக்கம் மொபைலில் வாசிக்கப்படுகிறது...');
     try {
-      const content = await FileSystem.readAsStringAsync(scanFile.uri, { encoding: FileSystem.EncodingType.UTF8 });
-      if (fileName.endsWith('.csv')) {
-        const rows = parseCsvRows(content);
-        const preview = rows.slice(0, 100).map((row) => row.join('  |  ')).join('\\n');
-        setDocumentText(preview);
-        setScanNotice(rows.length > 100 ? 'CSV வாசிக்கப்பட்டது. முதல் 100 வரிசைகள் மட்டும் preview-ல் காட்டப்படுகின்றன.' : 'CSV வாசிக்கப்பட்டது. உள்ளடக்கத்தைச் சரிபார்க்கவும்.');
+      if (isText || isCsv) {
+        const content = await FileSystem.readAsStringAsync(scanFile.uri, { encoding: FileSystem.EncodingType.UTF8 });
+        if (isCsv) {
+          const rows = parseCsvRows(content);
+          const preview = rows.slice(0, 100).map((row) => row.join('  |  ')).join('\\n');
+          setDocumentText(preview);
+          setScanNotice(rows.length > 100 ? 'CSV வாசிக்கப்பட்டது. முதல் 100 வரிசைகள் மட்டும் preview-ல் காட்டப்படுகின்றன.' : 'CSV வாசிக்கப்பட்டது. உள்ளடக்கத்தைச் சரிபார்க்கவும்.');
+        } else {
+          setDocumentText(content.slice(0, 30000));
+          setScanNotice(content.length > 30000 ? 'TXT வாசிக்கப்பட்டது. முதல் 30,000 எழுத்துகள் மட்டும் காட்டப்படுகின்றன.' : 'TXT வாசிக்கப்பட்டது. உள்ளடக்கத்தைச் சரிபார்க்கவும்.');
+        }
       } else {
-        setDocumentText(content.slice(0, 30000));
-        setScanNotice(content.length > 30000 ? 'TXT வாசிக்கப்பட்டது. முதல் 30,000 எழுத்துகள் மட்டும் காட்டப்படுகின்றன.' : 'TXT வாசிக்கப்பட்டது. உள்ளடக்கத்தைச் சரிபார்க்கவும்.');
+        const base64 = await FileSystem.readAsStringAsync(scanFile.uri, { encoding: FileSystem.EncodingType.Base64 });
+        if (isExcel) {
+          const sheets = parseExcelBase64(base64, XLSX);
+          const preview = sheets.map((sheet) => 'SHEET: ' + sheet.sheetName + ' (' + sheet.rowCount + ' rows)\\n' + sheet.preview).join('\\n\\n');
+          setDocumentText(preview.slice(0, 30000));
+          setScanNotice('Excel வாசிக்கப்பட்டது. ஒவ்வொரு sheet-இன் முதல் 100 rows வரை preview காட்டப்படும்.');
+        } else {
+          const docxArrayBuffer = decodeBase64(base64);
+          const text = parseDocxText(docxArrayBuffer, unzipSync, strFromU8);
+          setDocumentText(text.slice(0, 30000));
+          setScanNotice(text.length > 30000 ? 'Word DOCX வாசிக்கப்பட்டது. முதல் 30,000 எழுத்துகள் மட்டும் காட்டப்படுகின்றன.' : 'Word DOCX வாசிக்கப்பட்டது. உள்ளடக்கத்தைச் சரிபார்க்கவும்.');
+        }
       }
     } catch (error) {
       setScanNotice('கோப்பை வாசிக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
@@ -545,7 +567,7 @@ export default function App() {
                 <Text style={styles.scanFileName}>{scanFile.name}</Text>
                 <Text style={styles.scanActionHint}>{scanFile.mimeType || 'Document'} · {scanFile.size ? Math.round(scanFile.size / 1024) + ' KB' : 'Size unavailable'}</Text>
                 <TouchableOpacity style={styles.documentReadButton} onPress={readTextDocument} disabled={documentBusy}>
-                  {documentBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.documentReadButtonText}>Read TXT / CSV</Text>}
+                  {documentBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.documentReadButtonText}>Read Document</Text>}
                 </TouchableOpacity>
               </View>
             </View>
