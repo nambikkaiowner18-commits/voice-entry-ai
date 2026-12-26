@@ -172,7 +172,7 @@ export default function App() {
       }
       setTranscript('');
       ExpoSpeechRecognitionModule.start({
-        lang: language, interimResults: true, continuous: false, addsPunctuation: true,
+        lang: language, interimResults: false, continuous: false, addsPunctuation: true,
       });
     } catch (error) {
       setRecognizing(false);
