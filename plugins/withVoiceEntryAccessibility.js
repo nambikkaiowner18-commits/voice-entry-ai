@@ -55,23 +55,23 @@ import android.view.accessibility.AccessibilityNodeInfo
 class VoiceEntryAccessibilityService : AccessibilityService() {
   companion object {
     @Volatile private var activeService: VoiceEntryAccessibilityService? = null
+    @Volatile private var lastFocusedFieldInfo: Map<String, String>? = null
+    @Volatile private var lastFocusedFieldAt: Long = 0L
 
     fun isConnected(): Boolean = activeService != null
 
     /**
-     * Returns field metadata only. Never reads the node's current text/value.
-     * Password and non-editable fields are excluded.
+     * Returns metadata captured from an external focused-field event.
+     * Never reads node text/value. Password and non-editable fields are excluded.
+     * The snapshot expires after 60 seconds to avoid showing stale field details.
      */
     fun getFocusedFieldInfo(): Map<String, String>? {
-      val service = activeService ?: return null
-      val root = service.rootInActiveWindow ?: return null
-      val node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return null
-      if (!node.isEditable || node.isPassword || !node.isEnabled || !node.isVisibleToUser) return null
-      return mapOf(
-        "hint" to (node.hintText?.toString() ?: ""),
-        "viewId" to (node.viewIdResourceName ?: ""),
-        "className" to (node.className?.toString() ?: "")
-      )
+      val snapshot = lastFocusedFieldInfo ?: return null
+      if (System.currentTimeMillis() - lastFocusedFieldAt > 60_000L) {
+        lastFocusedFieldInfo = null
+        return null
+      }
+      return snapshot
     }
 
     fun insertIntoFocusedField(value: String): Boolean {
@@ -104,7 +104,28 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null) return
-    // Event tracking only. Field contents and labels are intentionally not read.
+    if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+      lastFocusedFieldInfo = null
+      lastFocusedFieldAt = 0L
+      return
+    }
+    if (event.eventType != AccessibilityEvent.TYPE_VIEW_FOCUSED) return
+
+    val node = event.source ?: return
+    try {
+      if (!node.isEditable || node.isPassword || !node.isEnabled || !node.isVisibleToUser) return
+      val hint = node.hintText?.toString()?.take(120) ?: ""
+      val viewId = node.viewIdResourceName?.take(160) ?: ""
+      val className = node.className?.toString()?.take(120) ?: ""
+      lastFocusedFieldInfo = mapOf(
+        "hint" to hint,
+        "viewId" to viewId,
+        "className" to className
+      )
+      lastFocusedFieldAt = System.currentTimeMillis()
+    } finally {
+      node.recycle()
+    }
   }
 
   override fun onInterrupt() {
