@@ -44,16 +44,5 @@ class VoiceEntryAccessibilityModule : Module() {
       true
     }
 
-    Function("insertText") { value: String ->
-      if (value.isBlank() || value.length > 4000) {
-        return@Function mapOf("ok" to false, "reason" to "invalid_text")
-      }
-      val inserted = VoiceEntryAccessibilityService.insertIntoFocusedField(value)
-      if (inserted) {
-        mapOf("ok" to true, "reason" to "inserted")
-      } else {
-        mapOf("ok" to false, "reason" to "no_supported_focused_field")
-      }
-    }
   }
 }
