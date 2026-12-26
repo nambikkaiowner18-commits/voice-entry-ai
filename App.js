@@ -242,87 +242,6 @@ export default function App() {
             setScanNotice(parsedPdf.reason);
           }
         }
-        if (screen === 'crossApp') {
-    const handleOpenAccessibilitySettings = async () => {
-      if (Platform.OS !== 'android') {
-        Alert.alert('Android only', 'Cross-app Accessibility setup Android-ல் மட்டுமே கிடைக்கும்.');
-        return;
-      }
-      const opened = await openAccessibilitySettings();
-      if (!opened) {
-        Alert.alert('Settings திறக்க முடியவில்லை', 'Android Settings → Accessibility → Installed apps பகுதியில் Voice Entry AI-ஐத் திறக்கவும்.');
-      }
-    };
-
-    const handleCheckFocusedField = async () => {
-      setFocusedFieldCheckBusy(true);
-      const fieldInfo = await getFocusedAccessibilityFieldInfo();
-      setFocusedExternalField(fieldInfo);
-      setFocusedFieldCheckBusy(false);
-    };
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.container}>
-          <View style={styles.topRow}>
-            <TouchableOpacity onPress={() => setScreen('home')}>
-              <Text style={styles.linkText}>← Home</Text>
-            </TouchableOpacity>
-            <Text style={styles.sectionTitle}>All Apps Assistant</Text>
-          </View>
-          <Text style={styles.title}>எந்த App-லிருந்தாலும் உதவி</Text>
-          <Text style={styles.subtitle}>Android Accessibility அனுமதி மூலம் ஆதரிக்கப்படும் Apps-ல் form fields-ஐ கண்டறிய அடித்தளம்.</Text>
-          <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>STEP 1 · ACCESSIBILITY PERMISSION</Text>
-            <Text style={styles.status}>Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.</Text>
-            <Text style={styles.status}>{accessibilityCheckBusy ? 'Permission status சரிபார்க்கப்படுகிறது...' : accessibilityEnabled ? '✓ Accessibility அனுமதி Enable செய்யப்பட்டுள்ளது.' : 'Accessibility அனுமதி இன்னும் Enable செய்யப்படவில்லை.'}</Text>
-            <Text style={styles.status}>{accessibilityConnected ? '✓ Accessibility service தற்போது இயங்குகிறது.' : accessibilityEnabled ? 'Permission ON. Service connection இன்னும் உறுதியாகவில்லை.' : 'Service connect ஆகவில்லை; முதலில் permission Enable செய்யுங்கள்.'}</Text>
-            <TouchableOpacity style={styles.documentReadButton} onPress={async () => {
-              setAccessibilityCheckBusy(true);
-              const [enabled, connected] = await Promise.all([
-                isAccessibilityServiceEnabled(),
-                isAccessibilityServiceConnected(),
-              ]);
-              setAccessibilityEnabled(enabled);
-              setAccessibilityConnected(connected);
-              setAccessibilityCheckBusy(false);
-            }}>
-              <Text style={styles.documentReadButtonText}>↻ Check Permission & Service</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.primaryButton} onPress={handleOpenAccessibilitySettings}>
-              <Text style={styles.primaryButtonText}>Open Android Accessibility Settings</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>STEP 2 · FOCUSED FIELD CHECK</Text>
-            <Text style={styles.status}>வேறு App-ல் ஒரு சாதாரண text field-ஐத் தேர்ந்தெடுத்து Voice Entry AI-க்கு திரும்பி கீழே Check அழுத்துங்கள். சமீபத்திய field-ன் label metadata மட்டும் காட்டப்படும்; உள்ளே உள்ள text/value படிக்கப்படாது.</Text>
-            <TouchableOpacity style={styles.documentReadButton} onPress={handleCheckFocusedField} disabled={focusedFieldCheckBusy}>
-              <Text style={styles.documentReadButtonText}>{focusedFieldCheckBusy ? 'Checking...' : '⌕ Check Last Focused Field'}</Text>
-            </TouchableOpacity>
-            {focusedExternalField ? (
-              <View style={styles.transcriptCard}>
-                <Text style={styles.status}>✓ Field metadata கிடைத்தது</Text>
-                <Text style={styles.status}>Hint: {focusedExternalField.hint || 'கிடைக்கவில்லை'}</Text>
-                <Text style={styles.status}>View ID: {focusedExternalField.viewId || 'கிடைக்கவில்லை'}</Text>
-                <Text style={styles.status}>Type: {focusedExternalField.className || 'கிடைக்கவில்லை'}</Text>
-              </View>
-            ) : (
-              <Text style={styles.status}>இன்னும் field தகவல் இல்லை. சாதாரண editable field ஒன்றைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும். சில Apps இந்த தகவலை வழங்காது.</Text>
-            )}
-          </View>
-          <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>STEP 3 · IMPORTANT SAFETY</Text>
-            <Text style={styles.status}>இது field metadata கண்டறியும் கட்டம் மட்டுமே; தானாக text நிரப்புவது இன்னும் இயக்கப்படவில்லை. Password fields தவிர்க்கப்படுகின்றன. OTP, banking/payment மற்றும் secure screens-ல் செயல்பாடு உறுதி இல்லை; எந்த form-யும் தானாக submit செய்யாது.</Text>
-          </View>
-          <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>NEXT STEP</Text>
-            <Text style={styles.status}>அடுத்த கட்டத்தில் field label-ஐ குரல் கட்டளையுடன் பொருத்தி, user confirmation பெற்ற பிறகே text நிரப்பும் செயல்முறையை இணைப்போம். சில Apps Accessibility தகவலை வழங்காமல் இருக்கலாம்.</Text>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    );
-  }
-
   if (screen === 'form') {
           const parsed = parseVoiceFieldCommand(PERSONAL_FORM, spokenText);
           setPendingField(parsed.matched ? parsed : null);
@@ -2028,6 +1947,88 @@ export default function App() {
       </SafeAreaView>
     );
   }
+
+        if (screen === 'crossApp') {
+    const handleOpenAccessibilitySettings = async () => {
+      if (Platform.OS !== 'android') {
+        Alert.alert('Android only', 'Cross-app Accessibility setup Android-ல் மட்டுமே கிடைக்கும்.');
+        return;
+      }
+      const opened = await openAccessibilitySettings();
+      if (!opened) {
+        Alert.alert('Settings திறக்க முடியவில்லை', 'Android Settings → Accessibility → Installed apps பகுதியில் Voice Entry AI-ஐத் திறக்கவும்.');
+      }
+    };
+
+    const handleCheckFocusedField = async () => {
+      setFocusedFieldCheckBusy(true);
+      const fieldInfo = await getFocusedAccessibilityFieldInfo();
+      setFocusedExternalField(fieldInfo);
+      setFocusedFieldCheckBusy(false);
+    };
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView contentContainerStyle={styles.container}>
+          <View style={styles.topRow}>
+            <TouchableOpacity onPress={() => setScreen('home')}>
+              <Text style={styles.linkText}>← Home</Text>
+            </TouchableOpacity>
+            <Text style={styles.sectionTitle}>All Apps Assistant</Text>
+          </View>
+          <Text style={styles.title}>எந்த App-லிருந்தாலும் உதவி</Text>
+          <Text style={styles.subtitle}>Android Accessibility அனுமதி மூலம் ஆதரிக்கப்படும் Apps-ல் form fields-ஐ கண்டறிய அடித்தளம்.</Text>
+          <View style={styles.transcriptCard}>
+            <Text style={styles.transcriptTitle}>STEP 1 · ACCESSIBILITY PERMISSION</Text>
+            <Text style={styles.status}>Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.</Text>
+            <Text style={styles.status}>{accessibilityCheckBusy ? 'Permission status சரிபார்க்கப்படுகிறது...' : accessibilityEnabled ? '✓ Accessibility அனுமதி Enable செய்யப்பட்டுள்ளது.' : 'Accessibility அனுமதி இன்னும் Enable செய்யப்படவில்லை.'}</Text>
+            <Text style={styles.status}>{accessibilityConnected ? '✓ Accessibility service தற்போது இயங்குகிறது.' : accessibilityEnabled ? 'Permission ON. Service connection இன்னும் உறுதியாகவில்லை.' : 'Service connect ஆகவில்லை; முதலில் permission Enable செய்யுங்கள்.'}</Text>
+            <TouchableOpacity style={styles.documentReadButton} onPress={async () => {
+              setAccessibilityCheckBusy(true);
+              const [enabled, connected] = await Promise.all([
+                isAccessibilityServiceEnabled(),
+                isAccessibilityServiceConnected(),
+              ]);
+              setAccessibilityEnabled(enabled);
+              setAccessibilityConnected(connected);
+              setAccessibilityCheckBusy(false);
+            }}>
+              <Text style={styles.documentReadButtonText}>↻ Check Permission & Service</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.primaryButton} onPress={handleOpenAccessibilitySettings}>
+              <Text style={styles.primaryButtonText}>Open Android Accessibility Settings</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.transcriptCard}>
+            <Text style={styles.transcriptTitle}>STEP 2 · FOCUSED FIELD CHECK</Text>
+            <Text style={styles.status}>வேறு App-ல் ஒரு சாதாரண text field-ஐத் தேர்ந்தெடுத்து Voice Entry AI-க்கு திரும்பி கீழே Check அழுத்துங்கள். சமீபத்திய field-ன் label metadata மட்டும் காட்டப்படும்; உள்ளே உள்ள text/value படிக்கப்படாது.</Text>
+            <TouchableOpacity style={styles.documentReadButton} onPress={handleCheckFocusedField} disabled={focusedFieldCheckBusy}>
+              <Text style={styles.documentReadButtonText}>{focusedFieldCheckBusy ? 'Checking...' : '⌕ Check Last Focused Field'}</Text>
+            </TouchableOpacity>
+            {focusedExternalField ? (
+              <View style={styles.transcriptCard}>
+                <Text style={styles.status}>✓ Field metadata கிடைத்தது</Text>
+                <Text style={styles.status}>Hint: {focusedExternalField.hint || 'கிடைக்கவில்லை'}</Text>
+                <Text style={styles.status}>View ID: {focusedExternalField.viewId || 'கிடைக்கவில்லை'}</Text>
+                <Text style={styles.status}>Type: {focusedExternalField.className || 'கிடைக்கவில்லை'}</Text>
+              </View>
+            ) : (
+              <Text style={styles.status}>இன்னும் field தகவல் இல்லை. சாதாரண editable field ஒன்றைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும். சில Apps இந்த தகவலை வழங்காது.</Text>
+            )}
+          </View>
+          <View style={styles.transcriptCard}>
+            <Text style={styles.transcriptTitle}>STEP 3 · IMPORTANT SAFETY</Text>
+            <Text style={styles.status}>இது field metadata கண்டறியும் கட்டம் மட்டுமே; தானாக text நிரப்புவது இன்னும் இயக்கப்படவில்லை. Password fields தவிர்க்கப்படுகின்றன. OTP, banking/payment மற்றும் secure screens-ல் செயல்பாடு உறுதி இல்லை; எந்த form-யும் தானாக submit செய்யாது.</Text>
+          </View>
+          <View style={styles.transcriptCard}>
+            <Text style={styles.transcriptTitle}>NEXT STEP</Text>
+            <Text style={styles.status}>அடுத்த கட்டத்தில் field label-ஐ குரல் கட்டளையுடன் பொருத்தி, user confirmation பெற்ற பிறகே text நிரப்பும் செயல்முறையை இணைப்போம். சில Apps Accessibility தகவலை வழங்காமல் இருக்கலாம்.</Text>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
 
   if (screen === 'form') {
     return (
