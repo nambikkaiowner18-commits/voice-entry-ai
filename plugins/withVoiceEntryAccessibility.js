@@ -58,6 +58,22 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
 
     fun isConnected(): Boolean = activeService != null
 
+    /**
+     * Returns field metadata only. Never reads the node's current text/value.
+     * Password and non-editable fields are excluded.
+     */
+    fun getFocusedFieldInfo(): Map<String, String>? {
+      val service = activeService ?: return null
+      val root = service.rootInActiveWindow ?: return null
+      val node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return null
+      if (!node.isEditable || node.isPassword || !node.isEnabled || !node.isVisibleToUser) return null
+      return mapOf(
+        "hint" to (node.hintText?.toString() ?: ""),
+        "viewId" to (node.viewIdResourceName ?: ""),
+        "className" to (node.className?.toString() ?: "")
+      )
+    }
+
     fun insertIntoFocusedField(value: String): Boolean {
       val service = activeService ?: return false
       val root = service.rootInActiveWindow ?: return false
