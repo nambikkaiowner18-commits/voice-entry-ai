@@ -53,10 +53,24 @@ import android.view.accessibility.AccessibilityNodeInfo
  * It deliberately does not read, store, or transmit field contents.
  */
 class VoiceEntryAccessibilityService : AccessibilityService() {
-  private var focusedEditableNode: AccessibilityNodeInfo? = null
+  companion object {
+    @Volatile private var activeService: VoiceEntryAccessibilityService? = null
+
+    fun insertIntoFocusedField(value: String): Boolean {
+      val service = activeService ?: return false
+      val root = service.rootInActiveWindow ?: return false
+      val node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
+      if (!node.isEditable || node.isPassword || !node.isEnabled || !node.isVisibleToUser) return false
+      val args = android.os.Bundle().apply {
+        putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
+      }
+      return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+    }
+  }
 
   override fun onServiceConnected() {
     super.onServiceConnected()
+    activeService = this
     serviceInfo = serviceInfo.apply {
       eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
         AccessibilityEvent.TYPE_VIEW_FOCUSED or
@@ -72,18 +86,15 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null) return
-    val root = rootInActiveWindow ?: return
-    val focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-    focusedEditableNode = if (focused?.isEditable == true) focused else null
-    // Intentionally do not inspect node.text, contentDescription, or entered values.
+    // Event tracking only. Field contents and labels are intentionally not read.
   }
 
   override fun onInterrupt() {
-    focusedEditableNode = null
+    // Keep the service instance; actions still require a currently focused safe field.
   }
 
   override fun onDestroy() {
-    focusedEditableNode = null
+    if (activeService === this) activeService = null
     super.onDestroy()
   }
 }
