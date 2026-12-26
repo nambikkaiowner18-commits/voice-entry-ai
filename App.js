@@ -153,81 +153,7 @@ export default function App() {
       if (isFinalResult) {
         finalTranscriptRef.current = (finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText;
         setTranscript(finalTranscriptRef.current);
-      
-  if (screen === 'scan') {
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-          <View style={styles.topRow}>
-            <TouchableOpacity onPress={() => setScreen('home')}>
-              <Text style={styles.linkText}>← Home</Text>
-            </TouchableOpacity>
-            <Text style={styles.sectionTitle}>Smart Scanner</Text>
-          </View>
-          <Text style={styles.title}>Scan & Read</Text>
-          <Text style={styles.subtitle}>படிவம், ரசீது, ஆவணங்களை எளிதாக வாசிக்கவும்</Text>
-          <View style={styles.scanActionGrid}>
-            <TouchableOpacity style={styles.scanAction} onPress={captureScanPhoto}>
-              <Text style={styles.scanIcon}>📷</Text>
-              <Text style={styles.scanActionTitle}>Take Photo</Text>
-              <Text style={styles.scanActionHint}>Camera மூலம் scan</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.scanAction} onPress={chooseScanImage}>
-              <Text style={styles.scanIcon}>🖼️</Text>
-              <Text style={styles.scanActionTitle}>Gallery</Text>
-              <Text style={styles.scanActionHint}>படத்தைத் தேர்வு</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.scanAction} onPress={chooseDocument}>
-              <Text style={styles.scanIcon}>📄</Text>
-              <Text style={styles.scanActionTitle}>Choose File</Text>
-              <Text style={styles.scanActionHint}>PDF / Word / Excel</Text>
-            </TouchableOpacity>
-          </View>
-          {scanImage?.uri ? (
-            <View style={styles.scanPreviewCard}>
-              <Image source={{ uri: scanImage.uri }} style={styles.scanPreviewImage} resizeMode="contain" />
-              <Text style={styles.scanFileName}>{scanImage.fileName || 'Scanned image'}</Text>
-            </View>
-          ) : null}
-          {scanFile ? (
-            <View style={styles.scanFileCard}>
-              <Text style={styles.scanIcon}>📎</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.scanFileName}>{scanFile.name}</Text>
-                <Text style={styles.scanActionHint}>{scanFile.mimeType || 'Document'} · {scanFile.size ? Math.round(scanFile.size / 1024) + ' KB' : 'Size unavailable'}</Text>
-              </View>
-            </View>
-          ) : null}
-          <Text style={styles.status}>{scanNotice}</Text>
-          {scanImage?.uri ? (
-            <TouchableOpacity style={[styles.primaryButton, ocrBusy && styles.disabledButton]} onPress={runImageOcr} disabled={ocrBusy}>
-              {ocrBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>✨ Read Printed Text (OCR)</Text>}
-            </TouchableOpacity>
-          ) : null}
-          {ocrText ? (
-            <View style={styles.transcriptCard}>
-              <Text style={styles.transcriptTitle}>OCR Result · Review Required</Text>
-              <TextInput
-                style={[styles.input, styles.ocrTextInput]}
-                value={ocrText}
-                onChangeText={setOcrText}
-                multiline
-                textAlignVertical="top"
-                placeholder="Detected text"
-                placeholderTextColor="#8190A5"
-              />
-              <TouchableOpacity style={styles.primaryButton} onPress={useOcrTextInForm}>
-                <Text style={styles.primaryButtonText}>Use Text in Form Assistant</Text>
-              </TouchableOpacity>
-            </View>
-          ) : null}
-          <Text style={styles.setupNote}>Privacy: Image OCR on-device-ல் நடைபெறும். எந்த கோப்பும் இப்போது server-க்கு upload செய்யப்படாது. கையெழுத்து மற்றும் தமிழ் OCR துல்லியம் இன்னும் உறுதிப்படுத்தப்படவில்லை; எல்லா முடிவுகளையும் சரிபார்க்கவும்.</Text>
-        </ScrollView>
-      </SafeAreaView>
-    );
-  }
-
-  if (screen === 'form') {
+        if (screen === 'form') {
           const parsed = parseVoiceFieldCommand(PERSONAL_FORM, spokenText);
           setPendingField(parsed.matched ? parsed : null);
           setFormNotice(parsed.matched ? 'மதிப்பைச் சரிபார்த்து Confirm அழுத்துங்கள்.' : parsed.reason);
@@ -537,6 +463,79 @@ export default function App() {
               Login சேவையை இயக்குவதற்கான பாதுகாப்பான Supabase configuration அடுத்த கட்டத்தில் இணைக்கப்படும்.
             </Text>
           )}
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (screen === 'scan') {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <View style={styles.topRow}>
+            <TouchableOpacity onPress={() => setScreen('home')}>
+              <Text style={styles.linkText}>← Home</Text>
+            </TouchableOpacity>
+            <Text style={styles.sectionTitle}>Smart Scanner</Text>
+          </View>
+          <Text style={styles.title}>Scan & Read</Text>
+          <Text style={styles.subtitle}>படிவம், ரசீது, ஆவணங்களை எளிதாக வாசிக்கவும்</Text>
+          <View style={styles.scanActionGrid}>
+            <TouchableOpacity style={styles.scanAction} onPress={captureScanPhoto}>
+              <Text style={styles.scanIcon}>📷</Text>
+              <Text style={styles.scanActionTitle}>Take Photo</Text>
+              <Text style={styles.scanActionHint}>Camera மூலம் scan</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.scanAction} onPress={chooseScanImage}>
+              <Text style={styles.scanIcon}>🖼️</Text>
+              <Text style={styles.scanActionTitle}>Gallery</Text>
+              <Text style={styles.scanActionHint}>படத்தைத் தேர்வு</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.scanAction} onPress={chooseDocument}>
+              <Text style={styles.scanIcon}>📄</Text>
+              <Text style={styles.scanActionTitle}>Choose File</Text>
+              <Text style={styles.scanActionHint}>PDF / Word / Excel</Text>
+            </TouchableOpacity>
+          </View>
+          {scanImage?.uri ? (
+            <View style={styles.scanPreviewCard}>
+              <Image source={{ uri: scanImage.uri }} style={styles.scanPreviewImage} resizeMode="contain" />
+              <Text style={styles.scanFileName}>{scanImage.fileName || 'Scanned image'}</Text>
+            </View>
+          ) : null}
+          {scanFile ? (
+            <View style={styles.scanFileCard}>
+              <Text style={styles.scanIcon}>📎</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.scanFileName}>{scanFile.name}</Text>
+                <Text style={styles.scanActionHint}>{scanFile.mimeType || 'Document'} · {scanFile.size ? Math.round(scanFile.size / 1024) + ' KB' : 'Size unavailable'}</Text>
+              </View>
+            </View>
+          ) : null}
+          <Text style={styles.status}>{scanNotice}</Text>
+          {scanImage?.uri ? (
+            <TouchableOpacity style={[styles.primaryButton, ocrBusy && styles.disabledButton]} onPress={runImageOcr} disabled={ocrBusy}>
+              {ocrBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>✨ Read Printed Text (OCR)</Text>}
+            </TouchableOpacity>
+          ) : null}
+          {ocrText ? (
+            <View style={styles.transcriptCard}>
+              <Text style={styles.transcriptTitle}>OCR Result · Review Required</Text>
+              <TextInput
+                style={[styles.input, styles.ocrTextInput]}
+                value={ocrText}
+                onChangeText={setOcrText}
+                multiline
+                textAlignVertical="top"
+                placeholder="Detected text"
+                placeholderTextColor="#8190A5"
+              />
+              <TouchableOpacity style={styles.primaryButton} onPress={useOcrTextInForm}>
+                <Text style={styles.primaryButtonText}>Use Text in Form Assistant</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+          <Text style={styles.setupNote}>Privacy: Image OCR on-device-ல் நடைபெறும். எந்த கோப்பும் இப்போது server-க்கு upload செய்யப்படாது. கையெழுத்து மற்றும் தமிழ் OCR துல்லியம் இன்னும் உறுதிப்படுத்தப்படவில்லை; எல்லா முடிவுகளையும் சரிபார்க்கவும்.</Text>
         </ScrollView>
       </SafeAreaView>
     );
