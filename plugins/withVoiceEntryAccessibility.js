@@ -35,7 +35,7 @@ function withVoiceEntryAccessibility(config) {
   config = withDangerousMod(config, ['android', async (mod) => {
     const packageName = mod.android.package;
     if (!packageName) throw new Error('Set expo.android.package before enabling Voice Entry accessibility.');
-    const packagePath = packageName.replace(/\\./g, '/');
+    const packagePath = packageName.split('.').join('/');
     const javaRoot = path.join(mod.modRequest.platformProjectRoot, 'app/src/main/java', packagePath);
     const resRoot = path.join(mod.modRequest.platformProjectRoot, 'app/src/main/res/xml');
     fs.mkdirSync(javaRoot, { recursive: true });
