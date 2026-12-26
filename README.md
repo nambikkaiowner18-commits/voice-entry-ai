@@ -36,7 +36,7 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 2. Voice input — multilingual speech recognition, editable transcript, accurate number/name/address handling, and confirmation.
 3. Form assistant — map spoken answers to fields, ask for missing values, validate, and require review before entry.
 4. Paper scanner and OCR — camera/gallery capture and printed-text OCR prototype are implemented; handwriting OCR, guaranteed Tamil OCR, and confidence scoring remain pending.
-5. Documents — TXT/CSV, Word DOCX, Excel workbook, and digital PDF text extraction are integrated; broader document conversion remains pending; the current reviewed preview can be exported as TXT through the native share sheet.
+5. Documents — TXT/CSV, Word DOCX, Excel workbook, digital PDF text extraction, and scanned-PDF page OCR are integrated; broader document conversion remains pending; the current reviewed preview can be exported as TXT through the native share sheet.
 6. Guided automation — supported websites and Android accessibility workflows only with permission; iOS uses share/import/manual hand-off where direct automation is restricted.
 7. Privacy and reliability — least-privilege permissions, RLS, tests, and clear error states.
 
@@ -44,9 +44,9 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 
 - Supabase client code is integrated, but live authentication is **not yet verified**. Environment values still need to be configured and a consolidated device test is pending.
 - Speech recognition, ML Kit OCR, and PDF text extraction use native modules and require a compatible development build; physical-device testing is pending.
-- Scanner capture, image selection, document selection, and on-device printed-text OCR prototype are integrated; native build and device verification are pending.
+- Scanner capture, image selection, document selection, on-device image OCR, and scanned-PDF OCR are integrated; native build and device verification are pending.
 - OCR is on-device and does not upload PDF pages to a server. Handwriting and Tamil-script recognition are not guaranteed; OCR text must be reviewed before use. Scanned-PDF OCR is limited to the first 30 pages per run and 30,000 preview characters.
-- TXT/CSV, DOCX, and Excel workbook content can be read locally and edited in a preview. TXT files are available in the document picker; spreadsheet preview is limited to 100 rows per sheet and large text previews are capped at 30,000 characters. Digital PDF text extraction is integrated through a native module and requires a new development build; image-only/scanned PDF OCR and document conversion to formats other than the reviewed-preview TXT export are not yet implemented. TXT export uses the current editable preview, so preview truncation limits also apply to the exported file.
+- TXT/CSV, DOCX, and Excel workbook content can be read locally and edited in a preview. TXT files are available in the document picker; spreadsheet preview is limited to 100 rows per sheet and large text previews are capped at 30,000 characters. Digital PDF text extraction and scanned-PDF page OCR are integrated through native modules and require a new development build; scanned-PDF OCR is capped at 30 pages per run. Document conversion to formats other than the reviewed-preview TXT export is not yet implemented. TXT export uses the current editable preview, so preview truncation limits also apply to the exported file.
 - Client-side validation is not a security boundary. Validate files and enforce access controls on the server.
 - iOS restricts unrestricted automation of other apps; provide user-guided alternatives.
 - Avoid repeated device tests during implementation; complete static/configuration checks and perform a consolidated Android/iOS test pass near the end.
