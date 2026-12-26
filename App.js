@@ -163,6 +163,10 @@ export default function App() {
   const [pdfNoteText, setPdfNoteText] = useState('');
   const [pdfNotes, setPdfNotes] = useState([]);
   const [pdfAnnotationBusy, setPdfAnnotationBusy] = useState(false);
+  const [pdfFieldLabel, setPdfFieldLabel] = useState('');
+  const [pdfFieldValue, setPdfFieldValue] = useState('');
+  const [pdfTypedSignature, setPdfTypedSignature] = useState('');
+  const [pdfFillBusy, setPdfFillBusy] = useState(false);
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -730,6 +734,66 @@ export default function App() {
       setPdfNotes(next);
     } catch (error) {
       setScanNotice('குறிப்பை நீக்க முடியவில்லை.');
+    }
+  };
+
+
+  const addPdfFormTextAndSignature = async () => {
+    const fieldLabel = String(pdfFieldLabel || '').trim();
+    const fieldValue = String(pdfFieldValue || '').trim();
+    const signature = String(pdfTypedSignature || '').trim();
+    if (!scanFile?.uri || !pdfTotalPages) {
+      setScanNotice('PDF Preview load ஆன பிறகு தொடருங்கள்.');
+      return;
+    }
+    if ((!fieldLabel || !fieldValue) && !signature) {
+      setScanNotice('Form field label/value அல்லது typed signature உள்ளிடுங்கள்.');
+      return;
+    }
+    if (fieldLabel.length > 60 || fieldValue.length > 300 || signature.length > 100) {
+      setScanNotice('Field label 60, value 300, signature 100 எழுத்துகளுக்குள் இருக்க வேண்டும்.');
+      return;
+    }
+    setPdfFillBusy(true);
+    setScanNotice('தற்போதைய PDF பக்கத்தில் தகவல் சேர்க்கப்படுகிறது...');
+    try {
+      const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
+      const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
+      const outputName = baseName + '-filled.pdf';
+      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
+      await withPdfDocument(sourcePath, async (pdfDocument) => {
+        if (pdfDocument.pageCount !== pdfTotalPages) throw new Error('PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.');
+        const pageIndex = pdfCurrentPage - 1;
+        const size = pdfDocument.pageSize(pageIndex);
+        if (fieldLabel && fieldValue) {
+          await pdfDocument.addAnnotation({
+            page: pageIndex,
+            type: 'freeText',
+            rect: { x: size.width * 0.08, y: size.height * 0.72, width: size.width * 0.84, height: Math.min(58, size.height * 0.16) },
+            color: '#111827',
+            text: fieldLabel + ': ' + fieldValue,
+          });
+        }
+        if (signature) {
+          await pdfDocument.addAnnotation({
+            page: pageIndex,
+            type: 'freeText',
+            rect: { x: size.width * 0.08, y: size.height * 0.08, width: size.width * 0.72, height: Math.min(42, size.height * 0.1) },
+            color: '#1D4ED8',
+            text: 'Signed: ' + signature,
+          });
+        }
+        await pdfDocument.save(outputPath);
+      });
+      await PdfFiles.saveToDownloads(outputPath, outputName);
+      setScanNotice('தற்போதைய பக்கத்தில் Form text / typed signature சேர்த்த புதிய PDF Downloads-ல் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை.');
+      setPdfFieldLabel('');
+      setPdfFieldValue('');
+      setPdfTypedSignature('');
+    } catch (error) {
+      setScanNotice('PDF-ல் தகவல் சேர்க்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
+      setPdfFillBusy(false);
     }
   };
 
@@ -1533,6 +1597,38 @@ export default function App() {
                     </TouchableOpacity>
                   </View>
                 ))}
+              </View>
+              <View style={styles.pdfExtractPanel}>
+                <Text style={styles.pdfExtractTitle}>PDF FORM FILL & SIGN</Text>
+                <Text style={styles.pdfExtractHint}>தற்போதைய பக்கத்தில் ஒரு field தகவலையும் typed signature-ஐயும் சேர்த்து புதிய PDF உருவாக்கலாம்.</Text>
+                <TextInput
+                  style={styles.pdfPageInput}
+                  value={pdfFieldLabel}
+                  onChangeText={setPdfFieldLabel}
+                  placeholder="Field label (e.g. Name)"
+                  placeholderTextColor="#8190A5"
+                  maxLength={60}
+                />
+                <TextInput
+                  style={styles.pdfPageInput}
+                  value={pdfFieldValue}
+                  onChangeText={setPdfFieldValue}
+                  placeholder="Field value"
+                  placeholderTextColor="#8190A5"
+                  maxLength={300}
+                />
+                <TextInput
+                  style={styles.pdfPageInput}
+                  value={pdfTypedSignature}
+                  onChangeText={setPdfTypedSignature}
+                  placeholder="Type your name as signature (optional)"
+                  placeholderTextColor="#8190A5"
+                  maxLength={100}
+                />
+                <Text style={styles.pdfExtractHint}>இது typed signature annotation மட்டுமே; certificate-based cryptographic அல்லது சட்டப்பூர்வ e-signature அல்ல.</Text>
+                <TouchableOpacity style={[styles.pdfSaveButton, (pdfFillBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={addPdfFormTextAndSignature} disabled={pdfFillBusy || !pdfTotalPages}>
+                  {pdfFillBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>＋ Add to Current Page & Save New PDF</Text>}
+                </TouchableOpacity>
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>PDF NOTES</Text>
