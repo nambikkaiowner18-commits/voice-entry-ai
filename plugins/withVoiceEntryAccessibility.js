@@ -105,8 +105,12 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null) return
     if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-      lastFocusedFieldInfo = null
-      lastFocusedFieldAt = 0L
+      // Preserve the last external field while Voice Entry AI comes back to foreground.
+      // Clear it only when the user navigates to a different external window.
+      if (event.packageName?.toString() != packageName) {
+        lastFocusedFieldInfo = null
+        lastFocusedFieldAt = 0L
+      }
       return
     }
     if (event.eventType != AccessibilityEvent.TYPE_VIEW_FOCUSED) return
