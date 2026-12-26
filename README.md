@@ -20,10 +20,10 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 ## Android accessibility foundation
 
 - An Expo config plugin registers an Android AccessibilityService and generates its service XML during prebuild.
-- The service requests permission-gated access to the active window and tracks whether the currently focused node is editable. It does not read, store, or transmit typed field contents.
+- The service requests permission-gated access to the active window. It does not continuously inspect fields or read, store, or transmit typed field contents. When explicitly queried, it can return limited metadata (placeholder hint, resource view ID, and widget class) for the currently focused editable, visible, enabled, non-password field; it never returns the field's current value.
 - Users must explicitly enable the service in Android Settings → Accessibility. The service is Android-only; iOS does not allow equivalent unrestricted cross-app automation.
-- An Android-only local Expo native module exposes accessibility permission status, opens Android Accessibility Settings, and provides a guarded API to insert text into the currently focused editable field. The insertion rejects password fields and requires the caller to explicitly invoke it.
-- The native insertion API is not yet connected to background/continuous voice capture or a user-confirmation workflow for other apps. Cross-app voice form filling is therefore not available yet; per-app compatibility and end-to-end testing remain pending.
+- An Android-only local Expo native module exposes permission and live-service status, opens Android Accessibility Settings, can return the safe focused-field metadata described above, and provides a guarded API to insert text into the currently focused editable field. Insertion rejects password fields and requires an explicit caller action.
+- The focused-field metadata and text-insertion APIs are not yet connected to the voice command parser, background/continuous microphone capture, or a user-confirmation workflow for other apps. Cross-app voice form filling is therefore not available yet; per-app compatibility and end-to-end testing remain pending.
 - Re-run Expo prebuild and create a fresh Android development build after pulling these changes. Expo Go cannot load this native service.
 
 ## Supabase configuration
@@ -46,7 +46,7 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 3. Form assistant — map spoken answers to fields, ask for missing values, validate, and require review before entry.
 4. Paper scanner and OCR — camera/gallery capture and printed-text OCR prototype are implemented; handwriting OCR, guaranteed Tamil OCR, and confidence scoring remain pending.
 5. Documents — TXT/CSV, Word DOCX, Excel workbook, digital PDF text extraction, and scanned-PDF page OCR are integrated; broader document conversion remains pending; the current reviewed preview can be exported as TXT through the native share sheet.
-6. Guided automation — Android AccessibilityService native foundation is registered; voice-to-field command bridge, text insertion, and app compatibility work remain pending. Use only with explicit permission; iOS uses share/import/manual hand-off where direct automation is restricted.
+6. Guided automation — Android AccessibilityService, safe focused-field metadata, and guarded focused-field text insertion APIs are implemented in source; connecting them to voice-to-field matching and confirmation, plus app compatibility work, remains pending. Use only with explicit permission; iOS uses share/import/manual hand-off where direct automation is restricted.
 7. Privacy and reliability — least-privilege permissions, RLS, tests, and clear error states.
 
 ## Status and limitations
