@@ -300,7 +300,7 @@ export default function App() {
               <Text style={styles.documentReadButtonText}>{focusedFieldCheckBusy ? 'Checking...' : '⌕ Check Last Focused Field'}</Text>
             </TouchableOpacity>
             {focusedExternalField ? (
-              <View style={styles.infoCard}>
+              <View style={styles.transcriptCard}>
                 <Text style={styles.status}>✓ Field metadata கிடைத்தது</Text>
                 <Text style={styles.status}>Hint: {focusedExternalField.hint || 'கிடைக்கவில்லை'}</Text>
                 <Text style={styles.status}>View ID: {focusedExternalField.viewId || 'கிடைக்கவில்லை'}</Text>
