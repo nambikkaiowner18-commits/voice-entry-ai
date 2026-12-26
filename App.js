@@ -160,6 +160,9 @@ export default function App() {
   const [pdfBookmarks, setPdfBookmarks] = useState([]);
   const [pdfOutline, setPdfOutline] = useState([]);
   const [pdfBookmarkTitle, setPdfBookmarkTitle] = useState('');
+  const [pdfNoteText, setPdfNoteText] = useState('');
+  const [pdfNotes, setPdfNotes] = useState([]);
+  const [pdfAnnotationBusy, setPdfAnnotationBusy] = useState(false);
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -691,6 +694,81 @@ export default function App() {
 
   const getPdfBookmarkStorageKey = () => 'voice-entry-ai:pdf-bookmarks:' + String(scanFile?.name || 'document');
 
+
+  const getPdfNotesStorageKey = () => 'voice-entry-ai:pdf-notes:' + String(scanFile?.name || 'document');
+
+  const loadPdfNotes = async () => {
+    try {
+      const raw = await AsyncStorage.getItem(getPdfNotesStorageKey());
+      setPdfNotes(raw ? JSON.parse(raw) : []);
+    } catch (error) {
+      setPdfNotes([]);
+    }
+  };
+
+  const saveCurrentPdfNote = async () => {
+    const note = String(pdfNoteText || '').trim();
+    if (!note || !pdfTotalPages) {
+      setScanNotice('குறிப்பை எழுதுங்கள்; PDF Preview load ஆகியிருக்க வேண்டும்.');
+      return;
+    }
+    const next = [{ id: String(Date.now()), page: pdfCurrentPage, text: note.slice(0, 1000), createdAt: new Date().toISOString() }, ...pdfNotes].slice(0, 200);
+    try {
+      await AsyncStorage.setItem(getPdfNotesStorageKey(), JSON.stringify(next));
+      setPdfNotes(next);
+      setPdfNoteText('');
+      setScanNotice('Page ' + pdfCurrentPage + ' குறிப்பு சேமிக்கப்பட்டது.');
+    } catch (error) {
+      setScanNotice('குறிப்பைச் சேமிக்க முடியவில்லை.');
+    }
+  };
+
+  const removePdfNote = async (id) => {
+    const next = pdfNotes.filter((note) => note.id !== id);
+    try {
+      await AsyncStorage.setItem(getPdfNotesStorageKey(), JSON.stringify(next));
+      setPdfNotes(next);
+    } catch (error) {
+      setScanNotice('குறிப்பை நீக்க முடியவில்லை.');
+    }
+  };
+
+  const highlightPdfSearchResults = async () => {
+    if (!scanFile?.uri || !pdfSearchResults.length || !pdfTotalPages) {
+      setScanNotice('முதலில் PDF-ல் தேடி முடிவுகளைப் பெறுங்கள்.');
+      return;
+    }
+    setPdfAnnotationBusy(true);
+    setScanNotice('தேடல் முடிவுகள் PDF-ல் highlight செய்யப்படுகின்றன...');
+    try {
+      const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
+      const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
+      const outputName = baseName + '-highlighted.pdf';
+      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
+      let applied = 0;
+      await withPdfDocument(sourcePath, async (pdfDocument) => {
+        for (const result of pdfSearchResults.slice(0, 100)) {
+          if (!result.rect || !Number.isFinite(result.page)) continue;
+          await pdfDocument.addAnnotation({
+            page: result.page,
+            type: 'highlight',
+            rect: result.rect,
+            color: '#FDE047',
+          });
+          applied += 1;
+        }
+        if (!applied) throw new Error('Highlight செய்யக்கூடிய text match இல்லை.');
+        await pdfDocument.save(outputPath);
+      });
+      await PdfFiles.saveToDownloads(outputPath, outputName);
+      setScanNotice(applied + ' இடங்களில் highlight செய்த புதிய PDF Downloads-ல் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை.');
+    } catch (error) {
+      setScanNotice('PDF highlight செய்ய முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
+      setPdfAnnotationBusy(false);
+    }
+  };
+
   const loadPdfBookmarks = async () => {
     try {
       const raw = await AsyncStorage.getItem(getPdfBookmarkStorageKey());
@@ -764,6 +842,7 @@ export default function App() {
     setPdfOutline([]);
     setPdfPreviewOpen(true);
     loadPdfBookmarks();
+    loadPdfNotes();
   };
 
   const goToPdfPage = (pageNumber) => {
@@ -1422,6 +1501,11 @@ export default function App() {
                     <Text style={styles.pdfPageButtonText}>Page {result.page + 1}: {String(result.text || '').slice(0, 140)}</Text>
                   </TouchableOpacity>
                 ))}
+                {pdfSearchResults.length ? (
+                  <TouchableOpacity style={[styles.pdfSaveButton, pdfAnnotationBusy && styles.pdfPageButtonDisabled]} onPress={highlightPdfSearchResults} disabled={pdfAnnotationBusy}>
+                    {pdfAnnotationBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>✎ Highlight All Search Matches and Save PDF</Text>}
+                  </TouchableOpacity>
+                ) : null}
                 {pdfSearchResults.length > 30 ? <Text style={styles.pdfExtractHint}>முதல் 30 தேடல் முடிவுகள் மட்டும் காட்டப்படுகின்றன.</Text> : null}
               </View>
               <View style={styles.pdfExtractPanel}>
@@ -1449,6 +1533,35 @@ export default function App() {
                     </TouchableOpacity>
                   </View>
                 ))}
+              </View>
+              <View style={styles.pdfExtractPanel}>
+                <Text style={styles.pdfExtractTitle}>PDF NOTES</Text>
+                <Text style={styles.pdfExtractHint}>இந்த PDF-க்கான தனிப்பட்ட குறிப்பை தற்போதைய பக்கத்துடன் சேமிக்கலாம். Notes app-ல் மட்டும் இருக்கும்; PDF-க்குள் சேராது.</Text>
+                <TextInput
+                  style={[styles.pdfPageInput, { minHeight: 90, textAlignVertical: 'top' }]}
+                  value={pdfNoteText}
+                  onChangeText={setPdfNoteText}
+                  placeholder="இந்தப் பக்கத்தைப் பற்றிய குறிப்பு..."
+                  placeholderTextColor="#8190A5"
+                  multiline
+                  maxLength={1000}
+                  editable={!!pdfTotalPages}
+                />
+                <TouchableOpacity style={[styles.pdfSaveButton, !pdfTotalPages && styles.pdfPageButtonDisabled]} onPress={saveCurrentPdfNote} disabled={!pdfTotalPages}>
+                  <Text style={styles.pdfPageButtonText}>＋ Save Note for Page {pdfCurrentPage}</Text>
+                </TouchableOpacity>
+                {pdfNotes.map((note) => (
+                  <View key={'pdf-note-' + note.id} style={styles.pdfExtractPanel}>
+                    <TouchableOpacity onPress={() => goToPdfPage(note.page)}>
+                      <Text style={styles.pdfPageButtonText}>Page {note.page} · {new Date(note.createdAt).toLocaleDateString()}</Text>
+                      <Text style={styles.pdfExtractHint}>{note.text}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.pdfPageButton} onPress={() => removePdfNote(note.id)}>
+                      <Text style={styles.pdfPageButtonText}>Delete Note</Text>
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
                 {pdfOutline.length ? (
                   <>
                     <Text style={styles.pdfExtractTitle}>PDF DOCUMENT OUTLINE</Text>
