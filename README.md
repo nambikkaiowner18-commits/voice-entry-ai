@@ -13,7 +13,7 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 - Persistent Supabase auth session using React Native AsyncStorage.
 - Shared form validation and safe file-policy helpers in `src/core/`.
 - Camera capture and gallery image import for the scanner.
-- TXT and CSV file content reading with editable local preview; PDF, Word, and Excel selection with local metadata preview.
+- TXT/CSV reading plus Word DOCX and Excel XLSX/XLS content previews, editable locally; PDF selection with metadata preview.
 - On-device ML Kit printed-text OCR for supported scripts; OCR output is editable and must be reviewed.
 
 ## Supabase configuration
@@ -35,7 +35,7 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 2. Voice input — multilingual speech recognition, editable transcript, accurate number/name/address handling, and confirmation.
 3. Form assistant — map spoken answers to fields, ask for missing values, validate, and require review before entry.
 4. Paper scanner and OCR — camera/gallery capture and printed-text OCR prototype are implemented; handwriting OCR, Tamil OCR, confidence scoring, and PDF OCR remain pending.
-5. Documents — TXT/CSV content reading prototype is implemented; PDF text extraction, Word/Excel parsing, and reliable import/export remain pending.
+5. Documents — TXT/CSV, Word DOCX, and Excel workbook reading previews are implemented; PDF text extraction and reliable import/export remain pending.
 6. Guided automation — supported websites and Android accessibility workflows only with permission; iOS uses share/import/manual hand-off where direct automation is restricted.
 7. Privacy and reliability — least-privilege permissions, RLS, tests, and clear error states.
 
@@ -45,7 +45,7 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 - Speech recognition and ML Kit OCR use native modules and require a compatible development build; physical-device testing is pending.
 - Scanner capture, image selection, document selection, and on-device printed-text OCR prototype are integrated; native build and device verification are pending.
 - ML Kit text recognition is not a guarantee for handwriting or Tamil script. OCR text must be reviewed before use.
-- TXT and CSV content can be read locally and edited in a preview; CSV preview is limited to 100 rows. PDF/Word/Excel are still selected and previewed by name only; parsing and conversion are not yet implemented.
+- TXT/CSV, DOCX, and Excel workbook content can be read locally and edited in a preview. Spreadsheet preview is limited to 100 rows per sheet; large text previews are capped at 30,000 characters. PDF text extraction and document conversion are not yet implemented.
 - Client-side validation is not a security boundary. Validate files and enforce access controls on the server.
 - iOS restricts unrestricted automation of other apps; provide user-guided alternatives.
 - Avoid repeated device tests during implementation; complete static/configuration checks and perform a consolidated Android/iOS test pass near the end.
