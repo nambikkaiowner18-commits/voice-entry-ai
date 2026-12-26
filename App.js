@@ -9,6 +9,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { parseCsvRows, parseDocxText, parseExcelBase64 } from './src/core/documentReader';
 import { unzipSync, strFromU8 } from 'fflate';
 import * as XLSX from 'xlsx';
+import { extractText as extractPdfText, getPageCount as getPdfPageCount, isAvailable as isPdfTextExtractionAvailable } from 'expo-pdf-text-extract';
 import { decode as decodeBase64 } from 'base64-arraybuffer';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import {
@@ -350,14 +351,32 @@ export default function App() {
     const isCsv = fileName.endsWith('.csv');
     const isDocx = fileName.endsWith('.docx');
     const isExcel = /\.(xlsx|xls)$/.test(fileName);
-    if (!isText && !isCsv && !isDocx && !isExcel) {
-      setScanNotice('PDF text extraction இன்னும் சேர்க்கப்படவில்லை. PDF கோப்பு இப்போது தேர்வு/preview மட்டுமே செய்யப்படும்.');
+    const isPdf = fileName.endsWith('.pdf');
+    if (!isText && !isCsv && !isDocx && !isExcel && !isPdf) {
+      setScanNotice('இந்த கோப்பு வகையை இன்னும் வாசிக்க முடியவில்லை. TXT, CSV, DOCX, XLSX, XLS, PDF ஆதரிக்கப்படுகின்றன.');
       return;
     }
     setDocumentBusy(true);
     setScanNotice('கோப்பின் உள்ளடக்கம் மொபைலில் வாசிக்கப்படுகிறது...');
     try {
-      if (isText || isCsv) {
+      if (isPdf) {
+        if (!isPdfTextExtractionAvailable()) {
+          setScanNotice('PDF வாசிப்புக்கு புதிய Android/iOS Development Build தேவை. Expo Go-வில் இது இயங்காது.');
+          return;
+        }
+        const [text, pageCount] = await Promise.all([
+          extractPdfText(scanFile.uri),
+          getPdfPageCount(scanFile.uri),
+        ]);
+        const cleanedText = String(text || '').trim();
+        if (!cleanedText) {
+          setDocumentText('');
+          setScanNotice('இந்த PDF-ல் தேர்ந்தெடுக்கக்கூடிய text இல்லை. இது scan செய்யப்பட்ட image PDF ஆக இருக்கலாம். அடுத்த கட்டத்தில் PDF page OCR வசதி தேவை.');
+        } else {
+          setDocumentText(cleanedText.slice(0, 30000));
+          setScanNotice('PDF வாசிக்கப்பட்டது · ' + pageCount + ' pages. ' + (cleanedText.length > 30000 ? 'முதல் 30,000 எழுத்துகள் மட்டும் காட்டப்படுகின்றன.' : 'உரையைச் சரிபார்க்கவும்.'));
+        }
+      } else if (isText || isCsv) {
         const content = await FileSystem.readAsStringAsync(scanFile.uri, { encoding: FileSystem.EncodingType.UTF8 });
         if (isCsv) {
           const rows = parseCsvRows(content);
