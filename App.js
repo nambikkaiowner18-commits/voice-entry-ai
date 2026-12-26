@@ -145,6 +145,8 @@ export default function App() {
   const [pdfExportBusy, setPdfExportBusy] = useState(false);
   const [pdfMergeFile, setPdfMergeFile] = useState(null);
   const [pdfMergeBusy, setPdfMergeBusy] = useState(false);
+  const [pdfCompressLevel, setPdfCompressLevel] = useState(6);
+  const [pdfCompressBusy, setPdfCompressBusy] = useState(false);
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -413,6 +415,44 @@ export default function App() {
       setScanNotice('PDF இணைக்க முடியவில்லை: ' + (error.message || 'கோப்புகள் பாதுகாப்பான PDF-களா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'));
     } finally {
       setPdfMergeBusy(false);
+    }
+  };
+
+  const compressSelectedPdf = async () => {
+    if (!scanFile?.uri || !String(scanFile.name || '').toLowerCase().endsWith('.pdf')) {
+      setScanNotice('PDF கோப்பை முதலில் தேர்ந்தெடுக்கவும்.');
+      return;
+    }
+    if (![3, 6, 9].includes(pdfCompressLevel)) {
+      setScanNotice('Compression quality-ஐத் தேர்ந்தெடுக்கவும்.');
+      return;
+    }
+    setPdfCompressBusy(true);
+    setScanNotice('PDF அளவு குறைக்கப்படுகிறது. கோப்பின் அளவைப் பொறுத்து சிறிது நேரம் ஆகலாம்...');
+    try {
+      if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
+      const inputPath = scanFile.uri.startsWith('file://')
+        ? decodeURIComponent(scanFile.uri.slice(7))
+        : scanFile.uri;
+      const baseName = (scanFile.name || 'voice-entry-document')
+        .replace(/\\.[^.]+$/, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 38) || 'voice-entry-document';
+      const outputName = baseName + '-compressed.pdf';
+      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
+      const pdfLibrary = getPdfLibrary();
+      if (typeof pdfLibrary.compressPDF !== 'function') {
+        throw new Error('இந்த Development Build-ல் PDF Compression native module கிடைக்கவில்லை.');
+      }
+      await pdfLibrary.compressPDF(inputPath, outputPath, pdfCompressLevel);
+      await PdfFiles.saveToDownloads(outputPath, outputName);
+      const qualityLabel = pdfCompressLevel === 3 ? 'Light' : pdfCompressLevel === 6 ? 'Balanced' : 'Maximum';
+      setScanNotice('Compressed PDF சேமிக்கப்பட்டது (' + qualityLabel + '). Original PDF மாற்றப்படவில்லை. Downloads folder-ல் பார்க்கவும். சில PDF-களில் அளவு குறைவு குறைவாக இருக்கலாம்.');
+    } catch (error) {
+      setScanNotice('PDF அளவைக் குறைக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
+      setPdfCompressBusy(false);
     }
   };
 
@@ -941,6 +981,33 @@ export default function App() {
                     : <Text style={styles.pdfPageButtonText}>＋ Merge PDFs and Save</Text>}
                 </TouchableOpacity>
               </View>
+              <View style={styles.pdfExtractPanel}>
+                <Text style={styles.pdfExtractTitle}>COMPRESS PDF</Text>
+                <Text style={styles.pdfExtractHint}>கோப்பின் அளவைக் குறைத்து புதிய PDF-ஆக சேமிக்கவும். Original கோப்பு பாதுகாப்பாக இருக்கும்.</Text>
+                <View style={styles.pdfCompressOptions}>
+                  {[{ level: 3, label: 'Light', hint: 'Quality first' }, { level: 6, label: 'Balanced', hint: 'Recommended' }, { level: 9, label: 'Maximum', hint: 'Smaller file' }].map((option) => (
+                    <TouchableOpacity
+                      key={option.level}
+                      style={[styles.pdfCompressOption, pdfCompressLevel === option.level && styles.pdfCompressSelected]}
+                      onPress={() => setPdfCompressLevel(option.level)}
+                      disabled={pdfCompressBusy}
+                    >
+                      <Text style={styles.pdfPageButtonText}>{option.label}</Text>
+                      <Text style={styles.pdfCompressHint}>{option.hint}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <TouchableOpacity
+                  style={[styles.pdfSaveButton, (pdfCompressBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
+                  onPress={compressSelectedPdf}
+                  disabled={pdfCompressBusy || !pdfTotalPages}
+                >
+                  {pdfCompressBusy
+                    ? <ActivityIndicator color="#FFFFFF" />
+                    : <Text style={styles.pdfPageButtonText}>↓ Compress PDF and Save</Text>}
+                </TouchableOpacity>
+                <Text style={styles.pdfCompressHint}>குறிப்பு: Compression-ல் பக்கங்கள் image-ஆக மாற்றப்படலாம்; text select/search செய்ய முடியாமல் போகலாம். சேமிப்பதற்கு முன் தரத்தைச் சரிபார்க்கவும்.</Text>
+              </View>
               <Text style={styles.pdfPreviewHint}>Swipe to move between pages. Pinch or double-tap to zoom.</Text>
             </View>
           ) : null}
@@ -1303,6 +1370,10 @@ const styles = StyleSheet.create({
   pdfPageInput: { width: '100%', backgroundColor: '#10182B', borderWidth: 1, borderColor: '#51458C', borderRadius: 10, padding: 12, color: '#FFFFFF', fontSize: 15, minHeight: 46 },
   pdfSaveButton: { backgroundColor: '#7658F5', borderRadius: 11, paddingVertical: 13, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', minHeight: 46, marginTop: 10 },
   pdfMergeSelectButton: { backgroundColor: '#343052', borderWidth: 1, borderColor: '#6255A1', borderRadius: 11, paddingVertical: 12, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', minHeight: 46, marginTop: 4 },
+  pdfCompressOptions: { flexDirection: 'row', gap: 7, marginTop: 4 },
+  pdfCompressOption: { flex: 1, backgroundColor: '#252D49', borderWidth: 1, borderColor: '#414C68', borderRadius: 10, paddingVertical: 11, paddingHorizontal: 5, alignItems: 'center' },
+  pdfCompressSelected: { backgroundColor: '#393064', borderColor: '#A99BFF' },
+  pdfCompressHint: { color: '#AEB8CD', fontSize: 9, textAlign: 'center', marginTop: 5, lineHeight: 13 },
   scanFileName: { color: '#FFFFFF', fontSize: 15, fontWeight: '700', flexShrink: 1 },
   ocrTextInput: { minHeight: 180, textAlignVertical: 'top' },
 });
