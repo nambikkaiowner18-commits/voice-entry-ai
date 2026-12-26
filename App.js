@@ -24,7 +24,7 @@ import {
 import { createForm, FIELD_TYPES, validateForm } from './src/core/formEngine';
 import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
 import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
-import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, getFocusedAccessibilityFieldInfo, openAccessibilitySettings } from './modules/voice-entry-accessibility';
+import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, getFocusedAccessibilityFieldInfo, openAccessibilitySettings, requestConfirmedExternalInsert } from './modules/voice-entry-accessibility';
 import {
   isSupabaseConfigured,
   createEmailAccount, signInWithEmail, sendPasswordReset, signOutUser,
@@ -134,6 +134,8 @@ export default function App() {
   const [accessibilityCheckBusy, setAccessibilityCheckBusy] = useState(false);
   const [focusedExternalField, setFocusedExternalField] = useState(null);
   const [focusedFieldCheckBusy, setFocusedFieldCheckBusy] = useState(false);
+  const [pendingExternalValue, setPendingExternalValue] = useState('');
+  const [externalInsertBusy, setExternalInsertBusy] = useState(false);
   const [formValues, setFormValues] = useState({});
   const [pendingField, setPendingField] = useState(null);
   const [formNotice, setFormNotice] = useState('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.');
@@ -233,6 +235,10 @@ export default function App() {
       if (isFinalResult) {
         finalTranscriptRef.current = (finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText;
         setTranscript(finalTranscriptRef.current);
+        if (screen === 'crossApp') {
+          setPendingExternalValue(spokenText.trim());
+          setMessage('வெளி App field-க்கான மதிப்பு கிடைத்தது. சரிபார்த்து Confirm செய்யுங்கள்.');
+        }
         if (screen === 'scan' && pdfDetectedFields.length > 0) {
           const parsedPdf = parsePdfFormVoiceCommand(pdfDetectedFields, spokenText);
           if (parsedPdf.matched) {
@@ -1966,6 +1972,34 @@ export default function App() {
       setFocusedExternalField(fieldInfo);
       setFocusedFieldCheckBusy(false);
     };
+
+    const handleConfirmExternalInsert = async () => {
+      const value = pendingExternalValue.trim();
+      if (!value) return;
+      if (!focusedExternalField?.appPackage ||
+          (!focusedExternalField.viewId && !focusedExternalField.hint)) {
+        Alert.alert('Field உறுதி செய்ய முடியவில்லை', 'இந்த App field-க்கு பாதுகாப்பான அடையாளம் கிடைக்கவில்லை. Text நிரப்பப்படவில்லை.');
+        return;
+      }
+      Alert.alert(
+        'மதிப்பை நிரப்பவா?',
+        'Voice Entry AI முந்தைய App-க்கு திரும்பி, அதே App மற்றும் அதே அடையாளமுள்ள field இன்னும் தேர்ந்தெடுக்கப்பட்டிருந்தால் மட்டும் இந்த உரையை நிரப்பும். ஏற்கனவே உள்ள field text மாற்றப்படலாம். Form submit செய்யப்படாது.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Confirm & Return', onPress: async () => {
+            setExternalInsertBusy(true);
+            const accepted = await requestConfirmedExternalInsert(value);
+            setExternalInsertBusy(false);
+            if (accepted) {
+              setPendingExternalValue('');
+              setMessage('முந்தைய App-க்கு திரும்புகிறது. அதே field உறுதிப்படுத்தப்பட்டால் மட்டும் நிரப்பப்படும்.');
+            } else {
+              Alert.alert('நிரப்ப முடியவில்லை', 'Field அடையாளம் காலாவதியாகியிருக்கலாம் அல்லது Accessibility service இணைக்கப்படவில்லை. மீண்டும் field தேர்ந்தெடுத்து முயற்சிக்கவும்.');
+            }
+          } },
+        ]
+      );
+    };
     return (
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.container}>
@@ -2018,8 +2052,22 @@ export default function App() {
             )}
           </View>
           <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>STEP 3 · IMPORTANT SAFETY</Text>
-            <Text style={styles.status}>இது field metadata கண்டறியும் கட்டம் மட்டுமே; தானாக text நிரப்புவது இன்னும் இயக்கப்படவில்லை. Password fields தவிர்க்கப்படுகின்றன. OTP, banking/payment மற்றும் secure screens-ல் செயல்பாடு உறுதி இல்லை; எந்த form-யும் தானாக submit செய்யாது.</Text>
+            <Text style={styles.transcriptTitle}>STEP 3 · VOICE VALUE PREVIEW</Text>
+            <Text style={styles.status}>Field-ஐ தேர்ந்தெடுத்த பிறகு Voice Mode தொடங்கி, நிரப்ப வேண்டிய மதிப்பைச் சொல்லுங்கள். Confirm செய்தால்தான் முந்தைய App-க்கு திரும்ப முயற்சிக்கும்.</Text>
+            <Text style={styles.transcript}>{pendingExternalValue || 'இன்னும் குரல் மதிப்பு இல்லை'}</Text>
+            <TouchableOpacity style={styles.voiceButton} onPress={listeningEnabled ? stopListening : startListening}>
+              <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ Stop Voice Mode' : '🎤 Start Voice Mode'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.primaryButton} onPress={handleConfirmExternalInsert} disabled={!pendingExternalValue.trim() || externalInsertBusy}>
+              <Text style={styles.primaryButtonText}>{externalInsertBusy ? 'Preparing...' : '✓ Confirm & Return to App'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.textButton} onPress={() => setPendingExternalValue('')}>
+              <Text style={styles.linkText}>Clear spoken value</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.transcriptCard}>
+            <Text style={styles.transcriptTitle}>STEP 4 · SAFETY</Text>
+            <Text style={styles.status}>Password fields நிரப்பப்படாது. App package + View ID (அல்லது Hint) பொருந்தினால் மட்டுமே முயற்சி செய்யப்படும். பொருந்தாவிட்டால் text நிரப்பப்படாது. Confirm செய்தாலும் form தானாக submit ஆகாது. OTP, banking/payment மற்றும் secure screens ஆதரவு உறுதி இல்லை.</Text>
           </View>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>NEXT STEP</Text>
