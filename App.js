@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share, Linking, AppState,
+  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share, AppState,
   TouchableOpacity, View, Alert, ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
