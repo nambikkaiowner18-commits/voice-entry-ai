@@ -466,13 +466,15 @@ export default function App() {
       const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
       await withPdfDocument(sourcePath, async (pdfDocument) => {
         if (pdfDocument.pageCount !== pdfTotalPages) throw new Error('PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.');
-        for (let target = 0; target < order.length; target += 1) {
-          const currentIndex = order.indexOf(target + 1, target);
+        const desiredOrder = order.slice();
+        const currentOrder = Array.from({ length: pdfTotalPages }, (_, index) => index + 1);
+        for (let target = 0; target < desiredOrder.length; target += 1) {
+          const currentIndex = currentOrder.indexOf(desiredOrder[target], target);
           if (currentIndex < 0) throw new Error('பக்க வரிசையை சரிபார்க்க முடியவில்லை.');
           if (currentIndex !== target) {
             await pdfDocument.movePage(currentIndex, target);
-            const [moved] = order.splice(currentIndex, 1);
-            order.splice(target, 0, moved);
+            const [moved] = currentOrder.splice(currentIndex, 1);
+            currentOrder.splice(target, 0, moved);
           }
         }
         await pdfDocument.save(outputPath);
