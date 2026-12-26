@@ -13,7 +13,7 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 - Persistent Supabase auth session using React Native AsyncStorage.
 - Shared form validation and safe file-policy helpers in `src/core/`.
 - Camera capture and gallery image import for the scanner.
-- TXT/CSV reading plus Word DOCX and Excel XLSX/XLS content previews, editable locally; PDF selection with metadata preview.
+- TXT/CSV reading plus Word DOCX and Excel XLSX/XLS content previews, editable locally; PDF selection is available but text extraction is still pending.
 - On-device ML Kit printed-text OCR for supported scripts; OCR output is editable and must be reviewed.
 
 ## Supabase configuration
@@ -45,7 +45,7 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 - Speech recognition and ML Kit OCR use native modules and require a compatible development build; physical-device testing is pending.
 - Scanner capture, image selection, document selection, and on-device printed-text OCR prototype are integrated; native build and device verification are pending.
 - ML Kit text recognition is not a guarantee for handwriting or Tamil script. OCR text must be reviewed before use.
-- TXT/CSV, DOCX, and Excel workbook content can be read locally and edited in a preview. Spreadsheet preview is limited to 100 rows per sheet; large text previews are capped at 30,000 characters. PDF text extraction and document conversion are not yet implemented.
+- TXT/CSV, DOCX, and Excel workbook content can be read locally and edited in a preview. TXT files are available in the document picker; spreadsheet preview is limited to 100 rows per sheet and large text previews are capped at 30,000 characters. PDF text extraction and document conversion are not yet implemented.
 - Client-side validation is not a security boundary. Validate files and enforce access controls on the server.
 - iOS restricts unrestricted automation of other apps; provide user-guided alternatives.
 - Avoid repeated device tests during implementation; complete static/configuration checks and perform a consolidated Android/iOS test pass near the end.
