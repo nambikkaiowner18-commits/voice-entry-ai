@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image,
+  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share,
   TouchableOpacity, View, Alert, ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -429,6 +429,22 @@ export default function App() {
     }
   };
 
+  const shareDocumentText = async () => {
+    const content = String(documentText || '').trim();
+    if (!content) {
+      setScanNotice('பகிர்வதற்கு உரை இல்லை. முதலில் Document வாசிக்கவும்.');
+      return;
+    }
+    try {
+      await Share.share({
+        title: (scanFile?.name || 'Voice Entry AI document') + ' - Text',
+        message: content,
+      });
+    } catch (error) {
+      setScanNotice('உரையைப் பகிர முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    }
+  };
+
   const useOcrTextInForm = () => {
     if (!ocrText.trim()) return;
     setTranscript(ocrText);
@@ -607,6 +623,9 @@ export default function App() {
               />
               <TouchableOpacity style={styles.primaryButton} onPress={() => { setTranscript(documentText); setScreen('form'); setFormNotice('Document text கிடைத்துள்ளது. தேவையான விவரங்களைச் சரிபார்த்து கைமுறையாக நிரப்புங்கள்.'); }}>
                 <Text style={styles.primaryButtonText}>Use Text in Form Assistant</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.documentReadButton} onPress={shareDocumentText}>
+                <Text style={styles.documentReadButtonText}>↗ Share Reviewed Text</Text>
               </TouchableOpacity>
             </View>
           ) : null}
