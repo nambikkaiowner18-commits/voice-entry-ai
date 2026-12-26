@@ -1730,7 +1730,7 @@ export default function App() {
                         <Text style={styles.pdfExtractTitle}>REVIEW VOICE VALUE</Text>
                         <Text style={styles.pdfExtractHint}>Field: {pendingPdfVoiceField.fieldName}</Text>
                         <Text style={styles.pdfExtractHint}>Recognized value: {pendingPdfVoiceField.value}</Text>
-                        <View style={styles.pdfActionRow}>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                           <TouchableOpacity style={styles.pdfSaveButton} onPress={confirmPdfVoiceSuggestion}>
                             <Text style={styles.pdfPageButtonText}>✓ Confirm Value</Text>
                           </TouchableOpacity>
