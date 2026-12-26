@@ -56,3 +56,12 @@ export const insertTextIntoFocusedField = async (value) => {
     return { ok: false, reason: 'native_bridge_error' };
   }
 };
+
+export const requestConfirmedExternalInsert = async (value) => {
+  if (Platform.OS !== 'android' || !nativeModule) return false;
+  try {
+    return await nativeModule.requestConfirmedInsert(String(value ?? ''));
+  } catch (_) {
+    return false;
+  }
+};
