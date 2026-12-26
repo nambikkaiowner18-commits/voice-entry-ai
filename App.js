@@ -147,6 +147,9 @@ export default function App() {
   const [pdfMergeBusy, setPdfMergeBusy] = useState(false);
   const [pdfCompressLevel, setPdfCompressLevel] = useState(6);
   const [pdfCompressBusy, setPdfCompressBusy] = useState(false);
+  const [pdfPageOrder, setPdfPageOrder] = useState('');
+  const [pdfPassword, setPdfPassword] = useState('');
+  const [pdfPasswordBusy, setPdfPasswordBusy] = useState(false);
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -443,6 +446,80 @@ export default function App() {
   const rotateSelectedPdfPages = () => editSelectedPdfPages('rotate');
   const deleteSelectedPdfPages = () => editSelectedPdfPages('delete');
 
+
+  const reorderPdfPages = async () => {
+    if (!scanFile?.uri || !pdfTotalPages) {
+      setScanNotice('PDF Preview முழுமையாக load ஆன பிறகு பக்க வரிசையை மாற்றவும்.');
+      return;
+    }
+    const order = String(pdfPageOrder || '').split(',').map((value) => Number(value.trim()));
+    if (order.length !== pdfTotalPages || order.some((value) => !Number.isInteger(value) || value < 1 || value > pdfTotalPages) || new Set(order).size !== pdfTotalPages) {
+      setScanNotice('எல்லா பக்க எண்களையும் ஒருமுறை மட்டும் சரியான வரிசையில் உள்ளிடுங்கள். உதா: 3,1,2 (மொத்தம் ' + pdfTotalPages + ' பக்கங்கள்).');
+      return;
+    }
+    setPdfExportBusy(true);
+    setScanNotice('PDF பக்க வரிசை மாற்றப்படுகிறது...');
+    try {
+      const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
+      const baseName = (scanFile.name || 'voice-entry-document').replace(/\\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
+      const outputName = baseName + '-reordered.pdf';
+      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
+      await withPdfDocument(sourcePath, async (pdfDocument) => {
+        if (pdfDocument.pageCount !== pdfTotalPages) throw new Error('PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.');
+        for (let target = 0; target < order.length; target += 1) {
+          const currentIndex = order.indexOf(target + 1, target);
+          if (currentIndex < 0) throw new Error('பக்க வரிசையை சரிபார்க்க முடியவில்லை.');
+          if (currentIndex !== target) {
+            await pdfDocument.movePage(currentIndex, target);
+            const [moved] = order.splice(currentIndex, 1);
+            order.splice(target, 0, moved);
+          }
+        }
+        await pdfDocument.save(outputPath);
+      });
+      await PdfFiles.saveToDownloads(outputPath, outputName);
+      setScanNotice('புதிய PDF பக்க வரிசையுடன் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை.');
+      setPdfPreviewOpen(false);
+    } catch (error) {
+      setScanNotice('PDF பக்க வரிசையை மாற்ற முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
+      setPdfExportBusy(false);
+    }
+  };
+
+  const protectPdfWithPassword = async () => {
+    if (Platform.OS !== 'ios') {
+      setScanNotice('இந்த PDF library-யில் password உடன் சேமித்தல் iOS-ல் மட்டுமே ஆதரிக்கப்படுகிறது. Android-ல் இந்த வசதி இன்னும் கிடைக்கவில்லை.');
+      return;
+    }
+    if (!scanFile?.uri || !pdfTotalPages) {
+      setScanNotice('PDF Preview முழுமையாக load ஆன பிறகு password அமைக்கவும்.');
+      return;
+    }
+    if (String(pdfPassword || '').length < 8) {
+      setScanNotice('குறைந்தது 8 எழுத்துகள் கொண்ட password உள்ளிடுங்கள்.');
+      return;
+    }
+    setPdfPasswordBusy(true);
+    setScanNotice('Password பாதுகாப்புடன் புதிய PDF உருவாக்கப்படுகிறது...');
+    try {
+      const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
+      const baseName = (scanFile.name || 'voice-entry-document').replace(/\\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
+      const outputName = baseName + '-protected.pdf';
+      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
+      await withPdfDocument(sourcePath, async (pdfDocument) => {
+        if (pdfDocument.pageCount !== pdfTotalPages) throw new Error('PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.');
+        await pdfDocument.save(outputPath, { userPassword: pdfPassword });
+      });
+      await PdfFiles.saveToDownloads(outputPath, outputName);
+      setPdfPassword('');
+      setScanNotice('Password பாதுகாப்புள்ள புதிய PDF சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை. Password-ஐ பாதுகாப்பாக வைத்துக்கொள்ளுங்கள்.');
+    } catch (error) {
+      setScanNotice('Password பாதுகாப்பு PDF உருவாக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
+      setPdfPasswordBusy(false);
+    }
+  };
 
   const choosePdfToMerge = async () => {
     try {
@@ -1113,6 +1190,49 @@ export default function App() {
                     : <Text style={styles.pdfPageButtonText}>↓ Compress PDF and Save</Text>}
                 </TouchableOpacity>
                 <Text style={styles.pdfCompressHint}>குறிப்பு: Compression-ல் பக்கங்கள் image-ஆக மாற்றப்படலாம்; text select/search செய்ய முடியாமல் போகலாம். சேமிப்பதற்கு முன் தரத்தைச் சரிபார்க்கவும்.</Text>
+              </View>
+              <View style={styles.pdfExtractPanel}>
+                <Text style={styles.pdfExtractTitle}>REORDER PDF PAGES</Text>
+                <Text style={styles.pdfExtractHint}>புதிய வரிசையில் எல்லா பக்க எண்களையும் கமாவால் பிரித்து எழுதுங்கள். உதா: 3,1,2.</Text>
+                <TextInput
+                  style={styles.pdfPageInput}
+                  value={pdfPageOrder}
+                  onChangeText={setPdfPageOrder}
+                  placeholder={Array.from({ length: pdfTotalPages }, (_, index) => index + 1).join(',')}
+                  placeholderTextColor="#8190A5"
+                  keyboardType="numbers-and-punctuation"
+                  editable={!pdfExportBusy}
+                  accessibilityLabel="New PDF page order"
+                />
+                <TouchableOpacity
+                  style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
+                  onPress={reorderPdfPages}
+                  disabled={pdfExportBusy || !pdfTotalPages}
+                >
+                  {pdfExportBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>↕ Reorder Pages and Save</Text>}
+                </TouchableOpacity>
+              </View>
+              <View style={styles.pdfExtractPanel}>
+                <Text style={styles.pdfExtractTitle}>PASSWORD PROTECT PDF</Text>
+                <Text style={styles.pdfExtractHint}>{Platform.OS === 'ios' ? 'புதிய PDF-க்கு திறக்கும் password அமைக்கவும் (குறைந்தது 8 எழுத்துகள்).' : 'குறிப்பு: இந்த native library-யில் password உடன் சேமித்தல் iOS-ல் மட்டுமே ஆதரிக்கப்படுகிறது; Android-ல் கிடைக்காது.'}</Text>
+                <TextInput
+                  style={styles.pdfPageInput}
+                  value={pdfPassword}
+                  onChangeText={setPdfPassword}
+                  placeholder="Enter a strong password"
+                  placeholderTextColor="#8190A5"
+                  secureTextEntry
+                  autoCapitalize="none"
+                  editable={!pdfPasswordBusy && Platform.OS === 'ios'}
+                  accessibilityLabel="New PDF password"
+                />
+                <TouchableOpacity
+                  style={[styles.pdfSaveButton, (pdfPasswordBusy || !pdfTotalPages || Platform.OS !== 'ios') && styles.pdfPageButtonDisabled]}
+                  onPress={protectPdfWithPassword}
+                  disabled={pdfPasswordBusy || !pdfTotalPages || Platform.OS !== 'ios'}
+                >
+                  {pdfPasswordBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>🔒 Protect PDF and Save</Text>}
+                </TouchableOpacity>
               </View>
               <Text style={styles.pdfPreviewHint}>Swipe to move between pages. Pinch or double-tap to zoom.</Text>
             </View>
