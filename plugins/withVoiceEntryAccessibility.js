@@ -126,7 +126,8 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       lastFocusedFieldInfo = mapOf(
         "hint" to hint,
         "viewId" to viewId,
-        "className" to className
+        "className" to className,
+        "appPackage" to (event.packageName?.toString() ?: "")
       )
       lastFocusedFieldAt = System.currentTimeMillis()
     } finally {
