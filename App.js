@@ -6,6 +6,7 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 import { parseCsvRows, parseDocxText, parseExcelBase64 } from './src/core/documentReader';
 import { unzipSync, strFromU8 } from 'fflate';
 import * as XLSX from 'xlsx';
@@ -429,6 +430,40 @@ export default function App() {
     }
   };
 
+  const exportDocumentTextAsTxt = async () => {
+    const content = String(documentText || '').trim();
+    if (!content) {
+      setScanNotice('TXT ஆக சேமிக்க உரை இல்லை. முதலில் Document வாசிக்கவும்.');
+      return;
+    }
+    try {
+      if (!FileSystem.cacheDirectory) {
+        throw new Error('Local file storage கிடைக்கவில்லை.');
+      }
+      const baseName = (scanFile?.name || 'voice-entry-document')
+        .replace(/\\.[^.]+$/, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 48) || 'voice-entry-document';
+      const fileUri = FileSystem.cacheDirectory + baseName + '-reviewed.txt';
+      await FileSystem.writeAsStringAsync(fileUri, documentText, {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+      if (!(await Sharing.isAvailableAsync())) {
+        setScanNotice('TXT கோப்பு app cache-ல் உருவாக்கப்பட்டது; இந்த சாதனத்தில் Share வசதி கிடைக்கவில்லை.');
+        return;
+      }
+      await Sharing.shareAsync(fileUri, {
+        mimeType: 'text/plain',
+        dialogTitle: 'Share reviewed TXT file',
+        UTI: 'public.plain-text',
+      });
+      setScanNotice('சரிபார்த்த உரைக்கான TXT கோப்பு தயார். Share menu-ல் சேமிக்க அல்லது அனுப்பலாம்.');
+    } catch (error) {
+      setScanNotice('TXT கோப்பை உருவாக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    }
+  };
+
   const shareDocumentText = async () => {
     const content = String(documentText || '').trim();
     if (!content) {
@@ -626,6 +661,9 @@ export default function App() {
               </TouchableOpacity>
               <TouchableOpacity style={styles.documentReadButton} onPress={shareDocumentText}>
                 <Text style={styles.documentReadButtonText}>↗ Share Reviewed Text</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.documentReadButton} onPress={exportDocumentTextAsTxt}>
+                <Text style={styles.documentReadButtonText}>↓ Export Reviewed Preview as TXT</Text>
               </TouchableOpacity>
             </View>
           ) : null}
