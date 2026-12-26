@@ -1976,8 +1976,7 @@ export default function App() {
     const handleConfirmExternalInsert = async () => {
       const value = pendingExternalValue.trim();
       if (!value) return;
-      if (!focusedExternalField?.appPackage ||
-          (!focusedExternalField.viewId && !focusedExternalField.hint)) {
+      if (!focusedExternalField?.appPackage || !focusedExternalField.viewId) {
         Alert.alert('Field உறுதி செய்ய முடியவில்லை', 'இந்த App field-க்கு பாதுகாப்பான அடையாளம் கிடைக்கவில்லை. Text நிரப்பப்படவில்லை.');
         return;
       }
@@ -2053,7 +2052,7 @@ export default function App() {
           </View>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>STEP 3 · VOICE VALUE PREVIEW</Text>
-            <Text style={styles.status}>Field-ஐ தேர்ந்தெடுத்த பிறகு Voice Mode தொடங்கி, நிரப்ப வேண்டிய மதிப்பைச் சொல்லுங்கள். Confirm செய்தால்தான் முந்தைய App-க்கு திரும்ப முயற்சிக்கும்.</Text>
+            <Text style={styles.status}>Field-ஐ தேர்ந்தெடுத்த பிறகு Voice Mode தொடங்கி, நிரப்ப வேண்டிய மதிப்பைச் சொல்லுங்கள். View ID உள்ள field-களில் மட்டுமே Confirm செய்து நிரப்ப முயற்சிக்கப்படும்.</Text>
             <Text style={styles.transcript}>{pendingExternalValue || 'இன்னும் குரல் மதிப்பு இல்லை'}</Text>
             <TouchableOpacity style={styles.voiceButton} onPress={listeningEnabled ? stopListening : startListening}>
               <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ Stop Voice Mode' : '🎤 Start Voice Mode'}</Text>
@@ -2067,7 +2066,7 @@ export default function App() {
           </View>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>STEP 4 · SAFETY</Text>
-            <Text style={styles.status}>Password fields நிரப்பப்படாது. App package + View ID (அல்லது Hint) பொருந்தினால் மட்டுமே முயற்சி செய்யப்படும். பொருந்தாவிட்டால் text நிரப்பப்படாது. Confirm செய்தாலும் form தானாக submit ஆகாது. OTP, banking/payment மற்றும் secure screens ஆதரவு உறுதி இல்லை.</Text>
+            <Text style={styles.status}>Password fields நிரப்பப்படாது. App package + exact View ID பொருந்தினால் மட்டுமே முயற்சி செய்யப்படும். View ID இல்லாவிட்டால் text நிரப்பப்படாது. Confirm செய்தாலும் form தானாக submit ஆகாது. OTP, banking/payment மற்றும் secure screens ஆதரவு உறுதி இல்லை.</Text>
           </View>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>NEXT STEP</Text>
