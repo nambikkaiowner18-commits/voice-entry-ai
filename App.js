@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share, Linking,
+  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share, Linking, AppState,
   TouchableOpacity, View, Alert, ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -24,6 +24,7 @@ import {
 import { createForm, FIELD_TYPES, validateForm } from './src/core/formEngine';
 import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
 import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
+import { isAccessibilityServiceEnabled, openAccessibilitySettings } from './modules/voice-entry-accessibility';
 import {
   isSupabaseConfigured,
   createEmailAccount, signInWithEmail, sendPasswordReset, signOutUser,
@@ -128,6 +129,8 @@ export default function App() {
   const finalTranscriptRef = useRef('');
   const [message, setMessage] = useState('மொழியைத் தேர்ந்தெடுத்து பேசத் தொடங்குங்கள்.');
   const [screen, setScreen] = useState('home');
+  const [accessibilityEnabled, setAccessibilityEnabled] = useState(false);
+  const [accessibilityCheckBusy, setAccessibilityCheckBusy] = useState(false);
   const [formValues, setFormValues] = useState({});
   const [pendingField, setPendingField] = useState(null);
   const [formNotice, setFormNotice] = useState('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.');
@@ -172,6 +175,27 @@ export default function App() {
   const [pdfTypedSignature, setPdfTypedSignature] = useState('');
   const [pdfFillBusy, setPdfFillBusy] = useState(false);
 
+  useEffect(() => {
+    if (screen !== 'crossApp') return undefined;
+    let alive = true;
+    const refreshAccessibilityStatus = async () => {
+      setAccessibilityCheckBusy(true);
+      const enabled = await isAccessibilityServiceEnabled();
+      if (alive) {
+        setAccessibilityEnabled(enabled);
+        setAccessibilityCheckBusy(false);
+      }
+    };
+    refreshAccessibilityStatus();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshAccessibilityStatus();
+    });
+    return () => {
+      alive = false;
+      subscription.remove();
+    };
+  }, [screen]);
+
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
     setAuthReady(true);
@@ -210,14 +234,13 @@ export default function App() {
           }
         }
         if (screen === 'crossApp') {
-    const openAccessibilitySettings = async () => {
+    const handleOpenAccessibilitySettings = async () => {
       if (Platform.OS !== 'android') {
         Alert.alert('Android only', 'Cross-app Accessibility setup Android-ல் மட்டுமே கிடைக்கும்.');
         return;
       }
-      try {
-        await Linking.sendIntent('android.settings.ACCESSIBILITY_SETTINGS');
-      } catch (error) {
+      const opened = await openAccessibilitySettings();
+      if (!opened) {
         Alert.alert('Settings திறக்க முடியவில்லை', 'Android Settings → Accessibility → Installed apps பகுதியில் Voice Entry AI-ஐத் திறக்கவும்.');
       }
     };
@@ -235,7 +258,12 @@ export default function App() {
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>STEP 1 · ACCESSIBILITY PERMISSION</Text>
             <Text style={styles.status}>Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.</Text>
-            <TouchableOpacity style={styles.primaryButton} onPress={openAccessibilitySettings}>
+            <Text style={styles.status}>{accessibilityCheckBusy ? 'Permission status சரிபார்க்கப்படுகிறது...' : accessibilityEnabled ? '✓ Accessibility அனுமதி Enable செய்யப்பட்டுள்ளது.' : 'Accessibility அனுமதி இன்னும் Enable செய்யப்படவில்லை.'}</Text>
+            <TouchableOpacity style={styles.documentReadButton} onPress={async () => setAccessibilityEnabled(await isAccessibilityServiceEnabled())}>
+              <Text style={styles.documentReadButtonText}>↻ Check Permission Status</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.primaryButton} onPress={handleOpenAccessibilitySettings}>
               <Text style={styles.primaryButtonText}>Open Android Accessibility Settings</Text>
             </TouchableOpacity>
           </View>
