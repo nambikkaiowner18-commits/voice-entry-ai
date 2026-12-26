@@ -17,6 +17,14 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 - Reviewed document text can be shared as plain text or exported as a `.txt` file through the device share sheet. The TXT export contains the current editable preview only (including any preview limits), not the complete original source when a document was truncated.
 - On-device ML Kit printed-text OCR for images and on-device PDF page OCR using PDFium/ML Kit on Android and PDFKit/Vision on iOS; OCR output is editable and must be reviewed.
 
+## Android accessibility foundation
+
+- An Expo config plugin registers an Android AccessibilityService and generates its service XML during prebuild.
+- The service requests permission-gated access to the active window and tracks whether the currently focused node is editable. It does not read, store, or transmit typed field contents.
+- Users must explicitly enable the service in Android Settings → Accessibility. The service is Android-only; iOS does not allow equivalent unrestricted cross-app automation.
+- This is the native integration foundation only. Voice-command-to-field mapping, a React Native/native command bridge, safe text insertion, per-app compatibility handling, and end-to-end testing are still pending. Do not treat cross-app form filling as available yet.
+- Re-run Expo prebuild and create a fresh Android development build after pulling these changes. Expo Go cannot load this native service.
+
 ## Supabase configuration
 
 The app reads these Expo public environment variables:
@@ -37,13 +45,13 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 3. Form assistant — map spoken answers to fields, ask for missing values, validate, and require review before entry.
 4. Paper scanner and OCR — camera/gallery capture and printed-text OCR prototype are implemented; handwriting OCR, guaranteed Tamil OCR, and confidence scoring remain pending.
 5. Documents — TXT/CSV, Word DOCX, Excel workbook, digital PDF text extraction, and scanned-PDF page OCR are integrated; broader document conversion remains pending; the current reviewed preview can be exported as TXT through the native share sheet.
-6. Guided automation — supported websites and Android accessibility workflows only with permission; iOS uses share/import/manual hand-off where direct automation is restricted.
+6. Guided automation — Android AccessibilityService native foundation is registered; voice-to-field command bridge, text insertion, and app compatibility work remain pending. Use only with explicit permission; iOS uses share/import/manual hand-off where direct automation is restricted.
 7. Privacy and reliability — least-privilege permissions, RLS, tests, and clear error states.
 
 ## Status and limitations
 
 - Supabase client code is integrated, but live authentication is **not yet verified**. Environment values still need to be configured and a consolidated device test is pending.
-- Speech recognition, ML Kit OCR, and PDF text extraction use native modules and require a compatible development build; physical-device testing is pending.
+- Speech recognition, ML Kit OCR, PDF text extraction, and the Android AccessibilityService use native modules and require a compatible development build; physical-device testing is pending.
 - Scanner capture, image selection, document selection, in-app PDF preview/navigation, selected-page extraction and remaining-page split, selected-page rotation and deletion, two-file PDF merging, on-device PDF compression, on-device image OCR, and scanned-PDF OCR are integrated in source; native build and device verification are pending.
 - OCR is on-device and does not upload PDF pages to a server. Handwriting and Tamil-script recognition are not guaranteed; OCR text must be reviewed before use. Scanned-PDF OCR is limited to the first 30 pages per run and 30,000 preview characters.
 - TXT/CSV, DOCX, and Excel workbook content can be read locally and edited in a preview. TXT files are available in the document picker; spreadsheet preview is limited to 100 rows per sheet and large text previews are capped at 30,000 characters. PDF viewing, selected-page PDF export, page rotation, deletion and reordering, iOS-only password-protected PDF saving, PDF merging, PDF compression, digital PDF text extraction, and scanned-PDF page OCR are integrated through native modules and require a new development build; scanned-PDF OCR is capped at 30 pages per run. Document conversion to formats other than the reviewed-preview TXT export is not yet implemented. TXT export uses the current editable preview, so preview truncation limits also apply to the exported file.
@@ -80,3 +88,6 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 - PDF Form Auto-Detection & Mapping: detect existing AcroForm fields using `getFormFields()`, show field name/type/page/current value, allow review and editing supported text, checkbox, radio, combo and list fields, then apply with `setFormFieldValues()` and save a separate PDF. Read-only, signature and unsupported widget types are displayed but not edited. PDFs without interactive form widgets (including many scanned/image PDFs) will report no fields; OCR or the separate annotation-based fill tool is needed instead. Original PDF remains unchanged.
 
 - Voice-to-PDF Field Entry: while the PDF scanner screen is open and detected form fields are loaded, continuous Voice Mode can accept explicit field-name commands such as `Name is Arun`, `Phone 9876543210`, or `set Email to person@example.com`. Matching is based on exact field-name prefixes (not fuzzy guessing). Each recognized value is shown for confirmation before it updates the field; the user must still review all fields and press Save to write a new PDF. Checkbox voice values support yes/no and true/false phrases. Speech accuracy and language availability depend on the device speech provider; no automatic submission occurs.
+
+
+- The Android accessibility service is a permission-gated foundation only; it does not yet fill fields in other apps. Cross-app voice automation is not implemented or verified.
