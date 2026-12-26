@@ -25,7 +25,7 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
     ];
     for (const pattern of patterns) {
       if (normalized !== pattern.prefix && !normalized.startsWith(pattern.prefix + ' ')) continue;
-      let value = original.slice(pattern.originalPrefix.length).replace(/^\\s*[:=,-]?\\s*/, '').trim();
+      let value = original.slice(pattern.originalPrefix.length).replace(/^\s*[:=,-]?\s*/, '').trim();
       if (pattern.prefix.startsWith('set ')) {
         value = original.slice(pattern.originalPrefix.length).trim();
       } else if (normalizePhrase(value).startsWith('is ')) {
