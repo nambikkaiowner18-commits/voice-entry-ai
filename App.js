@@ -143,6 +143,8 @@ export default function App() {
   const [pdfPreviewError, setPdfPreviewError] = useState('');
   const [pdfPageSelection, setPdfPageSelection] = useState('1');
   const [pdfExportBusy, setPdfExportBusy] = useState(false);
+  const [pdfMergeFile, setPdfMergeFile] = useState(null);
+  const [pdfMergeBusy, setPdfMergeBusy] = useState(false);
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -352,6 +354,68 @@ export default function App() {
     }
   };
 
+  const choosePdfToMerge = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: 'application/pdf',
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+      if (result.canceled || !result.assets?.[0]) return;
+      const selected = result.assets[0];
+      if (!String(selected.name || '').toLowerCase().endsWith('.pdf')) {
+        setScanNotice('PDF கோப்பை மட்டும் தேர்ந்தெடுக்கவும்.');
+        return;
+      }
+      if (selected.uri === scanFile?.uri) {
+        setScanNotice('முதன்மை PDF-ஐ மீண்டும் தேர்ந்தெடுக்க வேண்டாம். வேறு PDF தேர்ந்தெடுக்கவும்.');
+        return;
+      }
+      setPdfMergeFile(selected);
+      setScanNotice('இணைக்க வேண்டிய PDF தேர்ந்தெடுக்கப்பட்டது: ' + selected.name);
+    } catch (error) {
+      setScanNotice('இரண்டாவது PDF தேர்வு செய்ய முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    }
+  };
+
+  const mergeSelectedPdfs = async () => {
+    if (!scanFile?.uri || !pdfMergeFile?.uri || !pdfTotalPages) {
+      setScanNotice('முதன்மை PDF Preview-ஐ திறந்து, இணைக்க வேண்டிய PDF-ஐயும் தேர்ந்தெடுக்கவும்.');
+      return;
+    }
+    if (scanFile.uri === pdfMergeFile.uri) {
+      setScanNotice('ஒரே PDF-ஐ இரண்டு முறை இணைக்க முடியாது.');
+      return;
+    }
+    setPdfMergeBusy(true);
+    setScanNotice('இரண்டு PDF கோப்புகளும் ஒன்றாக இணைக்கப்படுகின்றன...');
+    try {
+      if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
+      const toLocalPath = (uri) => uri.startsWith('file://')
+        ? decodeURIComponent(uri.slice(7))
+        : uri;
+      const firstPath = toLocalPath(scanFile.uri);
+      const secondPath = toLocalPath(pdfMergeFile.uri);
+      const baseName = (scanFile.name || 'voice-entry-document')
+        .replace(/\.[^.]+$/, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 38) || 'voice-entry-document';
+      const outputName = baseName + '-merged.pdf';
+      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + outputName;
+      const pdfLibrary = getPdfLibrary();
+      const mergedPath = await pdfLibrary.mergePDFs([firstPath, secondPath], outputPath);
+      await PdfFiles.saveToDownloads(mergedPath || outputPath, outputName);
+      setScanNotice('PDF கோப்புகள் வெற்றிகரமாக இணைக்கப்பட்டன. ' + scanFile.name + ' + ' + pdfMergeFile.name + '. Downloads folder-ல் பார்க்கவும்.');
+      setPdfPreviewOpen(false);
+      setPdfMergeFile(null);
+    } catch (error) {
+      setScanNotice('PDF இணைக்க முடியவில்லை: ' + (error.message || 'கோப்புகள் பாதுகாப்பான PDF-களா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
+      setPdfMergeBusy(false);
+    }
+  };
+
   const openPdfPreview = () => {
     if (!scanFile?.uri || !String(scanFile.name || '').toLowerCase().endsWith('.pdf')) {
       setScanNotice('PDF கோப்பை முதலில் தேர்ந்தெடுக்கவும்.');
@@ -433,6 +497,7 @@ export default function App() {
         setPdfCurrentPage(1);
         setPdfTotalPages(0);
         setPdfPreviewError('');
+        setPdfMergeFile(null);
         setScanImage(null);
         setOcrText('');
         setDocumentText('');
@@ -855,6 +920,27 @@ export default function App() {
                     : <Text style={styles.pdfPageButtonText}>↓ Save Selected Pages as PDF</Text>}
                 </TouchableOpacity>
               </View>
+
+              <View style={styles.pdfExtractPanel}>
+                <Text style={styles.pdfExtractTitle}>MERGE PDF FILES</Text>
+                <Text style={styles.pdfExtractHint}>இந்த PDF-உடன் இணைக்க இன்னொரு PDF கோப்பைத் தேர்ந்தெடுக்கவும்.</Text>
+                <TouchableOpacity
+                  style={styles.pdfMergeSelectButton}
+                  onPress={choosePdfToMerge}
+                  disabled={pdfMergeBusy}
+                >
+                  <Text style={styles.pdfPageButtonText}>{pdfMergeFile ? '✓ ' + pdfMergeFile.name : '+ Choose another PDF'}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.pdfSaveButton, (!pdfMergeFile || pdfMergeBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
+                  onPress={mergeSelectedPdfs}
+                  disabled={!pdfMergeFile || pdfMergeBusy || !pdfTotalPages}
+                >
+                  {pdfMergeBusy
+                    ? <ActivityIndicator color="#FFFFFF" />
+                    : <Text style={styles.pdfPageButtonText}>＋ Merge PDFs and Save</Text>}
+                </TouchableOpacity>
+              </View>
               <Text style={styles.pdfPreviewHint}>Swipe to move between pages. Pinch or double-tap to zoom.</Text>
             </View>
           ) : null}
@@ -1216,6 +1302,7 @@ const styles = StyleSheet.create({
   pdfExtractHint: { color: '#AEB8CD', fontSize: 11, lineHeight: 17, marginBottom: 10 },
   pdfPageInput: { width: '100%', backgroundColor: '#10182B', borderWidth: 1, borderColor: '#51458C', borderRadius: 10, padding: 12, color: '#FFFFFF', fontSize: 15, minHeight: 46 },
   pdfSaveButton: { backgroundColor: '#7658F5', borderRadius: 11, paddingVertical: 13, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', minHeight: 46, marginTop: 10 },
+  pdfMergeSelectButton: { backgroundColor: '#343052', borderWidth: 1, borderColor: '#6255A1', borderRadius: 11, paddingVertical: 12, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', minHeight: 46, marginTop: 4 },
   scanFileName: { color: '#FFFFFF', fontSize: 15, fontWeight: '700', flexShrink: 1 },
   ocrTextInput: { minHeight: 180, textAlignVertical: 'top' },
 });
