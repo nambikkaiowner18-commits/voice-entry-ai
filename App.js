@@ -290,7 +290,7 @@ export default function App() {
     setScreen('scan');
   };
 
-  const saveSelectedPdfPages = async () => {
+  const splitSelectedPdfPages = async () => {
     if (!scanFile?.uri || !pdfTotalPages) {
       setScanNotice('PDF முழுமையாக load ஆன பிறகு பக்கங்களைத் தேர்ந்தெடுக்கவும்.');
       return;
@@ -298,11 +298,11 @@ export default function App() {
     const requestedPages = new Set();
     const parts = String(pdfPageSelection || '').split(',').map((part) => part.trim()).filter(Boolean);
     if (!parts.length) {
-      setScanNotice('சேமிக்க வேண்டிய பக்க எண்களை உள்ளிடுங்கள். உதா: 1,3-5');
+      setScanNotice('பிரிக்க வேண்டிய பக்க எண்களை உள்ளிடுங்கள். உதா: 1,3-5');
       return;
     }
     for (const part of parts) {
-      const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      const match = part.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
       if (!match) {
         setScanNotice('பக்க எண் வடிவம் சரியில்லை. உதா: 1,3-5');
         return;
@@ -317,40 +317,52 @@ export default function App() {
     }
     if (!requestedPages.size || requestedPages.size >= pdfTotalPages) {
       setScanNotice(requestedPages.size === pdfTotalPages
-        ? 'அனைத்து பக்கங்களும் தேர்ந்தெடுக்கப்பட்டுள்ளன. தனி PDF உருவாக்க குறைந்தது ஒரு பக்கத்தை நீக்குங்கள்.'
+        ? 'குறைந்தது ஒரு பக்கத்தை மீதமுள்ள PDF-ல் வைத்திருக்கவும்.'
         : 'சரியான பக்கங்களைத் தேர்ந்தெடுக்கவும்.');
       return;
     }
     setPdfExportBusy(true);
-    setScanNotice('தேர்ந்தெடுத்த பக்கங்களைக் கொண்டு புதிய PDF உருவாக்கப்படுகிறது...');
+    setScanNotice('தேர்ந்தெடுத்த பக்கங்களையும் மீதமுள்ள பக்கங்களையும் இரண்டு PDF-ஆக பிரிக்கிறது...');
     try {
       if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://')
         ? decodeURIComponent(scanFile.uri.slice(7))
         : scanFile.uri;
       const baseName = (scanFile.name || 'voice-entry-document')
-        .replace(/\.[^.]+$/, '')
+        .replace(/\\.[^.]+$/, '')
         .replace(/[^a-zA-Z0-9_-]+/g, '-')
         .replace(/^-+|-+$/g, '')
-        .slice(0, 42) || 'voice-entry-document';
-      const outputName = baseName + '-selected-pages.pdf';
-      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + outputName;
-      await withPdfDocument(sourcePath, async (pdfDocument) => {
-        const actualPageCount = pdfDocument.pageCount;
-        if (actualPageCount !== pdfTotalPages) {
-          throw new Error('PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.');
-        }
-        for (let pageIndex = actualPageCount - 1; pageIndex >= 0; pageIndex -= 1) {
-          if (!requestedPages.has(pageIndex)) await pdfDocument.deletePage(pageIndex);
-        }
-        await pdfDocument.save(outputPath);
-      });
-      await PdfFiles.saveToDownloads(outputPath, outputName);
+        .slice(0, 38) || 'voice-entry-document';
+      const stamp = Date.now();
+      const selectedName = baseName + '-selected-pages.pdf';
+      const remainingName = baseName + '-remaining-pages.pdf';
+      const cachePath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, ''));
+      const selectedPath = cachePath + stamp + '-' + selectedName;
+      const remainingPath = cachePath + (stamp + 1) + '-' + remainingName;
+      const createPart = async (keepPages, outputPath) => {
+        await withPdfDocument(sourcePath, async (pdfDocument) => {
+          if (pdfDocument.pageCount !== pdfTotalPages) {
+            throw new Error('PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.');
+          }
+          for (let pageIndex = pdfTotalPages - 1; pageIndex >= 0; pageIndex -= 1) {
+            if (!keepPages.has(pageIndex)) await pdfDocument.deletePage(pageIndex);
+          }
+          await pdfDocument.save(outputPath);
+        });
+      };
+      const remainingPages = new Set(
+        Array.from({ length: pdfTotalPages }, (_, index) => index).filter((index) => !requestedPages.has(index))
+      );
+      await createPart(requestedPages, selectedPath);
+      await createPart(remainingPages, remainingPath);
+      await PdfFiles.saveToDownloads(selectedPath, selectedName);
+      await PdfFiles.saveToDownloads(remainingPath, remainingName);
       const selectedList = Array.from(requestedPages).sort((a, b) => a - b).map((page) => page + 1).join(', ');
-      setScanNotice('தனி PDF சேமிக்கப்பட்டது. தேர்ந்தெடுத்த பக்கங்கள்: ' + selectedList + '. Downloads folder-ல் பார்க்கவும்.');
+      const remainingList = Array.from(remainingPages).sort((a, b) => a - b).map((page) => page + 1).join(', ');
+      setScanNotice('PDF இரண்டு கோப்புகளாக பிரிக்கப்பட்டது. Selected: ' + selectedList + '. Remaining: ' + remainingList + '. இரண்டும் Downloads-ல் சேமிக்கப்பட்டன; Original மாற்றப்படவில்லை.');
       setPdfPreviewOpen(false);
     } catch (error) {
-      setScanNotice('தனி PDF உருவாக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice('PDF பிரிக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
       setPdfExportBusy(false);
     }
@@ -952,12 +964,12 @@ export default function App() {
                 />
                 <TouchableOpacity
                   style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
-                  onPress={saveSelectedPdfPages}
+                  onPress={splitSelectedPdfPages}
                   disabled={pdfExportBusy || !pdfTotalPages}
                 >
                   {pdfExportBusy
                     ? <ActivityIndicator color="#FFFFFF" />
-                    : <Text style={styles.pdfPageButtonText}>↓ Save Selected Pages as PDF</Text>}
+                    : <Text style={styles.pdfPageButtonText}>⇄ Split PDF and Save Both Files</Text>}
                 </TouchableOpacity>
               </View>
 
