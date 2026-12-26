@@ -164,6 +164,9 @@ export default function App() {
   const [pdfNotes, setPdfNotes] = useState([]);
   const [pdfAnnotationBusy, setPdfAnnotationBusy] = useState(false);
   const [pdfFormFields, setPdfFormFields] = useState([{ id: 'field-1', label: '', value: '' }]);
+  const [pdfDetectedFields, setPdfDetectedFields] = useState([]);
+  const [pdfDetectedValues, setPdfDetectedValues] = useState({});
+  const [pdfFieldsBusy, setPdfFieldsBusy] = useState(false);
   const [pdfTypedSignature, setPdfTypedSignature] = useState('');
   const [pdfFillBusy, setPdfFillBusy] = useState(false);
 
@@ -736,6 +739,63 @@ export default function App() {
     }
   };
 
+
+  const scanExistingPdfFormFields = async () => {
+    if (!scanFile?.uri) { setScanNotice('முதலில் PDF தேர்வு செய்யுங்கள்.'); return; }
+    setPdfFieldsBusy(true);
+    setScanNotice('PDF-ல் உள்ள உண்மையான Form Fields தேடப்படுகின்றன...');
+    try {
+      const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
+      const detected = await withPdfDocument(sourcePath, async (pdfDocument) => await pdfDocument.getFormFields());
+      setPdfDetectedFields(detected);
+      const initialValues = {};
+      detected.forEach((field) => {
+        initialValues[field.name] = field.type === 'checkbox' ? (field.checked ? 'true' : 'false') : (field.value || '');
+      });
+      setPdfDetectedValues(initialValues);
+      setScanNotice(detected.length
+        ? detected.length + ' Form Fields கண்டறியப்பட்டன. மதிப்புகளைச் சரிபார்த்து நிரப்புங்கள்.'
+        : 'இந்த PDF-ல் fillable AcroForm fields கிடைக்கவில்லை. இது scan/image PDF அல்லது சாதாரண PDF ஆக இருக்கலாம்.');
+    } catch (error) {
+      setScanNotice('PDF Form Fields கண்டறிய முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally { setPdfFieldsBusy(false); }
+  };
+
+  const updateDetectedPdfFieldValue = (name, value) => {
+    setPdfDetectedValues((current) => ({ ...current, [name]: value }));
+  };
+
+  const saveDetectedPdfFormFields = async () => {
+    if (!scanFile?.uri || !pdfDetectedFields.length) { setScanNotice('முதலில் Detect Form Fields அழுத்துங்கள்.'); return; }
+    const editableTypes = ['text', 'checkbox', 'radio', 'combobox', 'listbox'];
+    const editableFields = pdfDetectedFields.filter((field) => !field.readOnly && editableTypes.includes(field.type));
+    const values = {};
+    for (const field of editableFields) {
+      const value = String(pdfDetectedValues[field.name] ?? '');
+      if ((field.type === 'combobox' || field.type === 'listbox') && value && field.options?.length && !field.options.includes(value)) {
+        setScanNotice(field.name + ': பட்டியலில் உள்ள option-ஐத் தேர்வு செய்யுங்கள்.');
+        return;
+      }
+      values[field.name] = value;
+    }
+    if (!Object.keys(values).length) { setScanNotice('நிரப்பக்கூடிய editable fields இல்லை.'); return; }
+    setPdfFieldsBusy(true);
+    setScanNotice('சரிபார்த்த Form Field values PDF-ல் சேர்க்கப்படுகின்றன...');
+    try {
+      const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
+      const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
+      const outputName = baseName + '-form-filled.pdf';
+      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
+      await withPdfDocument(sourcePath, async (pdfDocument) => {
+        await pdfDocument.setFormFieldValues(values);
+        await pdfDocument.save(outputPath);
+      });
+      await PdfFiles.saveToDownloads(outputPath, outputName);
+      setScanNotice(Object.keys(values).length + ' PDF Form Fields நிரப்பப்பட்டு புதிய PDF Downloads-ல் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை.');
+    } catch (error) {
+      setScanNotice('PDF Form Fields சேமிக்க முடியவில்லை: ' + (error.message || 'மதிப்புகளைச் சரிபார்க்கவும்.'));
+    } finally { setPdfFieldsBusy(false); }
+  };
 
   const updatePdfFormField = (id, key, value) => {
     setPdfFormFields((current) => current.map((field) => field.id === id ? { ...field, [key]: value } : field));
@@ -1629,6 +1689,34 @@ export default function App() {
                     </TouchableOpacity>
                   </View>
                 ))}
+              </View>
+              <View style={styles.pdfExtractPanel}>
+                <Text style={styles.pdfExtractTitle}>AUTO-DETECT PDF FORM FIELDS</Text>
+                <Text style={styles.pdfExtractHint}>PDF-ல் ஏற்கெனவே உள்ள fillable fields-ஐ கண்டறிந்து, பெயர் / வகை / தற்போதைய மதிப்பைக் காட்டும். Values சரிபார்த்து புதிய PDF ஆகச் சேமிக்கலாம்.</Text>
+                <TouchableOpacity style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={scanExistingPdfFormFields} disabled={pdfFieldsBusy || !scanFile?.uri}>
+                  {pdfFieldsBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>⌕ Detect Existing Form Fields</Text>}
+                </TouchableOpacity>
+                {pdfDetectedFields.length > 0 && (
+                  <View>
+                    <Text style={styles.pdfExtractHint}>{pdfDetectedFields.length} fields found • Values are editable below</Text>
+                    {pdfDetectedFields.map((field, index) => {
+                      const supported = ['text', 'checkbox', 'radio', 'combobox', 'listbox'].includes(field.type);
+                      const hint = field.type === 'checkbox' ? 'Enter true or false' : (field.type === 'radio' || field.type === 'combobox' || field.type === 'listbox') ? 'Options: ' + (field.options?.join(', ') || 'No options listed') : 'Enter value';
+                      return (
+                        <View key={field.name + '-' + index} style={styles.pdfExtractPanel}>
+                          <Text style={styles.pdfExtractTitle}>{field.name}</Text>
+                          <Text style={styles.pdfExtractHint}>Type: {field.type} • Page: {field.page + 1}{field.readOnly ? ' • Read-only' : ''}</Text>
+                          <TextInput style={styles.pdfPageInput} value={String(pdfDetectedValues[field.name] ?? '')} onChangeText={(value) => updateDetectedPdfFieldValue(field.name, value)} placeholder={hint} placeholderTextColor="#8190A5" editable={!pdfFieldsBusy && !field.readOnly && supported} />
+                          {!supported && <Text style={styles.pdfExtractHint}>இந்த field type-ஐ இந்த editor மூலம் மாற்ற முடியாது.</Text>}
+                        </View>
+                      );
+                    })}
+                    <Text style={styles.pdfExtractHint}>Checkbox: true/false. Radio மற்றும் list fields: காட்டப்பட்ட option-ஐ அப்படியே உள்ளிடுங்கள். Save செய்வதற்கு முன் values சரிபார்க்கவும்.</Text>
+                    <TouchableOpacity style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={saveDetectedPdfFormFields} disabled={pdfFieldsBusy}>
+                      {pdfFieldsBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>✓ Apply Reviewed Values & Save New PDF</Text>}
+                    </TouchableOpacity>
+                  </View>
+                )}
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>PDF FORM FILL & SIGN</Text>
