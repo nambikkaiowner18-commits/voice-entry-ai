@@ -29,5 +29,10 @@
     "react-native-pdf-jsi": "^6.2.2",
     "react-native-nitro-modules": "^0.37.1"
   },
-  "devDependencies": {}
+  "devDependencies": {},
+  "expo": {
+    "autolinking": {
+      "nativeModulesDir": "./modules"
+    }
+  }
 }
