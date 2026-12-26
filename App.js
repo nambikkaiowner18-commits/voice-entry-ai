@@ -435,7 +435,7 @@ export default function App() {
         ? decodeURIComponent(scanFile.uri.slice(7))
         : scanFile.uri;
       const baseName = (scanFile.name || 'voice-entry-document')
-        .replace(/\\.[^.]+$/, '')
+        .replace(/\.[^.]+$/, '')
         .replace(/[^a-zA-Z0-9_-]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 38) || 'voice-entry-document';
