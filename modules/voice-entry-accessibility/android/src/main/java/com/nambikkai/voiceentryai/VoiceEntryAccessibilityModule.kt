@@ -27,6 +27,10 @@ class VoiceEntryAccessibilityModule : Module() {
       VoiceEntryAccessibilityService.isConnected()
     }
 
+    Function("getFocusedFieldInfo") {
+      VoiceEntryAccessibilityService.getFocusedFieldInfo()
+    }
+
     Function("openSettings") {
       val context = appContext.reactContext ?: return@Function false
       val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
