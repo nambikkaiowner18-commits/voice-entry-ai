@@ -635,8 +635,8 @@ export default function App() {
         </View>
         <TouchableOpacity style={styles.actionButton} onPress={() => { setScreen('form'); setTranscript(''); setPendingField(null); setFormNotice('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.'); }}><Text style={styles.actionButtonText}>📝  Open Form Assistant</Text></TouchableOpacity>
         <TouchableOpacity style={styles.actionButton} onPress={openScanner}><Text style={styles.actionButtonText}>📷  Scan Paper Form</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.actionButton} onPress={() => Alert.alert('📄 Documents & Files', 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.')}><Text style={styles.actionButtonText}>📄  Documents & Files</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.actionButton} onPress={() => Alert.alert('📊 Excel & Word', 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.')}><Text style={styles.actionButtonText}>📊  Excel & Word</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.actionButton} onPress={openScanner}><Text style={styles.actionButtonText}>📄  Documents & Files</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.actionButton} onPress={openScanner}><Text style={styles.actionButtonText}>📊  Excel & Word</Text></TouchableOpacity>
         <Text style={styles.footer}>Your Smart Data Entry Assistant</Text>
       </ScrollView>
     </SafeAreaView>
