@@ -5,6 +5,15 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "plugins": [
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow Voice Entry AI to use the microphone.",
+          "speechRecognitionPermission": "Allow Voice Entry AI to convert speech into text."
+        }
+      ]
+    ],
     "ios": {
       "supportsTablet": true
     },
