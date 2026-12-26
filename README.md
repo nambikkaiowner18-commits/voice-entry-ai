@@ -34,8 +34,8 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 1. Account and security — Supabase auth, session persistence, profile, and logout.
 2. Voice input — multilingual speech recognition, editable transcript, accurate number/name/address handling, and confirmation.
 3. Form assistant — map spoken answers to fields, ask for missing values, validate, and require review before entry.
-4. Paper scanner and OCR — camera/gallery capture and printed-text OCR prototype are implemented; handwriting OCR, Tamil OCR, confidence scoring, and PDF OCR remain pending.
-5. Documents — TXT/CSV, Word DOCX, and Excel workbook reading previews are implemented; PDF text extraction and reliable import/export remain pending.
+4. Paper scanner and OCR — camera/gallery capture and printed-text OCR prototype are implemented; handwriting OCR, Tamil OCR, confidence scoring, and scanned-PDF OCR remain pending.
+5. Documents — TXT/CSV, Word DOCX, Excel workbook, and digital PDF text extraction are integrated; scanned-PDF OCR and reliable import/export remain pending.
 6. Guided automation — supported websites and Android accessibility workflows only with permission; iOS uses share/import/manual hand-off where direct automation is restricted.
 7. Privacy and reliability — least-privilege permissions, RLS, tests, and clear error states.
 
