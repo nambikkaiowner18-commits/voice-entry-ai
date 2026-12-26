@@ -360,7 +360,7 @@ export default function App() {
         const content = await FileSystem.readAsStringAsync(scanFile.uri, { encoding: FileSystem.EncodingType.UTF8 });
         if (isCsv) {
           const rows = parseCsvRows(content);
-          const preview = rows.slice(0, 100).map((row) => row.join('  |  ')).join('\\n');
+          const preview = rows.slice(0, 100).map((row) => row.join('  |  ')).join('\n');
           setDocumentText(preview);
           setScanNotice(rows.length > 100 ? 'CSV வாசிக்கப்பட்டது. முதல் 100 வரிசைகள் மட்டும் preview-ல் காட்டப்படுகின்றன.' : 'CSV வாசிக்கப்பட்டது. உள்ளடக்கத்தைச் சரிபார்க்கவும்.');
         } else {
@@ -371,7 +371,7 @@ export default function App() {
         const base64 = await FileSystem.readAsStringAsync(scanFile.uri, { encoding: FileSystem.EncodingType.Base64 });
         if (isExcel) {
           const sheets = parseExcelBase64(base64, XLSX);
-          const preview = sheets.map((sheet) => 'SHEET: ' + sheet.sheetName + ' (' + sheet.rowCount + ' rows)\\n' + sheet.preview).join('\\n\\n');
+          const preview = sheets.map((sheet) => 'SHEET: ' + sheet.sheetName + ' (' + sheet.rowCount + ' rows)\\n' + sheet.preview).join('\n\n');
           setDocumentText(preview.slice(0, 30000));
           setScanNotice('Excel வாசிக்கப்பட்டது. ஒவ்வொரு sheet-இன் முதல் 100 rows வரை preview காட்டப்படும்.');
         } else {
