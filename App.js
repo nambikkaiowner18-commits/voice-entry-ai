@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform,
+  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image,
   TouchableOpacity, View, Alert, ActivityIndicator,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import TextRecognition from '@react-native-ml-kit/text-recognition';
 import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
@@ -116,6 +119,11 @@ export default function App() {
   const [formValues, setFormValues] = useState({});
   const [pendingField, setPendingField] = useState(null);
   const [formNotice, setFormNotice] = useState('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.');
+  const [scanImage, setScanImage] = useState(null);
+  const [scanFile, setScanFile] = useState(null);
+  const [ocrText, setOcrText] = useState('');
+  const [ocrBusy, setOcrBusy] = useState(false);
+  const [scanNotice, setScanNotice] = useState('படம் எடுக்கவும் அல்லது Gallery-யிலிருந்து தேர்ந்தெடுக்கவும்.');
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -145,7 +153,81 @@ export default function App() {
       if (isFinalResult) {
         finalTranscriptRef.current = (finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText;
         setTranscript(finalTranscriptRef.current);
-        if (screen === 'form') {
+      
+  if (screen === 'scan') {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <View style={styles.topRow}>
+            <TouchableOpacity onPress={() => setScreen('home')}>
+              <Text style={styles.linkText}>← Home</Text>
+            </TouchableOpacity>
+            <Text style={styles.sectionTitle}>Smart Scanner</Text>
+          </View>
+          <Text style={styles.title}>Scan & Read</Text>
+          <Text style={styles.subtitle}>படிவம், ரசீது, ஆவணங்களை எளிதாக வாசிக்கவும்</Text>
+          <View style={styles.scanActionGrid}>
+            <TouchableOpacity style={styles.scanAction} onPress={captureScanPhoto}>
+              <Text style={styles.scanIcon}>📷</Text>
+              <Text style={styles.scanActionTitle}>Take Photo</Text>
+              <Text style={styles.scanActionHint}>Camera மூலம் scan</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.scanAction} onPress={chooseScanImage}>
+              <Text style={styles.scanIcon}>🖼️</Text>
+              <Text style={styles.scanActionTitle}>Gallery</Text>
+              <Text style={styles.scanActionHint}>படத்தைத் தேர்வு</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.scanAction} onPress={chooseDocument}>
+              <Text style={styles.scanIcon}>📄</Text>
+              <Text style={styles.scanActionTitle}>Choose File</Text>
+              <Text style={styles.scanActionHint}>PDF / Word / Excel</Text>
+            </TouchableOpacity>
+          </View>
+          {scanImage?.uri ? (
+            <View style={styles.scanPreviewCard}>
+              <Image source={{ uri: scanImage.uri }} style={styles.scanPreviewImage} resizeMode="contain" />
+              <Text style={styles.scanFileName}>{scanImage.fileName || 'Scanned image'}</Text>
+            </View>
+          ) : null}
+          {scanFile ? (
+            <View style={styles.scanFileCard}>
+              <Text style={styles.scanIcon}>📎</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.scanFileName}>{scanFile.name}</Text>
+                <Text style={styles.scanActionHint}>{scanFile.mimeType || 'Document'} · {scanFile.size ? Math.round(scanFile.size / 1024) + ' KB' : 'Size unavailable'}</Text>
+              </View>
+            </View>
+          ) : null}
+          <Text style={styles.status}>{scanNotice}</Text>
+          {scanImage?.uri ? (
+            <TouchableOpacity style={[styles.primaryButton, ocrBusy && styles.disabledButton]} onPress={runImageOcr} disabled={ocrBusy}>
+              {ocrBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>✨ Read Printed Text (OCR)</Text>}
+            </TouchableOpacity>
+          ) : null}
+          {ocrText ? (
+            <View style={styles.transcriptCard}>
+              <Text style={styles.transcriptTitle}>OCR Result · Review Required</Text>
+              <TextInput
+                style={[styles.input, styles.ocrTextInput]}
+                value={ocrText}
+                onChangeText={setOcrText}
+                multiline
+                textAlignVertical="top"
+                placeholder="Detected text"
+                placeholderTextColor="#8190A5"
+              />
+              <TouchableOpacity style={styles.primaryButton} onPress={useOcrTextInForm}>
+                <Text style={styles.primaryButtonText}>Use Text in Form Assistant</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+          <Text style={styles.setupNote}>Privacy: Image OCR on-device-ல் நடைபெறும். எந்த கோப்பும் இப்போது server-க்கு upload செய்யப்படாது. கையெழுத்து மற்றும் தமிழ் OCR துல்லியம் இன்னும் உறுதிப்படுத்தப்படவில்லை; எல்லா முடிவுகளையும் சரிபார்க்கவும்.</Text>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (screen === 'form') {
           const parsed = parseVoiceFieldCommand(PERSONAL_FORM, spokenText);
           setPendingField(parsed.matched ? parsed : null);
           setFormNotice(parsed.matched ? 'மதிப்பைச் சரிபார்த்து Confirm அழுத்துங்கள்.' : parsed.reason);
@@ -247,6 +329,110 @@ export default function App() {
       return;
     }
     Alert.alert('Form Review', 'விவரங்கள் சரிபார்க்கப்பட்டன. இது local preview மட்டுமே; எந்த website-க்கும் submit செய்யப்படவில்லை.');
+  };
+
+
+  const openScanner = () => {
+    setScanImage(null);
+    setScanFile(null);
+    setOcrText('');
+    setScanNotice('படம் எடுக்கவும் அல்லது Gallery-யிலிருந்து தேர்ந்தெடுக்கவும்.');
+    setScreen('scan');
+  };
+
+  const captureScanPhoto = async () => {
+    try {
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert('Camera permission தேவை', 'படிவத்தை scan செய்ய Camera அனுமதி வழங்குங்கள்.');
+        return;
+      }
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.9,
+      });
+      if (!result.canceled && result.assets?.[0]) {
+        setScanImage(result.assets[0]);
+        setScanFile(null);
+        setOcrText('');
+        setScanNotice('படம் தயார். Printed text-ஐ வாசிக்க OCR அழுத்துங்கள்.');
+      }
+    } catch (error) {
+      Alert.alert('Camera திறக்கவில்லை', error.message || 'மீண்டும் முயற்சிக்கவும்.');
+    }
+  };
+
+  const chooseScanImage = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.9,
+      });
+      if (!result.canceled && result.assets?.[0]) {
+        setScanImage(result.assets[0]);
+        setScanFile(null);
+        setOcrText('');
+        setScanNotice('படம் தயார். Printed text-ஐ வாசிக்க OCR அழுத்துங்கள்.');
+      }
+    } catch (error) {
+      Alert.alert('Gallery திறக்கவில்லை', error.message || 'மீண்டும் முயற்சிக்கவும்.');
+    }
+  };
+
+  const chooseDocument = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: [
+          'application/pdf',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'application/vnd.ms-excel',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'text/csv',
+        ],
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+      if (!result.canceled && result.assets?.[0]) {
+        const file = result.assets[0];
+        setScanFile(file);
+        setScanImage(null);
+        setOcrText('');
+        setScanNotice('கோப்பு தேர்ந்தெடுக்கப்பட்டது. இது இப்போது local preview மட்டுமே; upload செய்யப்படவில்லை.');
+      }
+    } catch (error) {
+      Alert.alert('கோப்பைத் திறக்க முடியவில்லை', error.message || 'மீண்டும் முயற்சிக்கவும்.');
+    }
+  };
+
+  const runImageOcr = async () => {
+    if (!scanImage?.uri) {
+      setScanNotice('முதலில் ஒரு படம் எடுக்கவும் அல்லது தேர்ந்தெடுக்கவும்.');
+      return;
+    }
+    setOcrBusy(true);
+    setScanNotice('படத்தில் உள்ள எழுத்துகளை மொபைலிலேயே வாசிக்கிறது...');
+    try {
+      const result = await TextRecognition.recognize(scanImage.uri);
+      const text = (result?.text || '').trim();
+      setOcrText(text);
+      setScanNotice(text
+        ? 'வாசிப்பு முடிந்தது. கீழே உள்ள உரையைச் சரிபார்க்கவும்.'
+        : 'எழுத்துகள் தெளிவாகக் கிடைக்கவில்லை. வெளிச்சம் அதிகமாக வைத்து மீண்டும் படம் எடுக்கவும்.');
+    } catch (error) {
+      setScanNotice('OCR இயக்க முடியவில்லை. புதிய Development Build தேவைப்படலாம். ' + (error.message || ''));
+    } finally {
+      setOcrBusy(false);
+    }
+  };
+
+  const useOcrTextInForm = () => {
+    if (!ocrText.trim()) return;
+    setTranscript(ocrText);
+    setScreen('form');
+    setFormNotice('OCR உரை கிடைத்துள்ளது. ஒவ்வொரு Field-ஐயும் சரிபார்த்து கைமுறையாக நிரப்புங்கள்.');
   };
 
   const startListening = async () => {
@@ -449,7 +635,7 @@ export default function App() {
           <Text style={styles.transcript}>{transcript || 'நீங்கள் பேசும் வார்த்தைகள் இங்கே தோன்றும்...'}</Text>
         </View>
         <TouchableOpacity style={styles.actionButton} onPress={() => { setScreen('form'); setTranscript(''); setPendingField(null); setFormNotice('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.'); }}><Text style={styles.actionButtonText}>📝  Open Form Assistant</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.actionButton} onPress={() => Alert.alert('📷 Scan Paper Form', 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.')}><Text style={styles.actionButtonText}>📷  Scan Paper Form</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.actionButton} onPress={openScanner}><Text style={styles.actionButtonText}>📷  Scan Paper Form</Text></TouchableOpacity>
         <TouchableOpacity style={styles.actionButton} onPress={() => Alert.alert('📄 Documents & Files', 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.')}><Text style={styles.actionButtonText}>📄  Documents & Files</Text></TouchableOpacity>
         <TouchableOpacity style={styles.actionButton} onPress={() => Alert.alert('📊 Excel & Word', 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.')}><Text style={styles.actionButtonText}>📊  Excel & Word</Text></TouchableOpacity>
         <Text style={styles.footer}>Your Smart Data Entry Assistant</Text>
@@ -516,4 +702,14 @@ const styles = StyleSheet.create({
   actionButton: { width: '100%', alignItems: 'center', backgroundColor: '#24344D', padding: 19, borderRadius: 14, marginBottom: 14 },
   actionButtonText: { color: '#FFFFFF', fontSize: 17 },
   footer: { color: '#AAB6C8', marginTop: 18, marginBottom: 12 },
+  scanActionGrid: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10, marginTop: 20, marginBottom: 18 },
+  scanAction: { width: '31%', minHeight: 125, backgroundColor: '#1B2940', borderColor: '#344765', borderWidth: 1, borderRadius: 16, padding: 12, alignItems: 'center', justifyContent: 'center' },
+  scanIcon: { fontSize: 28, marginBottom: 8 },
+  scanActionTitle: { color: '#FFFFFF', fontWeight: '700', fontSize: 14, textAlign: 'center' },
+  scanActionHint: { color: '#AAB6C8', fontSize: 11, textAlign: 'center', marginTop: 5 },
+  scanPreviewCard: { width: '100%', backgroundColor: '#1B2940', borderRadius: 16, padding: 12, marginBottom: 14 },
+  scanPreviewImage: { width: '100%', height: 300, borderRadius: 10, backgroundColor: '#0B1220' },
+  scanFileCard: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#1B2940', borderRadius: 14, padding: 16, marginBottom: 14 },
+  scanFileName: { color: '#FFFFFF', fontSize: 15, fontWeight: '700', flexShrink: 1 },
+  ocrTextInput: { minHeight: 180, textAlignVertical: 'top' },
 });
