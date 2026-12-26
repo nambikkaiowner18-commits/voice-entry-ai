@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share,
+  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share, Linking,
   TouchableOpacity, View, Alert, ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -209,7 +209,50 @@ export default function App() {
             setScanNotice(parsedPdf.reason);
           }
         }
-        if (screen === 'form') {
+        if (screen === 'crossApp') {
+    const openAccessibilitySettings = async () => {
+      if (Platform.OS !== 'android') {
+        Alert.alert('Android only', 'Cross-app Accessibility setup Android-ல் மட்டுமே கிடைக்கும்.');
+        return;
+      }
+      try {
+        await Linking.sendIntent('android.settings.ACCESSIBILITY_SETTINGS');
+      } catch (error) {
+        Alert.alert('Settings திறக்க முடியவில்லை', 'Android Settings → Accessibility → Installed apps பகுதியில் Voice Entry AI-ஐத் திறக்கவும்.');
+      }
+    };
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView contentContainerStyle={styles.container}>
+          <View style={styles.topRow}>
+            <TouchableOpacity onPress={() => setScreen('home')}>
+              <Text style={styles.linkText}>← Home</Text>
+            </TouchableOpacity>
+            <Text style={styles.sectionTitle}>All Apps Assistant</Text>
+          </View>
+          <Text style={styles.title}>எந்த App-லிருந்தாலும் உதவி</Text>
+          <Text style={styles.subtitle}>Android Accessibility அனுமதி மூலம் ஆதரிக்கப்படும் Apps-ல் form fields-ஐ கண்டறிய அடித்தளம்.</Text>
+          <View style={styles.transcriptCard}>
+            <Text style={styles.transcriptTitle}>STEP 1 · ACCESSIBILITY PERMISSION</Text>
+            <Text style={styles.status}>Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.</Text>
+            <TouchableOpacity style={styles.primaryButton} onPress={openAccessibilitySettings}>
+              <Text style={styles.primaryButtonText}>Open Android Accessibility Settings</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.transcriptCard}>
+            <Text style={styles.transcriptTitle}>STEP 2 · IMPORTANT SAFETY</Text>
+            <Text style={styles.status}>இது native service foundation மட்டுமே. மற்ற Apps-ல் voice மூலம் field நிரப்பும் bridge இன்னும் உருவாக்கப்படவில்லை. Password, OTP, banking/payment மற்றும் secure screens-ஐ தானாக நிரப்பவோ submit செய்யவோ செய்யாது.</Text>
+          </View>
+          <View style={styles.transcriptCard}>
+            <Text style={styles.transcriptTitle}>WHAT WORKS NEXT</Text>
+            <Text style={styles.status}>அடுத்த கட்டத்தில் focused field-க்கு user confirmation உடன் text அனுப்பும் native bridge, active app compatibility மற்றும் voice command mapping சேர்க்கப்படும். சில Apps Accessibility access-ஐ மறுக்கலாம்.</Text>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (screen === 'form') {
           const parsed = parseVoiceFieldCommand(PERSONAL_FORM, spokenText);
           setPendingField(parsed.matched ? parsed : null);
           setFormNotice(parsed.matched ? 'மதிப்பைச் சரிபார்த்து Confirm அழுத்துங்கள்.' : parsed.reason);
@@ -2044,6 +2087,12 @@ export default function App() {
             <Text style={styles.featureIcon}>⇄</Text>
             <Text style={styles.featureTitle}>File Tools</Text>
             <Text style={styles.featureDescription}>ஆவணங்களைத் தேர்வு செய்து தொடங்குங்கள்</Text>
+            <Text style={styles.featureArrow}>↗</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.featureCard} onPress={() => setScreen('crossApp')}>
+            <Text style={styles.featureIcon}>◎</Text>
+            <Text style={styles.featureTitle}>All Apps Assistant</Text>
+            <Text style={styles.featureDescription}>Android cross-app setup & permissions</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
         </View>
