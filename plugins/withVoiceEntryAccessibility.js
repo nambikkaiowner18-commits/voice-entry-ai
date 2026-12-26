@@ -91,7 +91,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       pendingInsertTarget = target
       pendingInsertValue = value
       pendingInsertAt = System.currentTimeMillis()
-      val returned = service.performGlobalAction(GLOBAL_ACTION_BACK)
+      val returned = service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
       if (!returned) {
         pendingInsertTarget = null
         pendingInsertValue = null
