@@ -1,0 +1,120 @@
+// Platform-independent form engine. Keep this module free of React Native APIs
+// so the same rules can be reused by voice, OCR, manual entry, and web forms.
+
+export const FIELD_TYPES = Object.freeze({
+  TEXT: 'text',
+  NUMBER: 'number',
+  EMAIL: 'email',
+  PHONE: 'phone',
+  DATE: 'date',
+  CHOICE: 'choice',
+});
+
+export function createForm({ id, title, fields }) {
+  if (!id || !title || !Array.isArray(fields)) {
+    throw new Error('A form needs an id, title, and fields array.');
+  }
+
+  const seen = new Set();
+  const safeFields = fields.map((field) => {
+    if (!field.id || !field.label || seen.has(field.id)) {
+      throw new Error('Every field needs a unique id and a label.');
+    }
+    seen.add(field.id);
+    return {
+      id: String(field.id),
+      label: String(field.label),
+      type: Object.values(FIELD_TYPES).includes(field.type) ? field.type : FIELD_TYPES.TEXT,
+      required: Boolean(field.required),
+      aliases: Array.isArray(field.aliases) ? field.aliases.map(String) : [],
+      options: Array.isArray(field.options) ? field.options.map(String) : [],
+      value: field.value == null ? '' : String(field.value),
+    };
+  });
+
+  return { id: String(id), title: String(title), fields: safeFields };
+}
+
+export function normalizePhrase(value = '') {
+  return String(value)
+    .normalize('NFKC')
+    .toLocaleLowerCase()
+    .replace(/[.,!?;:()[\]{}"'’‘”“]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Deliberately use exact normalized label/alias matches. Guessing a field from
+// loose keyword overlap can put personal data into the wrong place.
+export function findFieldBySpokenLabel(form, spokenLabel) {
+  const phrase = normalizePhrase(spokenLabel);
+  if (!phrase) return null;
+
+  const matches = form.fields.filter((field) => {
+    const labels = [field.label, ...field.aliases].map(normalizePhrase);
+    return labels.includes(phrase);
+  });
+
+  return matches.length === 1 ? matches[0] : null;
+}
+
+export function validateField(field, rawValue) {
+  const value = String(rawValue ?? '').trim();
+  if (field.required && !value) return 'இந்த விவரம் கட்டாயம்.';
+
+  if (!value) return null;
+
+  if (field.type === FIELD_TYPES.EMAIL &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    return 'சரியான Email முகவரியை உள்ளிடுங்கள்.';
+  }
+
+  if (field.type === FIELD_TYPES.PHONE &&
+      !/^\+?[0-9\s()-]{7,20}$/.test(value)) {
+    return 'சரியான தொலைபேசி எண்ணை உள்ளிடுங்கள்.';
+  }
+
+  if (field.type === FIELD_TYPES.NUMBER && !/^-?\d+(\.\d+)?$/.test(value)) {
+    return 'எண்ணை மட்டும் உள்ளிடுங்கள்.';
+  }
+
+  if (field.type === FIELD_TYPES.CHOICE &&
+      field.options.length && !field.options.includes(value)) {
+    return 'கொடுக்கப்பட்ட தேர்வுகளில் ஒன்றைத் தேர்ந்தெடுக்கவும்.';
+  }
+
+  return null;
+}
+
+export function validateForm(form, values = {}) {
+  const errors = {};
+  for (const field of form.fields) {
+    const error = validateField(field, values[field.id] ?? field.value);
+    if (error) errors[field.id] = error;
+  }
+  return { valid: Object.keys(errors).length === 0, errors };
+}
+
+// Returns a suggestion only; the app must show it to the user for review
+// before changing or submitting a form.
+export function suggestFieldValue(form, spokenLabel, spokenValue) {
+  const field = findFieldBySpokenLabel(form, spokenLabel);
+  if (!field) {
+    return {
+      matched: false,
+      reason: 'பொருந்தும் Field தெளிவாகக் கிடைக்கவில்லை. சரியான Field-ஐத் தேர்ந்தெடுக்கவும்.',
+    };
+  }
+
+  const value = String(spokenValue ?? '').trim();
+  const error = validateField(field, value);
+  return {
+    matched: true,
+    fieldId: field.id,
+    fieldLabel: field.label,
+    value,
+    valid: !error,
+    error,
+    requiresConfirmation: true,
+  };
+}
