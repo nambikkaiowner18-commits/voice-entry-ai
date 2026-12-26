@@ -123,27 +123,44 @@ export default function App() {
   }), []);
 
   useSpeechRecognitionEvent('start', () => {
+    sessionStartingRef.current = false;
     setRecognizing(true);
-    setMessage('கேட்கிறது... பேசுங்கள்.');
+    setMessage('🎙️ தொடர்ந்து கேட்கிறது... நீங்கள் பேசலாம்.');
   });
   useSpeechRecognitionEvent('end', () => {
+    sessionStartingRef.current = false;
     setRecognizing(false);
-    setMessage('குரல் பதிவு முடிந்தது.');
+    if (listeningEnabledRef.current && !listeningPausedRef.current) {
+      setMessage('குரல் இணைப்பு மீண்டும் தொடங்குகிறது...');
+      scheduleRecognitionRestart();
+    } else if (!listeningPausedRef.current) {
+      setMessage('Voice Mode நிறுத்தப்பட்டது.');
+    }
   });
   useSpeechRecognitionEvent('result', (event) => {
     const spokenText = event.results?.[0]?.transcript ?? '';
     if (spokenText) {
-      setTranscript(spokenText);
-      if (screen === 'form') {
-        const parsed = parseVoiceFieldCommand(PERSONAL_FORM, spokenText);
-        setPendingField(parsed.matched ? parsed : null);
-        setFormNotice(parsed.matched ? 'மதிப்பைச் சரிபார்த்து Confirm அழுத்துங்கள்.' : parsed.reason);
+      if (event.isFinal) {
+        finalTranscriptRef.current = (finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText;
+        setTranscript(finalTranscriptRef.current);
+        if (screen === 'form') {
+          const parsed = parseVoiceFieldCommand(PERSONAL_FORM, spokenText);
+          setPendingField(parsed.matched ? parsed : null);
+          setFormNotice(parsed.matched ? 'மதிப்பைச் சரிபார்த்து Confirm அழுத்துங்கள்.' : parsed.reason);
+        }
+      } else {
+        setTranscript((finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText);
       }
     }
   });
   useSpeechRecognitionEvent('error', (event) => {
+    sessionStartingRef.current = false;
     setRecognizing(false);
-    setMessage(event.message || 'குரலை அடையாளம் காண முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');
+    const fatal = ['not-allowed', 'service-not-allowed', 'audio-capture'].includes(event.error);
+    setMessage(event.message || 'குரலை அடையாளம் காண முடியவில்லை.');
+    if (!fatal && listeningEnabledRef.current && !listeningPausedRef.current) {
+      scheduleRecognitionRestart();
+    }
   });
 
   const handleAuth = async () => {
