@@ -20,6 +20,12 @@
           "cameraPermission": "Allow Voice Entry AI to take document photos.",
           "microphonePermission": false
         }
+      ],
+      [
+        "react-native-pdf-jsi",
+        {
+          "ocr": true
+        }
       ]
     ],
     "ios": {
