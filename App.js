@@ -5,6 +5,8 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
+import { parseCsvRows } from './src/core/documentReader';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import {
   ExpoSpeechRecognitionModule,
@@ -124,6 +126,8 @@ export default function App() {
   const [ocrText, setOcrText] = useState('');
   const [ocrBusy, setOcrBusy] = useState(false);
   const [scanNotice, setScanNotice] = useState('படம் எடுக்கவும் அல்லது Gallery-யிலிருந்து தேர்ந்தெடுக்கவும்.');
+  const [documentText, setDocumentText] = useState('');
+  const [documentBusy, setDocumentBusy] = useState(false);
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -262,6 +266,7 @@ export default function App() {
     setScanImage(null);
     setScanFile(null);
     setOcrText('');
+    setDocumentText('');
     setScanNotice('படம் எடுக்கவும் அல்லது Gallery-யிலிருந்து தேர்ந்தெடுக்கவும்.');
     setScreen('scan');
   };
@@ -326,10 +331,38 @@ export default function App() {
         setScanFile(file);
         setScanImage(null);
         setOcrText('');
-        setScanNotice('கோப்பு தேர்ந்தெடுக்கப்பட்டது. இது இப்போது local preview மட்டுமே; upload செய்யப்படவில்லை.');
+        setDocumentText('');
+        setScanNotice('கோப்பு தேர்ந்தெடுக்கப்பட்டது. TXT / CSV உள்ளடக்கத்தை வாசிக்கலாம்; மற்ற format-கள் metadata preview மட்டுமே.');
       }
     } catch (error) {
       Alert.alert('கோப்பைத் திறக்க முடியவில்லை', error.message || 'மீண்டும் முயற்சிக்கவும்.');
+    }
+  };
+
+  const readTextDocument = async () => {
+    if (!scanFile?.uri) return;
+    const fileName = (scanFile.name || '').toLowerCase();
+    if (!fileName.endsWith('.txt') && !fileName.endsWith('.csv')) {
+      setScanNotice('இந்த கட்டத்தில் TXT மற்றும் CSV கோப்புகளின் உள்ளடக்கம் மட்டுமே வாசிக்கப்படும். PDF / Word / Excel வாசிப்பு அடுத்த கட்டத்தில் சேர்க்கப்படும்.');
+      return;
+    }
+    setDocumentBusy(true);
+    setScanNotice('கோப்பின் உள்ளடக்கம் மொபைலில் வாசிக்கப்படுகிறது...');
+    try {
+      const content = await FileSystem.readAsStringAsync(scanFile.uri, { encoding: FileSystem.EncodingType.UTF8 });
+      if (fileName.endsWith('.csv')) {
+        const rows = parseCsvRows(content);
+        const preview = rows.slice(0, 100).map((row) => row.join('  |  ')).join('\\n');
+        setDocumentText(preview);
+        setScanNotice(rows.length > 100 ? 'CSV வாசிக்கப்பட்டது. முதல் 100 வரிசைகள் மட்டும் preview-ல் காட்டப்படுகின்றன.' : 'CSV வாசிக்கப்பட்டது. உள்ளடக்கத்தைச் சரிபார்க்கவும்.');
+      } else {
+        setDocumentText(content.slice(0, 30000));
+        setScanNotice(content.length > 30000 ? 'TXT வாசிக்கப்பட்டது. முதல் 30,000 எழுத்துகள் மட்டும் காட்டப்படுகின்றன.' : 'TXT வாசிக்கப்பட்டது. உள்ளடக்கத்தைச் சரிபார்க்கவும்.');
+      }
+    } catch (error) {
+      setScanNotice('கோப்பை வாசிக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
+      setDocumentBusy(false);
     }
   };
 
@@ -511,10 +544,30 @@ export default function App() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.scanFileName}>{scanFile.name}</Text>
                 <Text style={styles.scanActionHint}>{scanFile.mimeType || 'Document'} · {scanFile.size ? Math.round(scanFile.size / 1024) + ' KB' : 'Size unavailable'}</Text>
+                <TouchableOpacity style={styles.documentReadButton} onPress={readTextDocument} disabled={documentBusy}>
+                  {documentBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.documentReadButtonText}>Read TXT / CSV</Text>}
+                </TouchableOpacity>
               </View>
             </View>
           ) : null}
           <Text style={styles.status}>{scanNotice}</Text>
+          {documentText ? (
+            <View style={styles.transcriptCard}>
+              <Text style={styles.transcriptTitle}>DOCUMENT CONTENT · REVIEW REQUIRED</Text>
+              <TextInput
+                style={[styles.input, styles.ocrTextInput]}
+                value={documentText}
+                onChangeText={setDocumentText}
+                multiline
+                textAlignVertical="top"
+                placeholder="Document text"
+                placeholderTextColor="#8190A5"
+              />
+              <TouchableOpacity style={styles.primaryButton} onPress={() => { setTranscript(documentText); setScreen('form'); setFormNotice('Document text கிடைத்துள்ளது. தேவையான விவரங்களைச் சரிபார்த்து கைமுறையாக நிரப்புங்கள்.'); }}>
+                <Text style={styles.primaryButtonText}>Use Text in Form Assistant</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
           {scanImage?.uri ? (
             <TouchableOpacity style={[styles.primaryButton, ocrBusy && styles.disabledButton]} onPress={runImageOcr} disabled={ocrBusy}>
               {ocrBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>✨ Read Printed Text (OCR)</Text>}
@@ -829,6 +882,8 @@ const styles = StyleSheet.create({
   scanActionHint: { color: '#AAB6C8', fontSize: 11, textAlign: 'center', marginTop: 5 },
   scanPreviewCard: { width: '100%', backgroundColor: '#19243A', borderRadius: 16, padding: 12, marginBottom: 14 },
   scanPreviewImage: { width: '100%', height: 300, borderRadius: 10, backgroundColor: '#0D1222' },
+  documentReadButton: { alignSelf: 'flex-start', backgroundColor: '#7658F5', paddingVertical: 9, paddingHorizontal: 13, borderRadius: 10, marginTop: 10 },
+  documentReadButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
   scanFileCard: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#19243A', borderRadius: 14, padding: 16, marginBottom: 14 },
   scanFileName: { color: '#FFFFFF', fontSize: 15, fontWeight: '700', flexShrink: 1 },
   ocrTextInput: { minHeight: 180, textAlignVertical: 'top' },
