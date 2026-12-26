@@ -395,17 +395,19 @@ export default function App() {
   if (!user) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.authContainer} keyboardShouldPersistTaps="handled">
-          <Text style={styles.logo}>🎙️</Text>
-          <Text style={styles.title}>Voice Entry AI</Text>
-          <Text style={styles.subtitle}>உங்கள் Smart Data Entry Assistant</Text>
+        <ScrollView contentContainerStyle={styles.authContainer} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <View style={styles.authBrandMark}><Text style={styles.authBrandIcon}>V</Text></View>
+          <Text style={styles.authEyebrow}>YOUR PERSONAL AI ASSISTANT</Text>
+          <Text style={styles.authMainTitle}>Voice Entry AI</Text>
+          <Text style={styles.authSubtitle}>உங்கள் Smart Data Entry Assistant</Text>
+          <View style={styles.authTrustLine}><Text style={styles.authTrustText}>SPEAK  •  SCAN  •  ENTER  •  CONVERT</Text></View>
           <View style={styles.authCard}>
             <Text style={styles.authTitle}>
               {authMode === 'signup' ? 'Create Account' : 'Welcome Back'}
             </Text>
-            <Text style={styles.fieldLabel}>Email</Text>
+            <Text style={styles.authFieldLabel}>Email</Text>
             <TextInput
-              style={styles.input}
+              style={styles.authInput}
               value={email}
               onChangeText={setEmail}
               placeholder="உங்கள் email"
@@ -705,7 +707,18 @@ function friendlyAuthError(error) {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#0D1222' },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  authContainer: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
+  authContainer: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, paddingTop: 42, paddingBottom: 42, backgroundColor: '#0D1222' },
+  authBrandMark: { width: 72, height: 72, borderRadius: 24, backgroundColor: '#7658F5', alignItems: 'center', justifyContent: 'center', marginBottom: 16, borderWidth: 1, borderColor: '#A99BFF' },
+  authBrandIcon: { color: '#FFFFFF', fontSize: 38, fontWeight: '900' },
+  authEyebrow: { color: '#A99BFF', fontSize: 9, fontWeight: '900', letterSpacing: 2.1, marginBottom: 8 },
+  authMainTitle: { color: '#FFFFFF', fontSize: 30, fontWeight: '900', textAlign: 'center' },
+  authSubtitle: { color: '#AEB8CD', marginTop: 8, textAlign: 'center', fontSize: 13 },
+  authTrustLine: { marginTop: 17, marginBottom: 4, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, backgroundColor: '#1A2038', borderWidth: 1, borderColor: '#37345F' },
+  authTrustText: { color: '#BDB3FF', fontSize: 9, fontWeight: '800', letterSpacing: 1.1 },
+  authCard: { width: '100%', maxWidth: 460, backgroundColor: '#1A2038', borderRadius: 24, padding: 22, marginTop: 22, borderWidth: 1, borderColor: '#494078' },
+  authTitle: { color: '#FFFFFF', fontSize: 23, fontWeight: '900', marginBottom: 18, textAlign: 'left' },
+  authFieldLabel: { color: '#D7D1FF', fontSize: 13, fontWeight: '700', marginBottom: 8, marginTop: 12 },
+  authInput: { width: '100%', backgroundColor: '#10182B', borderWidth: 1, borderColor: '#414C68', borderRadius: 13, padding: 15, color: '#FFFFFF', fontSize: 16, minHeight: 52 },
   authCard: { width: '100%', backgroundColor: '#19243A', borderRadius: 18, padding: 22, marginTop: 28 },
   authTitle: { color: '#FFFFFF', fontSize: 24, fontWeight: 'bold', marginBottom: 22, textAlign: 'center' },
   fieldLabel: { color: '#D5DEEA', fontSize: 15, marginBottom: 8, marginTop: 10 },
