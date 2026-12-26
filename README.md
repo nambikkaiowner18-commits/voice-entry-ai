@@ -13,9 +13,9 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 - Persistent Supabase auth session using React Native AsyncStorage.
 - Shared form validation and safe file-policy helpers in `src/core/`.
 - Camera capture and gallery image import for the scanner.
-- TXT/CSV reading plus Word DOCX, Excel XLSX/XLS, and digitally generated PDF text extraction previews, editable locally.
+- TXT/CSV reading plus Word DOCX, Excel XLSX/XLS, and PDF text extraction previews, editable locally. Image-only/scanned PDFs now have on-device page-by-page OCR for up to 30 pages per run.
 - Reviewed document text can be shared as plain text or exported as a `.txt` file through the device share sheet. The TXT export contains the current editable preview only (including any preview limits), not the complete original source when a document was truncated.
-- On-device ML Kit printed-text OCR for supported scripts; OCR output is editable and must be reviewed.
+- On-device ML Kit printed-text OCR for images and on-device PDF page OCR using PDFium/ML Kit on Android and PDFKit/Vision on iOS; OCR output is editable and must be reviewed.
 
 ## Supabase configuration
 
@@ -35,8 +35,8 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 1. Account and security — Supabase auth, session persistence, profile, and logout.
 2. Voice input — multilingual speech recognition, editable transcript, accurate number/name/address handling, and confirmation.
 3. Form assistant — map spoken answers to fields, ask for missing values, validate, and require review before entry.
-4. Paper scanner and OCR — camera/gallery capture and printed-text OCR prototype are implemented; handwriting OCR, Tamil OCR, confidence scoring, and scanned-PDF OCR remain pending.
-5. Documents — TXT/CSV, Word DOCX, Excel workbook, and digital PDF text extraction are integrated; scanned-PDF OCR and broader document conversion remain pending; the current reviewed preview can be exported as TXT through the native share sheet.
+4. Paper scanner and OCR — camera/gallery capture and printed-text OCR prototype are implemented; handwriting OCR, guaranteed Tamil OCR, and confidence scoring remain pending.
+5. Documents — TXT/CSV, Word DOCX, Excel workbook, and digital PDF text extraction are integrated; broader document conversion remains pending; the current reviewed preview can be exported as TXT through the native share sheet.
 6. Guided automation — supported websites and Android accessibility workflows only with permission; iOS uses share/import/manual hand-off where direct automation is restricted.
 7. Privacy and reliability — least-privilege permissions, RLS, tests, and clear error states.
 
@@ -45,7 +45,7 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 - Supabase client code is integrated, but live authentication is **not yet verified**. Environment values still need to be configured and a consolidated device test is pending.
 - Speech recognition, ML Kit OCR, and PDF text extraction use native modules and require a compatible development build; physical-device testing is pending.
 - Scanner capture, image selection, document selection, and on-device printed-text OCR prototype are integrated; native build and device verification are pending.
-- ML Kit text recognition is not a guarantee for handwriting or Tamil script. OCR text must be reviewed before use.
+- OCR is on-device and does not upload PDF pages to a server. Handwriting and Tamil-script recognition are not guaranteed; OCR text must be reviewed before use. Scanned-PDF OCR is limited to the first 30 pages per run and 30,000 preview characters.
 - TXT/CSV, DOCX, and Excel workbook content can be read locally and edited in a preview. TXT files are available in the document picker; spreadsheet preview is limited to 100 rows per sheet and large text previews are capped at 30,000 characters. Digital PDF text extraction is integrated through a native module and requires a new development build; image-only/scanned PDF OCR and document conversion to formats other than the reviewed-preview TXT export are not yet implemented. TXT export uses the current editable preview, so preview truncation limits also apply to the exported file.
 - Client-side validation is not a security boundary. Validate files and enforce access controls on the server.
 - iOS restricts unrestricted automation of other apps; provide user-guided alternatives.
@@ -59,4 +59,5 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 - React Native 0.81.5
 - Supabase JS client
 - React Native AsyncStorage
+- react-native-pdf-jsi with on-device OCR enabled
 - expo-speech-recognition
