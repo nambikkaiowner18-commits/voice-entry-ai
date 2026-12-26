@@ -24,7 +24,7 @@ import {
 import { createForm, FIELD_TYPES, validateForm } from './src/core/formEngine';
 import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
 import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
-import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, openAccessibilitySettings } from './modules/voice-entry-accessibility';
+import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, getFocusedAccessibilityFieldInfo, openAccessibilitySettings } from './modules/voice-entry-accessibility';
 import {
   isSupabaseConfigured,
   createEmailAccount, signInWithEmail, sendPasswordReset, signOutUser,
@@ -132,6 +132,8 @@ export default function App() {
   const [accessibilityEnabled, setAccessibilityEnabled] = useState(false);
   const [accessibilityConnected, setAccessibilityConnected] = useState(false);
   const [accessibilityCheckBusy, setAccessibilityCheckBusy] = useState(false);
+  const [focusedExternalField, setFocusedExternalField] = useState(null);
+  const [focusedFieldCheckBusy, setFocusedFieldCheckBusy] = useState(false);
   const [formValues, setFormValues] = useState({});
   const [pendingField, setPendingField] = useState(null);
   const [formNotice, setFormNotice] = useState('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.');
@@ -181,13 +183,15 @@ export default function App() {
     let alive = true;
     const refreshAccessibilityStatus = async () => {
       setAccessibilityCheckBusy(true);
-      const [enabled, connected] = await Promise.all([
+      const [enabled, connected, focusedField] = await Promise.all([
         isAccessibilityServiceEnabled(),
         isAccessibilityServiceConnected(),
+        getFocusedAccessibilityFieldInfo(),
       ]);
       if (alive) {
         setAccessibilityEnabled(enabled);
         setAccessibilityConnected(connected);
+        setFocusedExternalField(focusedField);
         setAccessibilityCheckBusy(false);
       }
     };
@@ -249,6 +253,13 @@ export default function App() {
         Alert.alert('Settings திறக்க முடியவில்லை', 'Android Settings → Accessibility → Installed apps பகுதியில் Voice Entry AI-ஐத் திறக்கவும்.');
       }
     };
+
+    const handleCheckFocusedField = async () => {
+      setFocusedFieldCheckBusy(true);
+      const fieldInfo = await getFocusedAccessibilityFieldInfo();
+      setFocusedExternalField(fieldInfo);
+      setFocusedFieldCheckBusy(false);
+    };
     return (
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.container}>
@@ -283,12 +294,29 @@ export default function App() {
             </TouchableOpacity>
           </View>
           <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>STEP 2 · IMPORTANT SAFETY</Text>
-            <Text style={styles.status}>இது native service foundation மட்டுமே. மற்ற Apps-ல் voice மூலம் field நிரப்பும் bridge இன்னும் உருவாக்கப்படவில்லை. Password, OTP, banking/payment மற்றும் secure screens-ஐ தானாக நிரப்பவோ submit செய்யவோ செய்யாது.</Text>
+            <Text style={styles.transcriptTitle}>STEP 2 · FOCUSED FIELD CHECK</Text>
+            <Text style={styles.status}>வேறு App-ல் ஒரு சாதாரண text field-ஐத் தேர்ந்தெடுத்து Voice Entry AI-க்கு திரும்பி கீழே Check அழுத்துங்கள். சமீபத்திய field-ன் label metadata மட்டும் காட்டப்படும்; உள்ளே உள்ள text/value படிக்கப்படாது.</Text>
+            <TouchableOpacity style={styles.documentReadButton} onPress={handleCheckFocusedField} disabled={focusedFieldCheckBusy}>
+              <Text style={styles.documentReadButtonText}>{focusedFieldCheckBusy ? 'Checking...' : '⌕ Check Last Focused Field'}</Text>
+            </TouchableOpacity>
+            {focusedExternalField ? (
+              <View style={styles.infoCard}>
+                <Text style={styles.status}>✓ Field metadata கிடைத்தது</Text>
+                <Text style={styles.status}>Hint: {focusedExternalField.hint || 'கிடைக்கவில்லை'}</Text>
+                <Text style={styles.status}>View ID: {focusedExternalField.viewId || 'கிடைக்கவில்லை'}</Text>
+                <Text style={styles.status}>Type: {focusedExternalField.className || 'கிடைக்கவில்லை'}</Text>
+              </View>
+            ) : (
+              <Text style={styles.status}>இன்னும் field தகவல் இல்லை. சாதாரண editable field ஒன்றைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும். சில Apps இந்த தகவலை வழங்காது.</Text>
+            )}
           </View>
           <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>WHAT WORKS NEXT</Text>
-            <Text style={styles.status}>அடுத்த கட்டத்தில் focused field-க்கு user confirmation உடன் text அனுப்பும் native bridge, active app compatibility மற்றும் voice command mapping சேர்க்கப்படும். சில Apps Accessibility access-ஐ மறுக்கலாம்.</Text>
+            <Text style={styles.transcriptTitle}>STEP 3 · IMPORTANT SAFETY</Text>
+            <Text style={styles.status}>இது field metadata கண்டறியும் கட்டம் மட்டுமே; தானாக text நிரப்புவது இன்னும் இயக்கப்படவில்லை. Password fields தவிர்க்கப்படுகின்றன. OTP, banking/payment மற்றும் secure screens-ல் செயல்பாடு உறுதி இல்லை; எந்த form-யும் தானாக submit செய்யாது.</Text>
+          </View>
+          <View style={styles.transcriptCard}>
+            <Text style={styles.transcriptTitle}>NEXT STEP</Text>
+            <Text style={styles.status}>அடுத்த கட்டத்தில் field label-ஐ குரல் கட்டளையுடன் பொருத்தி, user confirmation பெற்ற பிறகே text நிரப்பும் செயல்முறையை இணைப்போம். சில Apps Accessibility தகவலை வழங்காமல் இருக்கலாம்.</Text>
           </View>
         </ScrollView>
       </SafeAreaView>
