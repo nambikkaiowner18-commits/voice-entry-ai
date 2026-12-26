@@ -12,6 +12,14 @@
           "microphonePermission": "Allow Voice Entry AI to use the microphone.",
           "speechRecognitionPermission": "Allow Voice Entry AI to convert speech into text."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Voice Entry AI to access photos for document scanning.",
+          "cameraPermission": "Allow Voice Entry AI to take document photos.",
+          "microphonePermission": false
+        }
       ]
     ],
     "ios": {
