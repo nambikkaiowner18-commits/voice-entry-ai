@@ -64,3 +64,6 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 
 
 - PDF page reordering is available through the native document editor. Password-protected PDF saving is iOS-only in the current `react-native-pdf-jsi` implementation; Android displays an explicit unsupported notice and disables the control. Passwords are never sent to a server.
+
+
+- PDF watermark text and page numbering can be added to every page using native PDF free-text annotations. The output is a separate PDF; the original remains unchanged. These are PDF annotations, not flattened page artwork, so visibility and printing can vary by PDF reader.
