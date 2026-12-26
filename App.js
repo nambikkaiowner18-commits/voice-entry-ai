@@ -7,11 +7,25 @@ import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from 'expo-speech-recognition';
+import { createForm, FIELD_TYPES, validateForm } from './src/core/formEngine';
+import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
 import {
   isSupabaseConfigured,
   createEmailAccount, signInWithEmail, sendPasswordReset, signOutUser,
   subscribeToAuth,
 } from './src/supabase';
+
+const PERSONAL_FORM = createForm({
+  id: 'personal-details',
+  title: 'Personal Details',
+  fields: [
+    { id: 'fullName', label: 'முழுப் பெயர் / Full Name', type: FIELD_TYPES.TEXT, required: true },
+    { id: 'phone', label: 'மொபைல் எண் / Mobile Number', type: FIELD_TYPES.PHONE, required: true },
+    { id: 'email', label: 'மின்னஞ்சல் / Email', type: FIELD_TYPES.EMAIL },
+    { id: 'age', label: 'வயது / Age', type: FIELD_TYPES.NUMBER },
+    { id: 'address', label: 'முகவரி / Address', type: FIELD_TYPES.TEXT },
+  ],
+});
 
 const LANGUAGES = [
   { label: 'தமிழ்', code: 'ta-IN' },
@@ -30,6 +44,10 @@ export default function App() {
   const [recognizing, setRecognizing] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [message, setMessage] = useState('மொழியைத் தேர்ந்தெடுத்து பேசத் தொடங்குங்கள்.');
+  const [screen, setScreen] = useState('home');
+  const [formValues, setFormValues] = useState({});
+  const [pendingField, setPendingField] = useState(null);
+  const [formNotice, setFormNotice] = useState('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.');
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -46,7 +64,14 @@ export default function App() {
   });
   useSpeechRecognitionEvent('result', (event) => {
     const spokenText = event.results?.[0]?.transcript ?? '';
-    if (spokenText) setTranscript(spokenText);
+    if (spokenText) {
+      setTranscript(spokenText);
+      if (screen === 'form') {
+        const parsed = parseVoiceFieldCommand(PERSONAL_FORM, spokenText);
+        setPendingField(parsed.matched ? parsed : null);
+        setFormNotice(parsed.matched ? 'மதிப்பைச் சரிபார்த்து Confirm அழுத்துங்கள்.' : parsed.reason);
+      }
+    }
   });
   useSpeechRecognitionEvent('error', (event) => {
     setRecognizing(false);
@@ -113,6 +138,28 @@ export default function App() {
     } catch (error) {
       Alert.alert('Logout பிரச்சினை', friendlyAuthError(error));
     }
+  };
+
+  const acceptSuggestedField = () => {
+    if (!pendingField) return;
+    setFormValues((current) => ({ ...current, [pendingField.fieldId]: pendingField.value }));
+    setFormNotice(pendingField.fieldLabel + ' சேமிக்கப்பட்டது. அடுத்த Field-ஐ சொல்லலாம்.');
+    setPendingField(null);
+  };
+
+  const updateManualField = (fieldId, value) => {
+    setFormValues((current) => ({ ...current, [fieldId]: value }));
+    setPendingField(null);
+  };
+
+  const reviewForm = () => {
+    const result = validateForm(PERSONAL_FORM, formValues);
+    if (!result.valid) {
+      const missing = PERSONAL_FORM.fields.filter((field) => result.errors[field.id]).map((field) => field.label).join(', ');
+      Alert.alert('சில விவரங்கள் தேவை', 'சரிபார்க்க வேண்டியவை: ' + missing);
+      return;
+    }
+    Alert.alert('Form Review', 'விவரங்கள் சரிபார்க்கப்பட்டன. இது local preview மட்டுமே; எந்த website-க்கும் submit செய்யப்படவில்லை.');
   };
 
   const startListening = async () => {
@@ -216,6 +263,61 @@ export default function App() {
     );
   }
 
+  if (screen === 'form') {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <View style={styles.topRow}>
+            <TouchableOpacity onPress={() => { setScreen('home'); setPendingField(null); }}>
+              <Text style={styles.linkText}>← Home</Text>
+            </TouchableOpacity>
+            <Text style={styles.sectionTitle}>Form Assistant</Text>
+          </View>
+          <Text style={styles.title}>{PERSONAL_FORM.title}</Text>
+          <Text style={styles.subtitle}>குரல் அல்லது Keyboard மூலம் விவரங்களை நிரப்புங்கள்</Text>
+          <View style={styles.transcriptCard}>
+            <Text style={styles.transcriptTitle}>Voice command</Text>
+            <Text style={styles.transcript}>{transcript || 'உதா: பெயர் அருண் / Name Arun'}</Text>
+            <Text style={styles.status}>{formNotice}</Text>
+            {pendingField && (
+              <View style={styles.confirmCard}>
+                <Text style={styles.confirmTitle}>சரிபார்க்கவும்</Text>
+                <Text style={styles.transcript}>{pendingField.fieldLabel}: {pendingField.value}</Text>
+                <TouchableOpacity style={styles.primaryButton} onPress={acceptSuggestedField}>
+                  <Text style={styles.primaryButtonText}>✓ Confirm this value</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.textButton} onPress={() => { setPendingField(null); setFormNotice('நிராகரிக்கப்பட்டது. மீண்டும் சொல்லுங்கள்.'); }}>
+                  <Text style={styles.linkText}>Reject</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+          <TouchableOpacity style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={recognizing ? () => ExpoSpeechRecognitionModule.stop() : startListening}>
+            <Text style={styles.voiceButtonText}>{recognizing ? '⏹ Stop Listening' : '🎤 Speak a field value'}</Text>
+          </TouchableOpacity>
+          {PERSONAL_FORM.fields.map((field) => (
+            <View key={field.id} style={styles.formField}>
+              <Text style={styles.fieldLabel}>{field.label}{field.required ? ' *' : ''}</Text>
+              <TextInput
+                style={styles.input}
+                value={formValues[field.id] || ''}
+                onChangeText={(value) => updateManualField(field.id, value)}
+                placeholder="இங்கே உள்ளிடுங்கள்"
+                placeholderTextColor="#8190A5"
+                keyboardType={field.type === FIELD_TYPES.PHONE || field.type === FIELD_TYPES.NUMBER ? 'numeric' : field.type === FIELD_TYPES.EMAIL ? 'email-address' : 'default'}
+                autoCapitalize={field.type === FIELD_TYPES.EMAIL ? 'none' : 'sentences'}
+              />
+            </View>
+          ))}
+          <TouchableOpacity style={styles.primaryButton} onPress={reviewForm}>
+            <Text style={styles.primaryButtonText}>Review Form</Text>
+          </TouchableOpacity>
+          <Text style={styles.setupNote}>உங்கள் உறுதிப்படுத்தல் இல்லாமல் எந்த Form-மும் Submit செய்யப்படாது.</Text>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.container}>
@@ -245,6 +347,7 @@ export default function App() {
           <Text style={styles.transcriptTitle}>Recognized Text / கண்டறிந்த உரை</Text>
           <Text style={styles.transcript}>{transcript || 'நீங்கள் பேசும் வார்த்தைகள் இங்கே தோன்றும்...'}</Text>
         </View>
+        <TouchableOpacity style={styles.actionButton} onPress={() => { setScreen('form'); setTranscript(''); setPendingField(null); setFormNotice('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.'); }}><Text style={styles.actionButtonText}>📝  Open Form Assistant</Text></TouchableOpacity>
         <TouchableOpacity style={styles.actionButton} onPress={() => Alert.alert('📷 Scan Paper Form', 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.')}><Text style={styles.actionButtonText}>📷  Scan Paper Form</Text></TouchableOpacity>
         <TouchableOpacity style={styles.actionButton} onPress={() => Alert.alert('📄 Documents & Files', 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.')}><Text style={styles.actionButtonText}>📄  Documents & Files</Text></TouchableOpacity>
         <TouchableOpacity style={styles.actionButton} onPress={() => Alert.alert('📊 Excel & Word', 'இந்த வசதியை அடுத்த கட்டத்தில் உருவாக்குவோம்.')}><Text style={styles.actionButtonText}>📊  Excel & Word</Text></TouchableOpacity>
@@ -300,6 +403,9 @@ const styles = StyleSheet.create({
   voiceButtonText: { color: '#FFFFFF', fontSize: 20, fontWeight: 'bold' },
   status: { color: '#AAB6C8', textAlign: 'center', marginBottom: 16 },
   transcriptCard: { width: '100%', minHeight: 125, backgroundColor: '#1B2940', borderRadius: 14, padding: 16, marginBottom: 20 },
+  formField: { width: '100%', marginBottom: 12 },
+  confirmCard: { backgroundColor: '#24344D', borderRadius: 12, padding: 14, marginTop: 12 },
+  confirmTitle: { color: '#8FE0C2', fontWeight: 'bold', fontSize: 16, marginBottom: 8 },
   transcriptTitle: { color: '#8FE0C2', fontSize: 15, fontWeight: 'bold', marginBottom: 12 },
   transcript: { color: '#FFFFFF', fontSize: 17, lineHeight: 26 },
   actionButton: { width: '100%', alignItems: 'center', backgroundColor: '#24344D', padding: 19, borderRadius: 14, marginBottom: 14 },
