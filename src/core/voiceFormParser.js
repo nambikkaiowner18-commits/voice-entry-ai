@@ -10,17 +10,32 @@ const LABELS = [
 
 // Only explicit field-label prefixes are accepted; no fuzzy field guessing.
 export function parseVoiceFieldCommand(form, utterance) {
-  const normalized = normalizePhrase(utterance);
+  const original = String(utterance ?? '').trim();
+  const normalized = normalizePhrase(original);
   const candidates = LABELS.flatMap((item) => item.labels.map((label) => ({
-    fieldId: item.fieldId, label: normalizePhrase(label),
+    fieldId: item.fieldId,
+    originalLabel: label,
+    label: normalizePhrase(label),
   }))).sort((a, b) => b.label.length - a.label.length);
-  const match = candidates.find((item) => normalized === item.label || normalized.startsWith(item.label + ' '));
-  if (!match) return { matched: false, reason: 'Field பெயருடன் சொல்லுங்கள். உதா: பெயர் அருண் / Name Arun.' };
+
+  const match = candidates.find((item) =>
+    normalized === item.label || normalized.startsWith(item.label + ' '),
+  );
+  if (!match) {
+    return { matched: false, reason: 'Field பெயருடன் சொல்லுங்கள். உதா: பெயர் அருண் / Name Arun.' };
+  }
+
   const field = form.fields.find((item) => item.id === match.fieldId);
-  const rawValue = String(utterance).trim().slice(String(utterance).trim().indexOf(' ') + 1).trim();
-  if (!rawValue || !field) return { matched: false, reason: 'Field பெயருக்குப் பிறகு அதன் மதிப்பையும் சொல்லுங்கள்.' };
+  const value = original.slice(match.originalLabel.length).replace(/^\s*[:,-]?\s*/, '').trim();
+  if (!value || !field) {
+    return { matched: false, reason: 'Field பெயருக்குப் பிறகு அதன் மதிப்பையும் சொல்லுங்கள்.' };
+  }
+
   return {
-    matched: true, fieldId: field.id, fieldLabel: field.label,
-    value: rawValue, requiresConfirmation: true,
+    matched: true,
+    fieldId: field.id,
+    fieldLabel: field.label,
+    value,
+    requiresConfirmation: true,
   };
 }
