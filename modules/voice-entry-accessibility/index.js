@@ -19,6 +19,15 @@ export const isAccessibilityServiceEnabled = async () => {
   }
 };
 
+export const isAccessibilityServiceConnected = async () => {
+  if (Platform.OS !== 'android' || !nativeModule) return false;
+  try {
+    return await nativeModule.isConnected();
+  } catch (_) {
+    return false;
+  }
+};
+
 export const openAccessibilitySettings = async () => {
   if (Platform.OS !== 'android' || !nativeModule) return false;
   try {
