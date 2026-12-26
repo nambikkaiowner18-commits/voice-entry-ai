@@ -150,6 +150,9 @@ export default function App() {
   const [pdfPageOrder, setPdfPageOrder] = useState('');
   const [pdfPassword, setPdfPassword] = useState('');
   const [pdfPasswordBusy, setPdfPasswordBusy] = useState(false);
+  const [pdfWatermarkText, setPdfWatermarkText] = useState('CONFIDENTIAL');
+  const [pdfAddPageNumbers, setPdfAddPageNumbers] = useState(true);
+  const [pdfMarkBusy, setPdfMarkBusy] = useState(false);
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -520,6 +523,61 @@ export default function App() {
       setScanNotice('Password பாதுகாப்பு PDF உருவாக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
       setPdfPasswordBusy(false);
+    }
+  };
+
+  const addPdfWatermarkAndPageNumbers = async () => {
+    if (!scanFile?.uri || !pdfTotalPages) {
+      setScanNotice('PDF Preview முழுமையாக load ஆன பிறகு Watermark சேர்க்கவும்.');
+      return;
+    }
+    const watermark = String(pdfWatermarkText || '').trim();
+    if (!watermark && !pdfAddPageNumbers) {
+      setScanNotice('Watermark text உள்ளிடுங்கள் அல்லது Page Number-ஐ enable செய்யுங்கள்.');
+      return;
+    }
+    if (watermark.length > 60) {
+      setScanNotice('Watermark 60 எழுத்துகளுக்குள் இருக்க வேண்டும்.');
+      return;
+    }
+    setPdfMarkBusy(true);
+    setScanNotice('PDF-ல் Watermark மற்றும் Page Number சேர்க்கப்படுகிறது...');
+    try {
+      const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
+      const baseName = (scanFile.name || 'voice-entry-document').replace(/\\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
+      const outputName = baseName + '-marked.pdf';
+      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
+      await withPdfDocument(sourcePath, async (pdfDocument) => {
+        if (pdfDocument.pageCount !== pdfTotalPages) throw new Error('PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.');
+        for (let page = 0; page < pdfDocument.pageCount; page += 1) {
+          const size = pdfDocument.pageSize(page);
+          if (watermark) {
+            await pdfDocument.addAnnotation({
+              page,
+              type: 'freeText',
+              rect: { x: size.width * 0.12, y: size.height * 0.43, width: size.width * 0.76, height: Math.min(54, size.height * 0.12) },
+              color: '#7C3AED',
+              text: watermark,
+            });
+          }
+          if (pdfAddPageNumbers) {
+            await pdfDocument.addAnnotation({
+              page,
+              type: 'freeText',
+              rect: { x: size.width * 0.78, y: size.height * 0.94, width: size.width * 0.16, height: Math.min(24, size.height * 0.05) },
+              color: '#334155',
+              text: String(page + 1) + ' / ' + pdfDocument.pageCount,
+            });
+          }
+        }
+        await pdfDocument.save(outputPath);
+      });
+      await PdfFiles.saveToDownloads(outputPath, outputName);
+      setScanNotice('Watermark / Page Number சேர்த்த புதிய PDF Downloads-ல் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை. PDF reader-ல் annotation display ஆதரவு மாறுபடலாம்.');
+    } catch (error) {
+      setScanNotice('PDF-ல் Watermark சேர்க்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
+      setPdfMarkBusy(false);
     }
   };
 
@@ -1235,6 +1293,35 @@ export default function App() {
                 >
                   {pdfPasswordBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>🔒 Protect PDF and Save</Text>}
                 </TouchableOpacity>
+              </View>
+              <View style={styles.pdfExtractPanel}>
+                <Text style={styles.pdfExtractTitle}>PDF WATERMARK & PAGE NUMBERS</Text>
+                <Text style={styles.pdfExtractHint}>ஒவ்வொரு பக்கத்திலும் சேர்க்க வேண்டிய Watermark text (விருப்பம்).</Text>
+                <TextInput
+                  style={styles.pdfPageInput}
+                  value={pdfWatermarkText}
+                  onChangeText={setPdfWatermarkText}
+                  placeholder="CONFIDENTIAL"
+                  placeholderTextColor="#8190A5"
+                  maxLength={60}
+                  editable={!pdfMarkBusy}
+                  accessibilityLabel="PDF watermark text"
+                />
+                <TouchableOpacity
+                  style={[styles.pdfPageButton, pdfAddPageNumbers && styles.pdfSaveButton]}
+                  onPress={() => setPdfAddPageNumbers((value) => !value)}
+                  disabled={pdfMarkBusy}
+                >
+                  <Text style={styles.pdfPageButtonText}>{pdfAddPageNumbers ? '✓ Page numbers ON' : '＋ Add page numbers'}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.pdfSaveButton, (pdfMarkBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
+                  onPress={addPdfWatermarkAndPageNumbers}
+                  disabled={pdfMarkBusy || !pdfTotalPages}
+                >
+                  {pdfMarkBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>✦ Add Watermark / Page Numbers and Save</Text>}
+                </TouchableOpacity>
+                <Text style={styles.pdfExtractHint}>குறிப்பு: இவை PDF annotations ஆகச் சேர்க்கப்படும்; எல்லா PDF readers-லும் ஒரே மாதிரி காட்டப்படும் என்று உறுதி இல்லை.</Text>
               </View>
               <Text style={styles.pdfPreviewHint}>Swipe to move between pages. Pinch or double-tap to zoom.</Text>
             </View>
