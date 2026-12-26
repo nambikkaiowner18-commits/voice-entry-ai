@@ -325,6 +325,7 @@ export default function App() {
           'application/vnd.ms-excel',
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           'text/csv',
+          'text/plain',
         ],
         copyToCacheDirectory: true,
         multiple: false,
@@ -335,7 +336,7 @@ export default function App() {
         setScanImage(null);
         setOcrText('');
         setDocumentText('');
-        setScanNotice('கோப்பு தேர்ந்தெடுக்கப்பட்டது. TXT / CSV உள்ளடக்கத்தை வாசிக்கலாம்; மற்ற format-கள் metadata preview மட்டுமே.');
+        setScanNotice('கோப்பு தேர்ந்தெடுக்கப்பட்டது. Read Document அழுத்தி ஆதரிக்கப்படும் format-களின் உள்ளடக்கத்தை வாசிக்கவும்.');
       }
     } catch (error) {
       Alert.alert('கோப்பைத் திறக்க முடியவில்லை', error.message || 'மீண்டும் முயற்சிக்கவும்.');
