@@ -56,6 +56,8 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
   companion object {
     @Volatile private var activeService: VoiceEntryAccessibilityService? = null
 
+    fun isConnected(): Boolean = activeService != null
+
     fun insertIntoFocusedField(value: String): Boolean {
       val service = activeService ?: return false
       val root = service.rootInActiveWindow ?: return false
