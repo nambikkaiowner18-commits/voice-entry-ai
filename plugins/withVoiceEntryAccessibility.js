@@ -47,6 +47,7 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Toast
 
 /**
  * Permission-gated foundation for cross-app form assistance.
@@ -161,11 +162,20 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
         } else if (eventPackage == pendingTarget["appPackage"]) {
           val targetViewId = pendingTarget["viewId"].orEmpty()
           val stableMatch = targetViewId.isNotBlank() && viewId == targetViewId
+          if (eventPackage != pendingTarget["appPackage"]) {
+            clearPendingInsert()
+            return
+          }
           if (stableMatch) {
             val args = android.os.Bundle().apply {
               putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, pendingValue)
             }
-            node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+            val inserted = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+            Toast.makeText(
+              this,
+              if (inserted) "Voice Entry AI: Text inserted" else "Voice Entry AI: Field could not be filled",
+              Toast.LENGTH_SHORT
+            ).show()
             clearPendingInsert()
             return
           } else {
