@@ -138,9 +138,11 @@ export default function App() {
     }
   });
   useSpeechRecognitionEvent('result', (event) => {
-    const spokenText = event.results?.[0]?.transcript ?? '';
+    const speechResult = event.results?.[0];
+    const spokenText = speechResult?.transcript ?? '';
+    const isFinalResult = speechResult?.isFinal === true;
     if (spokenText) {
-      if (event.isFinal) {
+      if (isFinalResult) {
         finalTranscriptRef.current = (finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText;
         setTranscript(finalTranscriptRef.current);
         if (screen === 'form') {
