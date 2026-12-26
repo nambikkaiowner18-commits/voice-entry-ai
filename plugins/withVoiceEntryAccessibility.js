@@ -153,7 +153,8 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
 
     val node = event.source ?: return
     try {
-      if (!node.isEditable || node.isPassword || !node.isEnabled || !node.isVisibleToUser) {
+      if (!node.isEditable) return
+      if (node.isPassword || !node.isEnabled || !node.isVisibleToUser) {
         if (pendingInsertValue != null) clearPendingInsert()
         return
       }
