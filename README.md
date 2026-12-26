@@ -70,3 +70,5 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 
 
 - PDF text search scans searchable PDF text and shows page-linked matches. Image-only/scanned PDFs may not return search results until OCR text is available. Users can save named page bookmarks locally on the device; saved bookmarks are keyed by the selected PDF filename. Existing PDF document outlines/bookmarks are displayed when present. Creating embedded PDF outline entries is not supported by the current native library API.
+
+- PDF Highlight: searchable text matches can be added as highlight annotations to a separate output PDF (up to 100 matches per action); the original stays unchanged. PDF Notes: up to 200 page-linked notes are stored locally in app storage and are not embedded into the PDF. Highlight/annotation appearance may vary by PDF reader.
