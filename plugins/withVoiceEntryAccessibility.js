@@ -57,6 +57,9 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
     @Volatile private var activeService: VoiceEntryAccessibilityService? = null
     @Volatile private var lastFocusedFieldInfo: Map<String, String>? = null
     @Volatile private var lastFocusedFieldAt: Long = 0L
+    @Volatile private var pendingInsertValue: String? = null
+    @Volatile private var pendingInsertTarget: Map<String, String>? = null
+    @Volatile private var pendingInsertAt: Long = 0L
 
     fun isConnected(): Boolean = activeService != null
 
@@ -72,6 +75,35 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
         return null
       }
       return snapshot
+    }
+
+    /**
+     * Returns to the previously focused app and inserts only when the same
+     * external package and stable field identifier are focused again.
+     */
+    fun requestConfirmedInsert(value: String): Boolean {
+      val service = activeService ?: return false
+      if (value.isBlank() || value.length > 4000) return false
+      val target = getFocusedFieldInfo() ?: return false
+      val targetPackage = target["appPackage"].orEmpty()
+      if (targetPackage.isBlank()) return false
+      if (target["viewId"].orEmpty().isBlank() && target["hint"].orEmpty().isBlank()) return false
+      pendingInsertTarget = target
+      pendingInsertValue = value
+      pendingInsertAt = System.currentTimeMillis()
+      val returned = service.performGlobalAction(GLOBAL_ACTION_BACK)
+      if (!returned) {
+        pendingInsertTarget = null
+        pendingInsertValue = null
+        pendingInsertAt = 0L
+      }
+      return returned
+    }
+
+    private fun clearPendingInsert() {
+      pendingInsertTarget = null
+      pendingInsertValue = null
+      pendingInsertAt = 0L
     }
 
     fun insertIntoFocusedField(value: String): Boolean {
@@ -108,8 +140,10 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       // Preserve the last external field while Voice Entry AI comes back to foreground.
       // Clear it only when the user navigates to a different external window.
       if (event.packageName?.toString() != packageName) {
-        lastFocusedFieldInfo = null
-        lastFocusedFieldAt = 0L
+        if (pendingInsertValue == null) {
+          lastFocusedFieldInfo = null
+          lastFocusedFieldAt = 0L
+        }
       }
       return
     }
@@ -119,15 +153,47 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
 
     val node = event.source ?: return
     try {
-      if (!node.isEditable || node.isPassword || !node.isEnabled || !node.isVisibleToUser) return
+      if (!node.isEditable || node.isPassword || !node.isEnabled || !node.isVisibleToUser) {
+        if (pendingInsertValue != null) clearPendingInsert()
+        return
+      }
       val hint = node.hintText?.toString()?.take(120) ?: ""
       val viewId = node.viewIdResourceName?.take(160) ?: ""
       val className = node.className?.toString()?.take(120) ?: ""
+      val eventPackage = event.packageName?.toString() ?: ""
+
+      val pendingValue = pendingInsertValue
+      val pendingTarget = pendingInsertTarget
+      if (pendingValue != null && pendingTarget != null) {
+        if (System.currentTimeMillis() - pendingInsertAt > 15_000L) {
+          clearPendingInsert()
+        } else if (eventPackage == pendingTarget["appPackage"]) {
+          val targetViewId = pendingTarget["viewId"].orEmpty()
+          val targetHint = pendingTarget["hint"].orEmpty()
+          val stableMatch = if (targetViewId.isNotBlank()) {
+            viewId == targetViewId
+          } else {
+            targetHint.isNotBlank() && hint == targetHint
+          }
+          if (stableMatch) {
+            val args = android.os.Bundle().apply {
+              putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, pendingValue)
+            }
+            node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+            clearPendingInsert()
+            return
+          } else {
+            clearPendingInsert()
+          }
+        }
+        return
+      }
+
       lastFocusedFieldInfo = mapOf(
         "hint" to hint,
         "viewId" to viewId,
         "className" to className,
-        "appPackage" to (event.packageName?.toString() ?: "")
+        "appPackage" to eventPackage
       )
       lastFocusedFieldAt = System.currentTimeMillis()
     } finally {
