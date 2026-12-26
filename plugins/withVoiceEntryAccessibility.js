@@ -114,6 +114,8 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       return
     }
     if (event.eventType != AccessibilityEvent.TYPE_VIEW_FOCUSED) return
+    // Ignore Voice Entry AI's own controls; retain only the last external app field.
+    if (event.packageName?.toString() == packageName) return
 
     val node = event.source ?: return
     try {
