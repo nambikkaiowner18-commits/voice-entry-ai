@@ -23,6 +23,10 @@ class VoiceEntryAccessibilityModule : Module() {
       matcher.any { it.equals(expected.flattenToString(), ignoreCase = true) }
     }
 
+    Function("isConnected") {
+      VoiceEntryAccessibilityService.isConnected()
+    }
+
     Function("openSettings") {
       val context = appContext.reactContext ?: return@Function false
       val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
