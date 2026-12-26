@@ -12,6 +12,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import * as XLSX from 'xlsx';
 import { extractText as extractPdfText, getPageCount as getPdfPageCount, isAvailable as isPdfTextExtractionAvailable } from 'expo-pdf-text-extract';
 import { getPdfLibrary, withPdfDocument } from 'react-native-pdf-jsi';
+import { PdfView } from 'react-native-pdf-jsi';
 import { decode as decodeBase64 } from 'base64-arraybuffer';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import {
@@ -134,6 +135,11 @@ export default function App() {
   const [scanNotice, setScanNotice] = useState('படம் எடுக்கவும் அல்லது Gallery-யிலிருந்து தேர்ந்தெடுக்கவும்.');
   const [documentText, setDocumentText] = useState('');
   const [documentBusy, setDocumentBusy] = useState(false);
+  const pdfViewerRef = useRef(null);
+  const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
+  const [pdfCurrentPage, setPdfCurrentPage] = useState(1);
+  const [pdfTotalPages, setPdfTotalPages] = useState(0);
+  const [pdfPreviewError, setPdfPreviewError] = useState('');
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -277,6 +283,24 @@ export default function App() {
     setScreen('scan');
   };
 
+  const openPdfPreview = () => {
+    if (!scanFile?.uri || !String(scanFile.name || '').toLowerCase().endsWith('.pdf')) {
+      setScanNotice('PDF கோப்பை முதலில் தேர்ந்தெடுக்கவும்.');
+      return;
+    }
+    setPdfCurrentPage(1);
+    setPdfTotalPages(0);
+    setPdfPreviewError('');
+    setPdfPreviewOpen(true);
+  };
+
+  const goToPdfPage = (pageNumber) => {
+    if (!pdfTotalPages || !pdfViewerRef.current) return;
+    const nextPage = Math.max(1, Math.min(pdfTotalPages, pageNumber));
+    pdfViewerRef.current.goToPage(nextPage - 1);
+    setPdfCurrentPage(nextPage);
+  };
+
   const captureScanPhoto = async () => {
     try {
       const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -336,6 +360,10 @@ export default function App() {
       if (!result.canceled && result.assets?.[0]) {
         const file = result.assets[0];
         setScanFile(file);
+        setPdfPreviewOpen(false);
+        setPdfCurrentPage(1);
+        setPdfTotalPages(0);
+        setPdfPreviewError('');
         setScanImage(null);
         setOcrText('');
         setDocumentText('');
@@ -675,7 +703,66 @@ export default function App() {
                 <TouchableOpacity style={styles.documentReadButton} onPress={readTextDocument} disabled={documentBusy}>
                   {documentBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.documentReadButtonText}>Read Document</Text>}
                 </TouchableOpacity>
+                {String(scanFile.name || '').toLowerCase().endsWith('.pdf') ? (
+                  <TouchableOpacity style={styles.documentReadButton} onPress={openPdfPreview}>
+                    <Text style={styles.documentReadButtonText}>▣ Open PDF Preview</Text>
+                  </TouchableOpacity>
+                ) : null}
               </View>
+            </View>
+          ) : null}
+          {pdfPreviewOpen && scanFile?.uri ? (
+            <View style={styles.pdfPreviewCard}>
+              <View style={styles.pdfPreviewHeader}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.pdfPreviewTitle}>PDF PREVIEW</Text>
+                  <Text style={styles.pdfPreviewMeta}>{pdfTotalPages ? 'Page ' + pdfCurrentPage + ' of ' + pdfTotalPages : 'Loading document...'}</Text>
+                </View>
+                <TouchableOpacity style={styles.pdfCloseButton} onPress={() => setPdfPreviewOpen(false)}>
+                  <Text style={styles.pdfCloseText}>Close</Text>
+                </TouchableOpacity>
+              </View>
+              {pdfPreviewError ? (
+                <Text style={styles.status}>{pdfPreviewError}</Text>
+              ) : (
+                <PdfView
+                  ref={pdfViewerRef}
+                  source={{ uri: scanFile.uri }}
+                  style={styles.pdfViewer}
+                  fitPolicy="width"
+                  spacing={12}
+                  enableDoubleTapZoom
+                  onLoad={({ pageCount }) => {
+                    setPdfTotalPages(pageCount);
+                    setPdfCurrentPage(1);
+                    setPdfPreviewError('');
+                  }}
+                  onPageChange={({ page, pageCount }) => {
+                    setPdfCurrentPage(page + 1);
+                    setPdfTotalPages(pageCount);
+                  }}
+                  onError={(error) => setPdfPreviewError(error.message || 'PDF preview திறக்க முடியவில்லை.')}
+                />
+              )}
+              {!pdfPreviewError ? (
+                <View style={styles.pdfPageControls}>
+                  <TouchableOpacity
+                    style={[styles.pdfPageButton, pdfCurrentPage <= 1 && styles.pdfPageButtonDisabled]}
+                    onPress={() => goToPdfPage(pdfCurrentPage - 1)}
+                    disabled={!pdfTotalPages || pdfCurrentPage <= 1}
+                  >
+                    <Text style={styles.pdfPageButtonText}>← Previous</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.pdfPageButton, (!pdfTotalPages || pdfCurrentPage >= pdfTotalPages) && styles.pdfPageButtonDisabled]}
+                    onPress={() => goToPdfPage(pdfCurrentPage + 1)}
+                    disabled={!pdfTotalPages || pdfCurrentPage >= pdfTotalPages}
+                  >
+                    <Text style={styles.pdfPageButtonText}>Next →</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+              <Text style={styles.pdfPreviewHint}>Swipe to move between pages. Pinch or double-tap to zoom.</Text>
             </View>
           ) : null}
           <Text style={styles.status}>{scanNotice}</Text>
@@ -1019,6 +1106,18 @@ const styles = StyleSheet.create({
   documentReadButton: { alignSelf: 'flex-start', backgroundColor: '#7658F5', paddingVertical: 9, paddingHorizontal: 13, borderRadius: 10, marginTop: 10 },
   documentReadButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
   scanFileCard: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#19243A', borderRadius: 14, padding: 16, marginBottom: 14 },
+  pdfPreviewCard: { width: '100%', backgroundColor: '#171F34', borderRadius: 20, padding: 13, marginBottom: 18, borderWidth: 1, borderColor: '#51458C' },
+  pdfPreviewHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
+  pdfPreviewTitle: { color: '#BDB3FF', fontSize: 11, fontWeight: '900', letterSpacing: 1.4 },
+  pdfPreviewMeta: { color: '#FFFFFF', fontSize: 14, fontWeight: '800', marginTop: 4 },
+  pdfCloseButton: { backgroundColor: '#343052', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 13 },
+  pdfCloseText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
+  pdfViewer: { width: '100%', height: 520, borderRadius: 12, overflow: 'hidden', backgroundColor: '#FFFFFF' },
+  pdfPageControls: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, marginTop: 12 },
+  pdfPageButton: { flex: 1, backgroundColor: '#7658F5', borderRadius: 11, paddingVertical: 12, alignItems: 'center' },
+  pdfPageButtonDisabled: { opacity: 0.35 },
+  pdfPageButtonText: { color: '#FFFFFF', fontWeight: '800', fontSize: 12 },
+  pdfPreviewHint: { color: '#9DAAC0', fontSize: 11, textAlign: 'center', marginTop: 11, lineHeight: 17 },
   scanFileName: { color: '#FFFFFF', fontSize: 15, fontWeight: '700', flexShrink: 1 },
   ocrTextInput: { minHeight: 180, textAlignVertical: 'top' },
 });
