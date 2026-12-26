@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  SafeAreaView, ScrollView, StyleSheet, Text, TextInput,
+  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform,
   TouchableOpacity, View, Alert, ActivityIndicator,
 } from 'react-native';
 import {
@@ -64,7 +64,7 @@ export default function App() {
       ExpoSpeechRecognitionModule.start({
         lang: languageRef.current,
         interimResults: true,
-        continuous: true,
+        continuous: Platform.OS === 'ios' || Number(Platform.Version) > 32,
         maxAlternatives: 1,
         addsPunctuation: true,
       });
@@ -110,6 +110,7 @@ export default function App() {
     startRecognitionSession();
   };
   const [transcript, setTranscript] = useState('');
+  const finalTranscriptRef = useRef('');
   const [message, setMessage] = useState('மொழியைத் தேர்ந்தெடுத்து பேசத் தொடங்குங்கள்.');
   const [screen, setScreen] = useState('home');
   const [formValues, setFormValues] = useState({});
@@ -238,6 +239,7 @@ export default function App() {
         return;
       }
       setTranscript('');
+      finalTranscriptRef.current = '';
       listeningEnabledRef.current = true;
       listeningPausedRef.current = false;
       setListeningEnabled(true);
