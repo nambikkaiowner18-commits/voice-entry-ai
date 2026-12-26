@@ -13,6 +13,7 @@ import * as XLSX from 'xlsx';
 import { extractText as extractPdfText, getPageCount as getPdfPageCount, isAvailable as isPdfTextExtractionAvailable } from 'expo-pdf-text-extract';
 import { getPdfLibrary, withPdfDocument } from 'react-native-pdf-jsi';
 import { PdfView } from 'react-native-pdf-jsi';
+import { PdfFiles } from 'react-native-pdf-jsi';
 import { decode as decodeBase64 } from 'base64-arraybuffer';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import {
@@ -140,6 +141,8 @@ export default function App() {
   const [pdfCurrentPage, setPdfCurrentPage] = useState(1);
   const [pdfTotalPages, setPdfTotalPages] = useState(0);
   const [pdfPreviewError, setPdfPreviewError] = useState('');
+  const [pdfPageSelection, setPdfPageSelection] = useState('1');
+  const [pdfExportBusy, setPdfExportBusy] = useState(false);
 
   useEffect(() => subscribeToAuth((nextUser) => {
     setUser(nextUser);
@@ -281,6 +284,72 @@ export default function App() {
     setDocumentText('');
     setScanNotice('படம் எடுக்கவும் அல்லது Gallery-யிலிருந்து தேர்ந்தெடுக்கவும்.');
     setScreen('scan');
+  };
+
+  const saveSelectedPdfPages = async () => {
+    if (!scanFile?.uri || !pdfTotalPages) {
+      setScanNotice('PDF முழுமையாக load ஆன பிறகு பக்கங்களைத் தேர்ந்தெடுக்கவும்.');
+      return;
+    }
+    const requestedPages = new Set();
+    const parts = String(pdfPageSelection || '').split(',').map((part) => part.trim()).filter(Boolean);
+    if (!parts.length) {
+      setScanNotice('சேமிக்க வேண்டிய பக்க எண்களை உள்ளிடுங்கள். உதா: 1,3-5');
+      return;
+    }
+    for (const part of parts) {
+      const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      if (!match) {
+        setScanNotice('பக்க எண் வடிவம் சரியில்லை. உதா: 1,3-5');
+        return;
+      }
+      const first = Number(match[1]);
+      const last = match[2] ? Number(match[2]) : first;
+      if (first < 1 || last < first || last > pdfTotalPages) {
+        setScanNotice('பக்க எண்கள் 1 முதல் ' + pdfTotalPages + ' வரை இருக்க வேண்டும்.');
+        return;
+      }
+      for (let page = first; page <= last; page += 1) requestedPages.add(page - 1);
+    }
+    if (!requestedPages.size || requestedPages.size >= pdfTotalPages) {
+      setScanNotice(requestedPages.size === pdfTotalPages
+        ? 'அனைத்து பக்கங்களும் தேர்ந்தெடுக்கப்பட்டுள்ளன. தனி PDF உருவாக்க குறைந்தது ஒரு பக்கத்தை நீக்குங்கள்.'
+        : 'சரியான பக்கங்களைத் தேர்ந்தெடுக்கவும்.');
+      return;
+    }
+    setPdfExportBusy(true);
+    setScanNotice('தேர்ந்தெடுத்த பக்கங்களைக் கொண்டு புதிய PDF உருவாக்கப்படுகிறது...');
+    try {
+      if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
+      const sourcePath = scanFile.uri.startsWith('file://')
+        ? decodeURIComponent(scanFile.uri.slice(7))
+        : scanFile.uri;
+      const baseName = (scanFile.name || 'voice-entry-document')
+        .replace(/\.[^.]+$/, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 42) || 'voice-entry-document';
+      const outputName = baseName + '-selected-pages.pdf';
+      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + outputName;
+      await withPdfDocument(sourcePath, async (pdfDocument) => {
+        const actualPageCount = pdfDocument.pageCount;
+        if (actualPageCount !== pdfTotalPages) {
+          throw new Error('PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.');
+        }
+        for (let pageIndex = actualPageCount - 1; pageIndex >= 0; pageIndex -= 1) {
+          if (!requestedPages.has(pageIndex)) await pdfDocument.deletePage(pageIndex);
+        }
+        await pdfDocument.save(outputPath);
+      });
+      await PdfFiles.saveToDownloads(outputPath, outputName);
+      const selectedList = Array.from(requestedPages).sort((a, b) => a - b).map((page) => page + 1).join(', ');
+      setScanNotice('தனி PDF சேமிக்கப்பட்டது. தேர்ந்தெடுத்த பக்கங்கள்: ' + selectedList + '. Downloads folder-ல் பார்க்கவும்.');
+      setPdfPreviewOpen(false);
+    } catch (error) {
+      setScanNotice('தனி PDF உருவாக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
+      setPdfExportBusy(false);
+    }
   };
 
   const openPdfPreview = () => {
@@ -762,6 +831,30 @@ export default function App() {
                   </TouchableOpacity>
                 </View>
               ) : null}
+
+              <View style={styles.pdfExtractPanel}>
+                <Text style={styles.pdfExtractTitle}>SAVE SELECTED PAGES</Text>
+                <Text style={styles.pdfExtractHint}>பக்க எண்களை comma அல்லது range மூலம் உள்ளிடுங்கள். உதா: 1,3-5</Text>
+                <TextInput
+                  style={styles.pdfPageInput}
+                  value={pdfPageSelection}
+                  onChangeText={setPdfPageSelection}
+                  placeholder="1,3-5"
+                  placeholderTextColor="#8190A5"
+                  keyboardType="numbers-and-punctuation"
+                  editable={!pdfExportBusy}
+                  accessibilityLabel="PDF page numbers to save"
+                />
+                <TouchableOpacity
+                  style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
+                  onPress={saveSelectedPdfPages}
+                  disabled={pdfExportBusy || !pdfTotalPages}
+                >
+                  {pdfExportBusy
+                    ? <ActivityIndicator color="#FFFFFF" />
+                    : <Text style={styles.pdfPageButtonText}>↓ Save Selected Pages as PDF</Text>}
+                </TouchableOpacity>
+              </View>
               <Text style={styles.pdfPreviewHint}>Swipe to move between pages. Pinch or double-tap to zoom.</Text>
             </View>
           ) : null}
@@ -1118,6 +1211,11 @@ const styles = StyleSheet.create({
   pdfPageButtonDisabled: { opacity: 0.35 },
   pdfPageButtonText: { color: '#FFFFFF', fontWeight: '800', fontSize: 12 },
   pdfPreviewHint: { color: '#9DAAC0', fontSize: 11, textAlign: 'center', marginTop: 11, lineHeight: 17 },
+  pdfExtractPanel: { marginTop: 16, padding: 13, backgroundColor: '#202744', borderRadius: 15, borderWidth: 1, borderColor: '#494276' },
+  pdfExtractTitle: { color: '#BDB3FF', fontSize: 10, fontWeight: '900', letterSpacing: 1.2, marginBottom: 6 },
+  pdfExtractHint: { color: '#AEB8CD', fontSize: 11, lineHeight: 17, marginBottom: 10 },
+  pdfPageInput: { width: '100%', backgroundColor: '#10182B', borderWidth: 1, borderColor: '#51458C', borderRadius: 10, padding: 12, color: '#FFFFFF', fontSize: 15, minHeight: 46 },
+  pdfSaveButton: { backgroundColor: '#7658F5', borderRadius: 11, paddingVertical: 13, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', minHeight: 46, marginTop: 10 },
   scanFileName: { color: '#FFFFFF', fontSize: 15, fontWeight: '700', flexShrink: 1 },
   ocrTextInput: { minHeight: 180, textAlignVertical: 'top' },
 });
