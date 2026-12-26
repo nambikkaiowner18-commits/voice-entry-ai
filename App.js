@@ -8,10 +8,10 @@ import {
   useSpeechRecognitionEvent,
 } from 'expo-speech-recognition';
 import {
-  auth, isFirebaseConfigured,
+  isSupabaseConfigured,
   createEmailAccount, signInWithEmail, sendPasswordReset, signOutUser,
   subscribeToAuth,
-} from './src/firebase';
+} from './src/supabase';
 
 const LANGUAGES = [
   { label: 'தமிழ்', code: 'ta-IN' },
@@ -54,20 +54,31 @@ export default function App() {
   });
 
   const handleAuth = async () => {
-    if (!isFirebaseConfigured) {
-      Alert.alert('Login setup தேவை', 'Email Login-ஐ இயக்க Firebase project உருவாக்கி அதன் config-ஐ பாதுகாப்பாக சேர்க்க வேண்டும். அதை அடுத்த கட்டத்தில் அமைப்போம்.');
+    if (!isSupabaseConfigured) {
+      Alert.alert('Supabase setup தேவை', 'Project URL மற்றும் Publishable Key-ஐ app environment-ல் அமைக்க வேண்டும்.');
       return;
     }
     if (!email.trim() || !password) {
       Alert.alert('விவரங்கள் தேவை', 'Email மற்றும் Password இரண்டையும் உள்ளிடுங்கள்.');
       return;
     }
+    if (authMode === 'signup' && password.length < 6) {
+      Alert.alert('Password சரிபார்க்கவும்', 'குறைந்தது 6 எழுத்துகள் கொண்ட Password பயன்படுத்துங்கள்.');
+      return;
+    }
     setBusy(true);
     try {
-      if (authMode === 'signup') await createEmailAccount(email.trim(), password);
-      else await signInWithEmail(email.trim(), password);
+      const result = authMode === 'signup'
+        ? await createEmailAccount(email.trim(), password)
+        : await signInWithEmail(email.trim(), password);
+      if (result.error) throw result.error;
+      if (authMode === 'signup' && !result.data.session) {
+        Alert.alert('Email சரிபார்ப்பு தேவை', 'Supabase அனுப்பிய confirmation link-ஐ திறந்த பிறகு Login செய்யுங்கள்.');
+        setAuthMode('login');
+        setPassword('');
+      }
     } catch (error) {
-      Alert.alert('Login பிரச்சினை', friendlyAuthError(error.code));
+      Alert.alert('Login பிரச்சினை', friendlyAuthError(error));
     } finally {
       setBusy(false);
     }
@@ -78,19 +89,29 @@ export default function App() {
       Alert.alert('Email தேவை', 'Password reset link பெற உங்கள் Email-ஐ உள்ளிடுங்கள்.');
       return;
     }
-    if (!isFirebaseConfigured) {
-      Alert.alert('Setup தேவை', 'முதலில் Firebase Email Authentication அமைக்க வேண்டும்.');
+    if (!isSupabaseConfigured) {
+      Alert.alert('Supabase setup தேவை', 'முதலில் Supabase Project URL மற்றும் Publishable Key அமைக்க வேண்டும்.');
       return;
     }
     setBusy(true);
     try {
-      await sendPasswordReset(email.trim());
+      const { error } = await sendPasswordReset(email.trim());
+      if (error) throw error;
       Alert.alert('Email அனுப்பப்பட்டது', 'Password reset link உங்கள் Email-க்கு அனுப்பப்பட்டது.');
       setAuthMode('login');
     } catch (error) {
-      Alert.alert('பிரச்சினை', friendlyAuthError(error.code));
+      Alert.alert('பிரச்சினை', friendlyAuthError(error));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      const { error } = await signOutUser();
+      if (error) throw error;
+    } catch (error) {
+      Alert.alert('Logout பிரச்சினை', friendlyAuthError(error));
     }
   };
 
@@ -185,9 +206,9 @@ export default function App() {
               </TouchableOpacity>
             )}
           </View>
-          {!isFirebaseConfigured && (
+          {!isSupabaseConfigured && (
             <Text style={styles.setupNote}>
-              Login சேவையை இயக்குவதற்கான பாதுகாப்பான Firebase அமைப்பு அடுத்த கட்டத்தில் இணைக்கப்படும்.
+              Login சேவையை இயக்குவதற்கான பாதுகாப்பான Supabase configuration அடுத்த கட்டத்தில் இணைக்கப்படும்.
             </Text>
           )}
         </ScrollView>
@@ -203,7 +224,7 @@ export default function App() {
             <Text style={styles.title}>Voice Entry AI</Text>
             <Text style={styles.subtitle}>{user.email}</Text>
           </View>
-          <TouchableOpacity onPress={() => signOutUser()} style={styles.logoutButton}>
+          <TouchableOpacity onPress={handleSignOut} style={styles.logoutButton}>
             <Text style={styles.logoutText}>Logout</Text>
           </TouchableOpacity>
         </View>
@@ -233,18 +254,16 @@ export default function App() {
   );
 }
 
-function friendlyAuthError(code) {
-  const errors = {
-    'auth/invalid-email': 'Email முகவரி சரியாக இல்லை.',
-    'auth/user-not-found': 'இந்த Email-க்கு account இல்லை.',
-    'auth/wrong-password': 'Password தவறாக உள்ளது.',
-    'auth/invalid-credential': 'Email அல்லது Password சரிபார்க்கவும்.',
-    'auth/email-already-in-use': 'இந்த Email ஏற்கெனவே பதிவு செய்யப்பட்டுள்ளது.',
-    'auth/weak-password': 'குறைந்தது 6 எழுத்துகள் கொண்ட Password பயன்படுத்துங்கள்.',
-    'auth/network-request-failed': 'Internet connection சரிபார்க்கவும்.',
-    'auth/too-many-requests': 'பலமுறை முயற்சி செய்துள்ளீர்கள். சிறிது நேரம் கழித்து முயற்சிக்கவும்.',
-  };
-  return errors[code] || 'மீண்டும் முயற்சிக்கவும்.';
+function friendlyAuthError(error) {
+  const message = String(error?.message || '');
+  const code = error?.code || '';
+  if (code === 'invalid_credentials' || /invalid login credentials/i.test(message)) return 'Email அல்லது Password தவறாக உள்ளது.';
+  if (code === 'user_already_exists' || /already registered/i.test(message)) return 'இந்த Email ஏற்கெனவே பதிவு செய்யப்பட்டுள்ளது.';
+  if (/password should be at least/i.test(message)) return 'குறைந்தது 6 எழுத்துகள் கொண்ட Password பயன்படுத்துங்கள்.';
+  if (/email not confirmed/i.test(message)) return 'முதலில் உங்கள் Email confirmation link-ஐ திறக்கவும்.';
+  if (/rate limit/i.test(message)) return 'பலமுறை முயற்சி செய்துள்ளீர்கள். சிறிது நேரம் கழித்து முயற்சிக்கவும்.';
+  if (/network|fetch/i.test(message)) return 'Internet connection மற்றும் Supabase URL சரிபார்க்கவும்.';
+  return message || 'மீண்டும் முயற்சிக்கவும்.';
 }
 
 const styles = StyleSheet.create({
