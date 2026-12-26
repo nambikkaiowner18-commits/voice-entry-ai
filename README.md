@@ -22,7 +22,8 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 - An Expo config plugin registers an Android AccessibilityService and generates its service XML during prebuild.
 - The service requests permission-gated access to the active window and tracks whether the currently focused node is editable. It does not read, store, or transmit typed field contents.
 - Users must explicitly enable the service in Android Settings → Accessibility. The service is Android-only; iOS does not allow equivalent unrestricted cross-app automation.
-- This is the native integration foundation only. Voice-command-to-field mapping, a React Native/native command bridge, safe text insertion, per-app compatibility handling, and end-to-end testing are still pending. Do not treat cross-app form filling as available yet.
+- An Android-only local Expo native module exposes accessibility permission status, opens Android Accessibility Settings, and provides a guarded API to insert text into the currently focused editable field. The insertion rejects password fields and requires the caller to explicitly invoke it.
+- The native insertion API is not yet connected to background/continuous voice capture or a user-confirmation workflow for other apps. Cross-app voice form filling is therefore not available yet; per-app compatibility and end-to-end testing remain pending.
 - Re-run Expo prebuild and create a fresh Android development build after pulling these changes. Expo Go cannot load this native service.
 
 ## Supabase configuration
@@ -90,4 +91,4 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 - Voice-to-PDF Field Entry: while the PDF scanner screen is open and detected form fields are loaded, continuous Voice Mode can accept explicit field-name commands such as `Name is Arun`, `Phone 9876543210`, or `set Email to person@example.com`. Matching is based on exact field-name prefixes (not fuzzy guessing). Each recognized value is shown for confirmation before it updates the field; the user must still review all fields and press Save to write a new PDF. Checkbox voice values support yes/no and true/false phrases. Speech accuracy and language availability depend on the device speech provider; no automatic submission occurs.
 
 
-- The Android accessibility service is a permission-gated foundation only; it does not yet fill fields in other apps. Cross-app voice automation is not implemented or verified.
+- The Android accessibility service and native bridge are implemented in source, including permission checks and guarded focused-field text insertion. The bridge is not yet connected to voice capture in other apps, and no native build or device verification has been run.
