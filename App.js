@@ -11,6 +11,7 @@ import { parseCsvRows, parseDocxText, parseExcelBase64 } from './src/core/docume
 import { unzipSync, strFromU8 } from 'fflate';
 import * as XLSX from 'xlsx';
 import { extractText as extractPdfText, getPageCount as getPdfPageCount, isAvailable as isPdfTextExtractionAvailable } from 'expo-pdf-text-extract';
+import { getPdfLibrary, withPdfDocument } from 'react-native-pdf-jsi';
 import { decode as decodeBase64 } from 'base64-arraybuffer';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import {
@@ -372,7 +373,41 @@ export default function App() {
         const cleanedText = String(text || '').trim();
         if (!cleanedText) {
           setDocumentText('');
-          setScanNotice('இந்த PDF-ல் தேர்ந்தெடுக்கக்கூடிய text இல்லை. இது scan செய்யப்பட்ட image PDF ஆக இருக்கலாம். அடுத்த கட்டத்தில் PDF page OCR வசதி தேவை.');
+          setScanNotice('Scanned PDF கண்டறியப்பட்டது. ஒவ்வொரு பக்கத்தையும் on-device OCR மூலம் வாசிக்கிறது...');
+          const pdfLibrary = getPdfLibrary();
+          if (!pdfLibrary.ocrAvailable) {
+            setScanNotice('இந்த Development Build-ல் PDF OCR engine கிடைக்கவில்லை. OCR-enabled build தேவை.');
+            return;
+          }
+          const pdfPath = scanFile.uri.startsWith('file://')
+            ? decodeURIComponent(scanFile.uri.slice(7))
+            : scanFile.uri;
+          const ocrResult = await withPdfDocument(pdfPath, async (pdfDocument) => {
+            const totalPages = pdfDocument.pageCount;
+            const pagesToRead = Math.min(totalPages, 30);
+            const pageTexts = [];
+            for (let pageIndex = 0; pageIndex < pagesToRead; pageIndex += 1) {
+              setScanNotice('Scanned PDF OCR · Page ' + (pageIndex + 1) + ' / ' + pagesToRead + '...');
+              const pageText = await pdfDocument.recognizeText(pageIndex, false);
+              if (String(pageText || '').trim()) {
+                pageTexts.push('PAGE ' + (pageIndex + 1) + '\n' + String(pageText).trim());
+              }
+            }
+            return { text: pageTexts.join('\n\n'), totalPages, pagesToRead };
+          });
+          const recognizedText = String(ocrResult.text || '').trim();
+          setDocumentText(recognizedText.slice(0, 30000));
+          if (!recognizedText) {
+            setScanNotice('PDF பக்கங்கள் வாசிக்கப்பட்டன; ஆனால் OCR உரை கிடைக்கவில்லை. தெளிவான PDF அல்லது படத்தை முயற்சிக்கவும்.');
+          } else {
+            const pageLimitNote = ocrResult.totalPages > ocrResult.pagesToRead
+              ? ' முதல் ' + ocrResult.pagesToRead + ' பக்கங்கள் மட்டும் OCR செய்யப்பட்டன.'
+              : '';
+            const textLimitNote = recognizedText.length > 30000
+              ? ' Preview-ல் முதல் 30,000 எழுத்துகள் மட்டும் காட்டப்படும்.'
+              : '';
+            setScanNotice('Scanned PDF OCR முடிந்தது · ' + ocrResult.pagesToRead + ' / ' + ocrResult.totalPages + ' pages.' + pageLimitNote + textLimitNote + ' உரையைச் சரிபார்க்கவும்.');
+          }
         } else {
           setDocumentText(cleanedText.slice(0, 30000));
           setScanNotice('PDF வாசிக்கப்பட்டது · ' + pageCount + ' pages. ' + (cleanedText.length > 30000 ? 'முதல் 30,000 எழுத்துகள் மட்டும் காட்டப்படுகின்றன.' : 'உரையைச் சரிபார்க்கவும்.'));
