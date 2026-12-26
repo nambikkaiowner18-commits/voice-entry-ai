@@ -67,3 +67,6 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 
 
 - PDF watermark text and page numbering can be added to every page using native PDF free-text annotations. The output is a separate PDF; the original remains unchanged. These are PDF annotations, not flattened page artwork, so visibility and printing can vary by PDF reader.
+
+
+- PDF text search scans searchable PDF text and shows page-linked matches. Image-only/scanned PDFs may not return search results until OCR text is available. Users can save named page bookmarks locally on the device; saved bookmarks are keyed by the selected PDF filename. Existing PDF document outlines/bookmarks are displayed when present. Creating embedded PDF outline entries is not supported by the current native library API.
