@@ -10,30 +10,41 @@ export function buildPdfOcrSummary(pageResults, totalPages, maxPages = PDF_OCR_M
   const failedPageNumbers = [];
   const emptyPageNumbers = [];
   const pageTexts = [];
+  const seenPages = new Set();
+  let fullTextLength = 0;
+  let truncated = false;
 
   for (const result of results) {
-    const pageNumber = Number.isInteger(result?.pageNumber) ? result.pageNumber : null;
-    if (!pageNumber || pageNumber < 1 || pageNumber > pagesToRead) continue;
+    if (!result || typeof result !== 'object') continue;
+    const pageNumber = Number.isInteger(result.pageNumber) ? result.pageNumber : null;
+    if (!pageNumber || pageNumber < 1 || pageNumber > pagesToRead || seenPages.has(pageNumber)) continue;
+    seenPages.add(pageNumber);
     if (result.error) {
       failedPageNumbers.push(pageNumber);
       continue;
     }
-    const pageText = String(result.text || '').trim();
+    const pageText = typeof result.text === 'string' ? result.text.trim() : '';
     if (!pageText) {
       emptyPageNumbers.push(pageNumber);
       continue;
     }
-    pageTexts.push('PAGE ' + pageNumber + '\n' + pageText);
+
+    const section = 'PAGE ' + pageNumber + '\n' + pageText;
+    const separator = pageTexts.length ? '\n\n' : '';
+    const remaining = Math.max(0, safeMaxChars - fullTextLength);
+    const candidate = separator + section;
+    if (candidate.length > remaining) truncated = true;
+    if (remaining > 0) pageTexts.push(candidate.slice(0, remaining));
+    fullTextLength += candidate.length;
   }
 
-  const fullText = pageTexts.join('\n\n');
   return {
-    text: fullText.slice(0, safeMaxChars),
+    text: pageTexts.join(''),
     totalPages: safeTotalPages,
     pagesToRead,
     failedPageNumbers: [...new Set(failedPageNumbers)].sort((a, b) => a - b),
     emptyPageNumbers: [...new Set(emptyPageNumbers)].sort((a, b) => a - b),
-    truncated: fullText.length > safeMaxChars,
+    truncated,
     hasText: fullText.length > 0,
   };
 }
