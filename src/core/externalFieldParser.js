@@ -1,3 +1,5 @@
+import { normalizeSpokenDigits } from './formEngine';
+
 // Strip an explicit field-name prefix only when it matches the focused
 // external field's hint. Plain spoken values remain unchanged.
 export function parseFocusedFieldUtterance(fieldHint, utterance) {
@@ -7,7 +9,7 @@ export function parseFocusedFieldUtterance(fieldHint, utterance) {
 
   const escapedHint = hint.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const prefix = new RegExp(
-    '^\s*(?:set\s+)?' + escapedHint + '\s*(?::|：|=|\\bis\\b|\\bto\\b)\s*(.+)$',
+    '^\\s*(?:set\\s+)?' + escapedHint + '\\s*(?::|：|=|\\bis\\b|\\bto\\b)\\s*(.+)$',
     'i'
   );
   const match = text.match(prefix);
@@ -19,12 +21,7 @@ export function validateFocusedFieldValue(inputKind, rawValue) {
   if (!raw) return { value: '', error: 'குரலில் மதிப்பு கிடைக்கவில்லை.' };
 
   if (inputKind === 'number') {
-    const value = raw.replace(/[٠-٩۰-۹०-९૦-૯૦-૯০-৯০-৯০-৯০-৯০-৯০-๐-๙]/g, (digit) => {
-      const code = digit.codePointAt(0);
-      const starts = [0x0660, 0x06f0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x0e50];
-      const start = starts.find((base) => code >= base && code <= base + 9);
-      return start === undefined ? digit : String(code - start);
-    }).normalize('NFKC');
+    const value = normalizeSpokenDigits(raw);
     return /^-?\d+(?:\.\d+)?$/.test(value)
       ? { value, error: null }
       : { value, error: 'இந்த Field எண்ணை மட்டுமே ஏற்கிறது. எண்ணைத் தெளிவாக மீண்டும் சொல்லுங்கள்.' };
@@ -37,12 +34,7 @@ export function validateFocusedFieldValue(inputKind, rawValue) {
   }
 
   if (inputKind === 'phone') {
-    const value = raw.normalize('NFKC').replace(/[٠-٩۰-۹०-९૦-૯০-৯০-৯০-৯০-৯০-৯০-๐-๙]/g, (digit) => {
-      const code = digit.codePointAt(0);
-      const starts = [0x0660, 0x06f0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x0e50];
-      const start = starts.find((base) => code >= base && code <= base + 9);
-      return start === undefined ? digit : String(code - start);
-    });
+    const value = normalizeSpokenDigits(raw);
     const digits = value.replace(/\D/g, '').length;
     return /^\+?[0-9\s()-]{7,20}$/.test(value) && digits >= 7 && digits <= 15
       ? { value, error: null }
