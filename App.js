@@ -1466,13 +1466,22 @@ export default function App() {
     setOcrBusy(true);
     setScanNotice('படத்தில் உள்ள எழுத்துகளை மொபைலிலேயே வாசிக்கிறது...');
     try {
+      const imageInfo = await FileSystem.getInfoAsync(scanImage.uri);
+      if (imageInfo?.exists && Number.isFinite(imageInfo.size) && imageInfo.size > DEFAULT_MAX_FILE_SIZE) {
+        setOcrText('');
+        setScanNotice('இந்த படம் 20 MB-ஐ விட பெரியது. சிறிய படத்தைத் தேர்ந்தெடுக்கவும்.');
+        return;
+      }
       const selectedScript = TextRecognitionScript[ocrScriptKey] || TextRecognitionScript.LATIN;
       const result = await TextRecognition.recognize(scanImage.uri, selectedScript);
-      const text = (result?.text || '').trim();
+      const recognizedText = typeof result?.text === 'string' ? result.text.trim() : '';
+      const text = recognizedText.slice(0, 30000);
       setOcrText(text);
       const selectedLabel = OCR_SCRIPT_OPTIONS.find((option) => option.key === ocrScriptKey)?.label || 'Latin';
       setScanNotice(text
-        ? selectedLabel + ' எழுத்துமுறை வாசிப்பு முடிந்தது. கீழே உள்ள உரையைச் சரிபார்க்கவும்.'
+        ? selectedLabel + ' எழுத்துமுறை வாசிப்பு முடிந்தது. ' +
+          (recognizedText.length > 30000 ? 'முதல் 30,000 எழுத்துகள் மட்டும் காட்டப்படுகின்றன. ' : '') +
+          'கீழே உள்ள உரையைச் சரிபார்க்கவும்.'
         : 'எழுத்துகள் தெளிவாகக் கிடைக்கவில்லை. வெளிச்சம் அதிகமாக வைத்து மீண்டும் படம் எடுக்கவும்.');
     } catch (error) {
       setScanNotice('OCR இயக்க முடியவில்லை. புதிய Development Build தேவைப்படலாம். ' + (error.message || ''));
