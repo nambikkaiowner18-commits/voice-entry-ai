@@ -1999,16 +1999,16 @@ export default function App() {
       }
       Alert.alert(
         'மதிப்பை நிரப்பவா?',
-        'Voice Entry AI முந்தைய App-க்கு திரும்பி, அதே App மற்றும் அதே அடையாளமுள்ள field இன்னும் தேர்ந்தெடுக்கப்பட்டிருந்தால் மட்டும் இந்த உரையை நிரப்பும். ஏற்கனவே உள்ள field text மாற்றப்படலாம். Form submit செய்யப்படாது.',
+        'Android Recent Apps திறக்கும். அங்கே நீங்கள் அதே App-ஐத் தேர்ந்தெடுத்தால், அதே அடையாளமுள்ள field இன்னும் தேர்ந்தெடுக்கப்பட்டிருந்தால் மட்டும் இந்த உரை நிரப்பப்படும். ஏற்கனவே உள்ள field text மாற்றப்படலாம். Form submit செய்யப்படாது.',
         [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Confirm & Return', onPress: async () => {
+          { text: 'Confirm & Open Recent Apps', onPress: async () => {
             setExternalInsertBusy(true);
             const accepted = await requestConfirmedExternalInsert(value);
             setExternalInsertBusy(false);
             if (accepted) {
               setPendingExternalValue('');
-              setMessage('முந்தைய App-க்கு திரும்புகிறது. அதே field உறுதிப்படுத்தப்பட்டால் மட்டும் நிரப்பப்படும்.');
+              setMessage('Recent Apps திறக்கிறது. அதே App-ஐத் தேர்ந்தெடுத்தால், அதே field உறுதிப்படுத்தப்பட்டால் மட்டும் நிரப்பப்படும்.');
             } else {
               Alert.alert('நிரப்ப முடியவில்லை', 'Field அடையாளம் காலாவதியாகியிருக்கலாம் அல்லது Accessibility service இணைக்கப்படவில்லை. மீண்டும் field தேர்ந்தெடுத்து முயற்சிக்கவும்.');
             }
@@ -2075,7 +2075,7 @@ export default function App() {
               <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ Stop Voice Mode' : '🎤 Start Voice Mode'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.primaryButton} onPress={handleConfirmExternalInsert} disabled={!pendingExternalValue.trim() || externalInsertBusy}>
-              <Text style={styles.primaryButtonText}>{externalInsertBusy ? 'Preparing...' : '✓ Confirm & Return to App'}</Text>
+              <Text style={styles.primaryButtonText}>{externalInsertBusy ? 'Preparing...' : '✓ Confirm & Choose App'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.textButton} onPress={() => setPendingExternalValue('')}>
               <Text style={styles.linkText}>Clear spoken value</Text>
