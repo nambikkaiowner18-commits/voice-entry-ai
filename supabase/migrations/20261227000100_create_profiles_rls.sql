@@ -12,7 +12,6 @@ alter table public.profiles enable row level security;
 
 revoke all on table public.profiles from anon, public, authenticated;
 grant select on table public.profiles to authenticated;
-grant insert (id, display_name) on table public.profiles to authenticated;
 grant update (display_name) on table public.profiles to authenticated;
 
 drop policy if exists "Users can read their own profile" on public.profiles;
