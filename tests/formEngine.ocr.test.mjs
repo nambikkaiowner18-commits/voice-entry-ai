@@ -211,3 +211,31 @@ test('does not extend an address beyond the 250-character OCR value limit', () =
   const suggestions = suggestFieldsFromOcr(form, `Address: ${firstLine}\nChennai`);
   assert.equal(suggestions.find((item) => item.fieldId === 'address')?.value, firstLine);
 });
+
+
+test('splits multiple exact labelled fields found on one OCR line', () => {
+  const suggestions = suggestFieldsFromOcr(
+    form,
+    'Name: Arun Age: 28 Phone: 9876543210',
+  );
+  assert.equal(suggestions.find((item) => item.fieldId === 'fullName')?.value, 'Arun');
+  assert.equal(suggestions.find((item) => item.fieldId === 'age')?.value, '28');
+  assert.equal(suggestions.find((item) => item.fieldId === 'phone')?.value, '9876543210');
+});
+
+test('does not silently choose between repeated inline readings for one field', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'Name: Arun Name: Arjun Age: 28');
+  assert.equal(suggestions.some((item) => item.fieldId === 'fullName'), false);
+  assert.equal(suggestions.find((item) => item.fieldId === 'age')?.value, '28');
+});
+
+test('keeps an inline address label eligible for its following continuation line', () => {
+  const suggestions = suggestFieldsFromOcr(
+    form,
+    'Name: Arun Address: 12 Main Street\\nChennai',
+  );
+  assert.equal(
+    suggestions.find((item) => item.fieldId === 'address')?.value,
+    '12 Main Street Chennai',
+  );
+});
