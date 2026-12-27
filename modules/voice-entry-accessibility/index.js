@@ -46,17 +46,6 @@ export const openAccessibilitySettings = async () => {
   }
 };
 
-export const insertTextIntoFocusedField = async (value) => {
-  if (Platform.OS !== 'android' || !nativeModule) {
-    return { ok: false, reason: 'android_native_module_unavailable' };
-  }
-  try {
-    return await nativeModule.insertText(String(value ?? ''));
-  } catch (_) {
-    return { ok: false, reason: 'native_bridge_error' };
-  }
-};
-
 export const requestConfirmedExternalInsert = async (value) => {
   if (Platform.OS !== 'android' || !nativeModule) return false;
   try {
