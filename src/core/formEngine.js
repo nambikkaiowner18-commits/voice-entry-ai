@@ -236,7 +236,7 @@ export function suggestFieldsFromOcr(form, rawText) {
         .replace(/[,;\s]+$/, '').trim();
       // If a value contains another label-like marker that did not match a
       // known field, do not absorb that unknown label into this field.
-      const hasUnknownLabelMarker = /(?:^|[\\s,;])[^:：=]{1,40}[:：=]\\s*\\S/.test(value);
+      const hasUnknownLabelMarker = /(?:^|[\s,;])[^:：=]{1,40}[:：=]\s*\S/.test(value);
       return { field: match.field, value: hasUnknownLabelMarker ? '' : value };
     });
   };
