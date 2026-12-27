@@ -45,6 +45,13 @@ A publishable key is designed for client-side use. **Never** put a Supabase Secr
 
 Email/password auth uses Supabase Auth. Depending on the project's Email confirmation setting, new users may need to open a confirmation email before signing in. Configure the email provider and redirect/URL settings in Supabase before production use.
 
+### Profile table and Row Level Security
+
+- The account screen reads and updates only the signed-in user's row in `public.profiles`.
+- Apply `supabase/migrations/20261227000100_create_profiles_rls.sql` in the Supabase Dashboard → SQL Editor before using cloud profile save. The migration creates the profile table, adds an auth-user creation trigger, backfills existing accounts, and enables owner-only SELECT/INSERT/UPDATE policies.
+- The app uses the current authenticated user ID for profile operations; RLS independently enforces `auth.uid() = id`. Anonymous/public table access is revoked. No service-role key is used in the app.
+- The migration is committed in this repository; committing it does **not** apply it to the hosted Supabase project. Verify the SQL Editor reports success before testing profile save.
+
 ## Planned milestones
 
 1. Account and security — Supabase auth, session persistence, profile, and logout.
