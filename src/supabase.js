@@ -2,13 +2,16 @@ import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState } from 'react-native';
 import { createClient } from '@supabase/supabase-js';
+import { isAllowedVoiceEntryAiProjectUrl } from './core/supabaseProjectGuard';
 
 // Values are supplied through an ignored local .env file or build-time secrets.
 // Never put a Supabase secret/service-role key in this client application.
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
+// Refuse to initialize against any other project, including unrelated projects in the same account.
+export const isSupabaseProjectAllowed = isAllowedVoiceEntryAiProjectUrl(supabaseUrl);
+export const isSupabaseConfigured = Boolean(isSupabaseProjectAllowed && supabasePublishableKey);
 
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabasePublishableKey, {
