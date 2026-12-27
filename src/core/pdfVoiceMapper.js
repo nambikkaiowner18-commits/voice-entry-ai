@@ -1,5 +1,19 @@
 import { normalizePhrase } from './formEngine';
 
+// Find the exact original-text boundary after a normalized command prefix.
+// This keeps Tamil/Hindi/Unicode text and punctuation from shifting the slice.
+function findOriginalPrefixEnd(original, normalizedPrefix) {
+  let end = 0;
+  for (const character of original) {
+    end += character.length;
+    const current = normalizePhrase(original.slice(0, end));
+    if (current === normalizedPrefix) return end;
+    if (current.length > normalizedPrefix.length &&
+        !normalizedPrefix.startsWith(current)) return -1;
+  }
+  return -1;
+}
+
 // Match only an explicit PDF field-name prefix. Never guess a target field.
 export function parsePdfFormVoiceCommand(fields, utterance) {
   const original = String(utterance ?? '').trim();
@@ -19,24 +33,25 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
 
   for (const item of candidates) {
     const patterns = [
-      { prefix: item.normalizedLabel, originalPrefix: item.label },
-      { prefix: 'set ' + item.normalizedLabel + ' to ', originalPrefix: 'set ' + item.label + ' to ' },
-      { prefix: item.normalizedLabel + ' is ', originalPrefix: item.label + ' is ' },
+      item.normalizedLabel,
+      'set ' + item.normalizedLabel + ' to',
+      item.normalizedLabel + ' is',
     ];
-    for (const pattern of patterns) {
-      if (normalized !== pattern.prefix && !normalized.startsWith(pattern.prefix + ' ')) continue;
-      let value = original.slice(pattern.originalPrefix.length).replace(/^\s*[:=,-]?\s*/, '').trim();
-      if (pattern.prefix.startsWith('set ')) {
-        value = original.slice(pattern.originalPrefix.length).trim();
-      } else if (normalizePhrase(value).startsWith('is ')) {
-        value = value.slice(3).trim();
-      }
+
+    for (const normalizedPrefix of patterns) {
+      if (normalized !== normalizedPrefix && !normalized.startsWith(normalizedPrefix + ' ')) continue;
+
+      const prefixEnd = findOriginalPrefixEnd(original, normalizedPrefix);
+      if (prefixEnd < 0) continue;
+      let value = original.slice(prefixEnd).replace(/^\s*[:=,-]?\s*/, '').trim();
       if (!value) continue;
+
       if (item.field.type === 'checkbox') {
         const word = normalizePhrase(value);
         if (['yes', 'true', 'on', 'checked', 'ஆம்', 'சரி'].includes(word)) value = 'true';
         else if (['no', 'false', 'off', 'unchecked', 'இல்லை'].includes(word)) value = 'false';
       }
+
       return {
         matched: true,
         fieldName: item.field.name,
