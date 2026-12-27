@@ -46,10 +46,17 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
       let value = original.slice(prefixEnd).replace(/^\s*[:=,-]?\s*/, '').trim();
       if (!value) continue;
 
+      let error = null;
       if (item.field.type === 'checkbox') {
         const word = normalizePhrase(value);
         if (['yes', 'true', 'on', 'checked', 'ஆம்', 'சரி'].includes(word)) value = 'true';
         else if (['no', 'false', 'off', 'unchecked', 'இல்லை'].includes(word)) value = 'false';
+        else error = 'Checkbox மதிப்புக்கு Yes அல்லது No என்று சொல்லுங்கள்.';
+      }
+      if (['radio', 'combobox', 'listbox'].includes(item.field.type) && item.field.options?.length) {
+        const selected = item.field.options.find((option) => normalizePhrase(option) === normalizePhrase(value));
+        if (selected) value = selected;
+        else error = 'இந்த Field-க்கு பட்டியலில் உள்ள Option-ஐ அப்படியே சொல்லுங்கள்.';
       }
 
       return {
@@ -57,6 +64,8 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
         fieldName: item.field.name,
         fieldType: item.field.type,
         value,
+        valid: !error,
+        error,
         requiresConfirmation: true,
       };
     }
