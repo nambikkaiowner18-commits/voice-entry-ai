@@ -1,4 +1,4 @@
-import { normalizePhrase, validateField } from './formEngine';
+import { normalizePhrase, normalizeSpokenDigits, validateField } from './formEngine';
 
 const LABELS = [
   {
@@ -81,7 +81,10 @@ export function parseVoiceFieldCommand(form, utterance) {
   if (prefixEnd < 0) {
     return { matched: false, reason: 'Field பெயருக்குப் பிறகு அதன் மதிப்பையும் சொல்லுங்கள்.' };
   }
-  const value = original.slice(prefixEnd).replace(/^\s*[:,-]?\s*/, '').trim();
+  const rawValue = original.slice(prefixEnd).replace(/^\s*[:,-]?\s*/, '').trim();
+  const value = field && ['number', 'phone'].includes(field.type)
+    ? normalizeSpokenDigits(rawValue)
+    : rawValue;
   if (!value || !field) {
     return { matched: false, reason: 'Field பெயருக்குப் பிறகு அதன் மதிப்பையும் சொல்லுங்கள்.' };
   }
