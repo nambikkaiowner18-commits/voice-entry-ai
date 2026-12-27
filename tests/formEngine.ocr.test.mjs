@@ -271,3 +271,39 @@ test('matches full-width compatibility English labels without corrupting value o
   assert.equal(suggestions.find((item) => item.fieldId === 'fullName')?.value, 'Arun');
   assert.equal(suggestions.find((item) => item.fieldId === 'age')?.value, '28');
 });
+
+
+import { parsePdfFormVoiceCommand } from '../src/core/pdfVoiceMapper.js';
+
+const pdfTestFields = [
+  { name: 'Age', type: 'number', readOnly: false },
+  { name: 'Phone', type: 'phone', readOnly: false },
+  { name: 'Color', type: 'combobox', options: ['Red', 'Blue'], readOnly: false },
+];
+
+test('PDF number fields use shared numeric validation', () => {
+  const valid = parsePdfFormVoiceCommand(pdfTestFields, 'Age is 28');
+  assert.equal(valid.valid, true);
+  assert.equal(valid.value, '28');
+  const invalid = parsePdfFormVoiceCommand(pdfTestFields, 'Age is twenty eight');
+  assert.equal(invalid.valid, false);
+  assert.ok(invalid.error);
+});
+
+test('PDF phone fields normalize Unicode digits and use shared phone validation', () => {
+  const valid = parsePdfFormVoiceCommand(pdfTestFields, 'Phone ९८७६५४३२१०');
+  assert.equal(valid.valid, true);
+  assert.equal(valid.value, '9876543210');
+  const invalid = parsePdfFormVoiceCommand(pdfTestFields, 'Phone 123');
+  assert.equal(invalid.valid, false);
+  assert.ok(invalid.error);
+});
+
+test('PDF choice fields preserve canonical options and reject unknown values', () => {
+  const valid = parsePdfFormVoiceCommand(pdfTestFields, 'Color is red');
+  assert.equal(valid.valid, true);
+  assert.equal(valid.value, 'Red');
+  const invalid = parsePdfFormVoiceCommand(pdfTestFields, 'Color is Green');
+  assert.equal(invalid.valid, false);
+  assert.ok(invalid.error);
+});
