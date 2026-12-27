@@ -41,17 +41,39 @@ function findOriginalPrefixEnd(original, normalizedLabel) {
 export function parseVoiceFieldCommand(form, utterance) {
   const original = String(utterance ?? '').trim();
   const normalized = normalizePhrase(original);
-  const candidates = LABELS.flatMap((item) => item.labels.map((label) => ({
-    fieldId: item.fieldId,
-    originalLabel: label,
-    label: normalizePhrase(label),
-  }))).sort((a, b) => b.label.length - a.label.length);
+  if (!form || !Array.isArray(form.fields)) {
+    return { matched: false, reason: 'சரியான Form விவரம் கிடைக்கவில்லை.' };
+  }
+
+  // Support both the built-in Tamil/English/Hindi labels and labels/aliases
+  // defined by each form, so custom forms do not need hard-coded parser entries.
+  const candidates = [
+    ...LABELS
+      .filter((item) => form.fields.some((field) => field.id === item.fieldId))
+      .flatMap((item) => item.labels.map((label) => ({
+        fieldId: item.fieldId,
+        label: normalizePhrase(label),
+      }))),
+    ...form.fields.flatMap((field) =>
+      [field.label, ...(Array.isArray(field.aliases) ? field.aliases : [])]
+        .map((label) => ({ fieldId: field.id, label: normalizePhrase(label) })),
+    ),
+  ]
+    .filter((item) => item.label)
+    .sort((a, b) => b.label.length - a.label.length);
 
   const match = candidates.find((item) =>
     normalized === item.label || normalized.startsWith(item.label + ' '),
   );
   if (!match) {
     return { matched: false, reason: 'Field பெயருடன் சொல்லுங்கள். உதா: பெயர் அருண் / Name Arun / नाम अरुण.' };
+  }
+
+  const sameLabelMatches = candidates.filter((item) =>
+    item.label === match.label && (normalized === item.label || normalized.startsWith(item.label + ' ')),
+  );
+  if (new Set(sameLabelMatches.map((item) => item.fieldId)).size > 1) {
+    return { matched: false, reason: 'ஒரே பெயரில் ஒன்றுக்கு மேற்பட்ட Fields உள்ளன. சரியான Field-ஐத் தேர்ந்தெடுக்கவும்.' };
   }
 
   const field = form.fields.find((item) => item.id === match.fieldId);
