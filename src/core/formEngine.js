@@ -50,6 +50,28 @@ export function normalizeSpokenDigits(value = '') {
   }).join('');
 }
 
+// Convert spoken digit-by-digit words to digits only when every token is a
+// recognized digit. This is intentionally conservative: it does not guess
+// compound number grammar such as "twenty eight" or Tamil/Hindi number phrases.
+const SPOKEN_DIGIT_WORDS = new Map([
+  ['zero', '0'], ['oh', '0'], ['one', '1'], ['two', '2'], ['three', '3'],
+  ['four', '4'], ['five', '5'], ['six', '6'], ['seven', '7'], ['eight', '8'], ['nine', '9'],
+  ['பூஜ்ஜியம்', '0'], ['சுழியம்', '0'], ['ஒன்று', '1'], ['ஒரு', '1'],
+  ['ரெண்டு', '2'], ['இரண்டு', '2'], ['மூன்று', '3'], ['நான்கு', '4'],
+  ['ஐந்து', '5'], ['ஆறு', '6'], ['ஏழு', '7'], ['எட்டு', '8'], ['ஒன்பது', '9'],
+  ['शून्य', '0'], ['जीरो', '0'], ['एक', '1'], ['दो', '2'], ['तीन', '3'],
+  ['चार', '4'], ['पांच', '5'], ['पाँच', '5'], ['छह', '6'], ['छः', '6'],
+  ['सात', '7'], ['आठ', '8'], ['नौ', '9'],
+]);
+
+export function normalizeSpokenNumberWords(value = '') {
+  const raw = String(value ?? '').trim();
+  if (!raw) return raw;
+  const tokens = raw.normalize('NFKC').toLocaleLowerCase().split(/[\\s-]+/).filter(Boolean);
+  if (!tokens.length || tokens.some((token) => !SPOKEN_DIGIT_WORDS.has(token))) return raw;
+  return tokens.map((token) => SPOKEN_DIGIT_WORDS.get(token)).join('');
+}
+
 export function normalizePhrase(value = '') {
   return String(value)
     .normalize('NFKC')
@@ -76,7 +98,7 @@ export function findFieldBySpokenLabel(form, spokenLabel) {
 export function validateField(field, rawValue) {
   const raw = String(rawValue ?? '').trim();
   const value = [FIELD_TYPES.NUMBER, FIELD_TYPES.PHONE].includes(field.type)
-    ? normalizeSpokenDigits(raw)
+    ? normalizeSpokenDigits(normalizeSpokenNumberWords(raw))
     : raw;
   if (field.required && !value) return 'இந்த விவரம் கட்டாயம்.';
 
