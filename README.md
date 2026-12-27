@@ -41,6 +41,8 @@ The app reads these Expo public environment variables:
 - `EXPO_PUBLIC_SUPABASE_URL`
 - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
+For safety, the app only initializes Supabase when the URL matches the previously confirmed Voice Entry AI project ref `ofzzzzyzcwlycofdesnl`. Any other project URL is rejected in the client; the separate Nambikkai project is not used. This code-side guard does not apply the database migration or modify any hosted project.
+
 For local development, copy `.env.example` to `.env` and fill in the Project URL and **Publishable key** from Supabase Project Settings → API Keys. The repository ignores `.env`; do not commit it.
 
 A publishable key is designed for client-side use. **Never** put a Supabase Secret key or legacy `service_role` key in this app or in an `EXPO_PUBLIC_*` variable. Protect future user data with Row Level Security (RLS).
