@@ -23,6 +23,20 @@ const LABELS = [
   },
 ];
 
+// Find the original-string boundary for a normalized label. This avoids slicing
+// by the label's raw length when case-folding or Unicode normalization changes it.
+function findOriginalPrefixEnd(original, normalizedLabel) {
+  let end = 0;
+  for (const character of original) {
+    end += character.length;
+    const normalizedPrefix = normalizePhrase(original.slice(0, end));
+    if (normalizedPrefix === normalizedLabel) return end;
+    if (normalizedPrefix.length > normalizedLabel.length &&
+        !normalizedLabel.startsWith(normalizedPrefix)) return -1;
+  }
+  return -1;
+}
+
 // Only explicit field-label prefixes are accepted; no fuzzy field guessing.
 export function parseVoiceFieldCommand(form, utterance) {
   const original = String(utterance ?? '').trim();
@@ -41,7 +55,11 @@ export function parseVoiceFieldCommand(form, utterance) {
   }
 
   const field = form.fields.find((item) => item.id === match.fieldId);
-  const value = original.slice(match.originalLabel.length).replace(/^\s*[:,-]?\s*/, '').trim();
+  const prefixEnd = findOriginalPrefixEnd(original, match.label);
+  if (prefixEnd < 0) {
+    return { matched: false, reason: 'Field பெயருக்குப் பிறகு அதன் மதிப்பையும் சொல்லுங்கள்.' };
+  }
+  const value = original.slice(prefixEnd).replace(/^\s*[:,-]?\s*/, '').trim();
   if (!value || !field) {
     return { matched: false, reason: 'Field பெயருக்குப் பிறகு அதன் மதிப்பையும் சொல்லுங்கள்.' };
   }
