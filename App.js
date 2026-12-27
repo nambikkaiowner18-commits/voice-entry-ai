@@ -2401,7 +2401,17 @@ export default function App() {
         Alert.alert('Field உறுதி செய்ய முடியவில்லை', 'இந்த குரல் மதிப்புடன் Field அடையாளம் இணைக்கப்படவில்லை. புதிய Field தேர்ந்தெடுத்து மீண்டும் பேசுங்கள்.');
         return;
       }
-      const latestField = await getFocusedAccessibilityFieldInfo();
+      let latestField = null;
+      try {
+        latestField = await getFocusedAccessibilityFieldInfo();
+      } catch (_) {
+        setFocusedExternalField(null);
+        setPendingExternalValue('');
+        setPendingExternalTarget(null);
+        setPendingExternalError('');
+        Alert.alert('Field சரிபார்க்க முடியவில்லை', 'Accessibility service பதிலளிக்கவில்லை. Permission மற்றும் Service இணைப்பைச் சரிபார்த்து புதிய Field-ஐத் தேர்ந்தெடுக்கவும்.');
+        return;
+      }
       const sameTarget = latestField &&
         latestField.appPackage === pendingExternalTarget.appPackage &&
         latestField.viewId === pendingExternalTarget.viewId &&
