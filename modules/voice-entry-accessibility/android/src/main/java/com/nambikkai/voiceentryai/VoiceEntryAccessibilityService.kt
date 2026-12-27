@@ -184,25 +184,32 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
         if (pendingInsertValue != null) clearPendingInsert()
         return
       }
-      val hint = node.hintText?.toString()?.take(120) ?: ""
+      // hintText and inputType were added to AccessibilityNodeInfo in API 26.
+      // Keep the service safe on older supported Android versions as well.
+      val supportsInputMetadata = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+      val hint = if (supportsInputMetadata) node.hintText?.toString()?.take(120) ?: "" else ""
       val viewId = node.viewIdResourceName?.take(160) ?: ""
       val className = node.className?.toString()?.take(120) ?: ""
       // Input type is structural metadata only; never inspect the field's text/value.
-      val inputKind = when (node.inputType and android.text.InputType.TYPE_MASK_CLASS) {
-        android.text.InputType.TYPE_CLASS_TEXT -> {
-          when (node.inputType and android.text.InputType.TYPE_MASK_VARIATION) {
-            android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
-            android.text.InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS -> "email"
-            android.text.InputType.TYPE_TEXT_VARIATION_URI -> "url"
-            android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME -> "person-name"
-            android.text.InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS -> "address"
-            else -> "text"
+      val inputKind = if (!supportsInputMetadata) {
+        "unknown"
+      } else {
+        when (node.inputType and android.text.InputType.TYPE_MASK_CLASS) {
+          android.text.InputType.TYPE_CLASS_TEXT -> {
+            when (node.inputType and android.text.InputType.TYPE_MASK_VARIATION) {
+              android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+              android.text.InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS -> "email"
+              android.text.InputType.TYPE_TEXT_VARIATION_URI -> "url"
+              android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME -> "person-name"
+              android.text.InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS -> "address"
+              else -> "text"
+            }
           }
+          android.text.InputType.TYPE_CLASS_NUMBER -> "number"
+          android.text.InputType.TYPE_CLASS_PHONE -> "phone"
+          android.text.InputType.TYPE_CLASS_DATETIME -> "date-time"
+          else -> "unknown"
         }
-        android.text.InputType.TYPE_CLASS_NUMBER -> "number"
-        android.text.InputType.TYPE_CLASS_PHONE -> "phone"
-        android.text.InputType.TYPE_CLASS_DATETIME -> "date-time"
-        else -> "unknown"
       }
       val eventPackage = event.packageName?.toString() ?: ""
       val eventWindowId = event.windowId.toString()
