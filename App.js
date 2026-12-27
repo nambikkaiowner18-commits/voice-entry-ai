@@ -2306,16 +2306,22 @@ export default function App() {
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Confirm & Open Recent Apps', onPress: async () => {
+            if (screen !== 'crossApp' || externalInsertBusy) return;
             setExternalInsertBusy(true);
-            const accepted = await requestConfirmedExternalInsert(value, pendingExternalTarget);
-            setExternalInsertBusy(false);
-            if (accepted) {
-              setPendingExternalValue('');
-              setPendingExternalTarget(null);
-              setPendingExternalError('');
-              setMessage('Recent Apps திறக்கிறது. அதே App-ஐத் தேர்ந்தெடுத்தால், அதே field உறுதிப்படுத்தப்பட்டால் மட்டும் நிரப்பப்படும்.');
-            } else {
-              Alert.alert('நிரப்ப முடியவில்லை', 'Field அடையாளம் காலாவதியாகியிருக்கலாம் அல்லது Accessibility service இணைக்கப்படவில்லை. மீண்டும் field தேர்ந்தெடுத்து முயற்சிக்கவும்.');
+            try {
+              const accepted = await requestConfirmedExternalInsert(value, pendingExternalTarget);
+              if (accepted) {
+                setPendingExternalValue('');
+                setPendingExternalTarget(null);
+                setPendingExternalError('');
+                setMessage('Recent Apps திறக்கிறது. அதே App-ஐத் தேர்ந்தெடுத்தால், அதே field உறுதிப்படுத்தப்பட்டால் மட்டும் நிரப்பப்படும்.');
+              } else {
+                Alert.alert('நிரப்ப முடியவில்லை', 'Field அடையாளம் காலாவதியாகியிருக்கலாம் அல்லது Accessibility service இணைக்கப்படவில்லை. மீண்டும் field தேர்ந்தெடுத்து முயற்சிக்கவும்.');
+              }
+            } catch (_) {
+              Alert.alert('நிரப்ப முடியவில்லை', 'Accessibility service பதிலளிக்கவில்லை. Field-ஐ மீண்டும் தேர்ந்தெடுத்து முயற்சிக்கவும்.');
+            } finally {
+              setExternalInsertBusy(false);
             }
           } },
         ]
