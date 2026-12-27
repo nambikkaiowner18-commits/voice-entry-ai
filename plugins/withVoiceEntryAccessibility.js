@@ -159,6 +159,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       var focused: AccessibilityNodeInfo? = null
       try {
         if (root.packageName?.toString() != pendingInsertTarget?.get("appPackage")) return
+        if (root.windowId.toString() != pendingInsertTarget?.get("windowId")) return
         focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
         val candidate = focused ?: return
         val expectedViewId = pendingInsertTarget?.get("viewId").orEmpty()
@@ -203,6 +204,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       val viewId = node.viewIdResourceName?.take(160) ?: ""
       val className = node.className?.toString()?.take(120) ?: ""
       val eventPackage = event.packageName?.toString() ?: ""
+      val eventWindowId = event.windowId.toString()
 
       val pendingValue = pendingInsertValue
       val pendingTarget = pendingInsertTarget
@@ -211,7 +213,9 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
           clearPendingInsert()
         } else if (eventPackage == pendingTarget["appPackage"]) {
           val targetViewId = pendingTarget["viewId"].orEmpty()
-          val stableMatch = targetViewId.isNotBlank() && viewId == targetViewId
+          val stableMatch = targetViewId.isNotBlank() &&
+            viewId == targetViewId &&
+            eventWindowId == pendingTarget["windowId"]
           if (eventPackage != pendingTarget["appPackage"]) {
             clearPendingInsert()
             return
@@ -239,7 +243,8 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
         "hint" to hint,
         "viewId" to viewId,
         "className" to className,
-        "appPackage" to eventPackage
+        "appPackage" to eventPackage,
+        "windowId" to eventWindowId
       )
       lastFocusedFieldAt = System.currentTimeMillis()
     } finally {
