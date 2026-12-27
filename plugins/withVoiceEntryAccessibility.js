@@ -207,6 +207,23 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       val hint = node.hintText?.toString()?.take(120) ?: ""
       val viewId = node.viewIdResourceName?.take(160) ?: ""
       val className = node.className?.toString()?.take(120) ?: ""
+      // Input type is structural metadata only; never inspect the field's text/value.
+      val inputKind = when (node.inputType and android.text.InputType.TYPE_MASK_CLASS) {
+        android.text.InputType.TYPE_CLASS_TEXT -> {
+          when (node.inputType and android.text.InputType.TYPE_MASK_VARIATION) {
+            android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+            android.text.InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS -> "email"
+            android.text.InputType.TYPE_TEXT_VARIATION_URI -> "url"
+            android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME -> "person-name"
+            android.text.InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS -> "address"
+            else -> "text"
+          }
+        }
+        android.text.InputType.TYPE_CLASS_NUMBER -> "number"
+        android.text.InputType.TYPE_CLASS_PHONE -> "phone"
+        android.text.InputType.TYPE_CLASS_DATETIME -> "date-time"
+        else -> "unknown"
+      }
       val eventPackage = event.packageName?.toString() ?: ""
       val eventWindowId = event.windowId.toString()
 
@@ -247,6 +264,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
         "hint" to hint,
         "viewId" to viewId,
         "className" to className,
+        "inputKind" to inputKind,
         "appPackage" to eventPackage,
         "windowId" to eventWindowId
       )
