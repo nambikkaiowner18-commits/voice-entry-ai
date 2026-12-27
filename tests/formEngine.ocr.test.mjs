@@ -239,3 +239,22 @@ test('keeps an inline address label eligible for its following continuation line
     '12 Main Street Chennai',
   );
 });
+
+
+test('rejects a known field value that would absorb an unknown inline label', () => {
+  const suggestions = suggestFieldsFromOcr(
+    form,
+    'Name: Arun City: Chennai Age: 28',
+  );
+  assert.equal(suggestions.some((item) => item.fieldId === 'fullName'), false);
+  assert.equal(suggestions.find((item) => item.fieldId === 'age')?.value, '28');
+});
+
+test('rejects a known field value when an unknown label appears at the end', () => {
+  const suggestions = suggestFieldsFromOcr(
+    form,
+    'Name: Arun Age: 28 City: Chennai',
+  );
+  assert.equal(suggestions.find((item) => item.fieldId === 'fullName')?.value, 'Arun');
+  assert.equal(suggestions.some((item) => item.fieldId === 'age'), false);
+});
