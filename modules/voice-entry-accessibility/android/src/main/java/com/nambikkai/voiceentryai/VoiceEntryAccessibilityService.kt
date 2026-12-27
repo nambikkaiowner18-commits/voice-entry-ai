@@ -66,7 +66,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       pendingInsertTimeoutHandler.removeCallbacksAndMessages(null)
       pendingInsertTimeoutHandler.postDelayed({
         if (pendingInsertAt == requestTime) clearPendingInsert()
-      }, 30_000L)
+      }, 15_000L)
       val returned = service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
       if (!returned) clearPendingInsert()
       return returned
@@ -119,7 +119,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       pendingInsertValue != null &&
       event.packageName?.toString() == pendingInsertTarget?.get("appPackage")
     ) {
-      if (System.currentTimeMillis() - pendingInsertAt > 30_000L) {
+      if (System.currentTimeMillis() - pendingInsertAt > 15_000L) {
         clearPendingInsert()
         return
       }
@@ -217,7 +217,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       val pendingValue = pendingInsertValue
       val pendingTarget = pendingInsertTarget
       if (pendingValue != null && pendingTarget != null) {
-        if (System.currentTimeMillis() - pendingInsertAt > 30_000L) {
+        if (System.currentTimeMillis() - pendingInsertAt > 15_000L) {
           clearPendingInsert()
         } else if (eventPackage != pendingTarget["appPackage"]) {
           // The user focused a different app after confirming. Cancel immediately;
