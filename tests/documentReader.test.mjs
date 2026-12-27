@@ -113,7 +113,7 @@ test('limits Excel row materialization to 100 rows while reporting total row cou
 
 
 test('limits CSV row materialization while retaining one extra row for preview notice', () => {
-  const input = Array.from({ length: 250 }, (_, index) => 'row ' + index).join('\\n');
+  const input = Array.from({ length: 250 }, (_, index) => 'row ' + index).join('\n');
   const rows = parseCsvRows(input, 101);
   assert.equal(rows.length, 101);
   assert.deepEqual(rows[0], ['row 0']);
@@ -122,7 +122,7 @@ test('limits CSV row materialization while retaining one extra row for preview n
 
 test('continues validating CSV quotes after the row storage limit', () => {
   assert.throws(
-    () => parseCsvRows('one\\ntwo\\n"unfinished', 1),
+    () => parseCsvRows('one\ntwo\n"unfinished', 1),
     /unclosed quoted field/i,
   );
 });
