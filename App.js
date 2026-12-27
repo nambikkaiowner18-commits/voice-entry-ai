@@ -2450,8 +2450,6 @@ const styles = StyleSheet.create({
   authTitle: { color: '#FFFFFF', fontSize: 23, fontWeight: '900', marginBottom: 18, textAlign: 'left' },
   authFieldLabel: { color: '#D7D1FF', fontSize: 13, fontWeight: '700', marginBottom: 8, marginTop: 12 },
   authInput: { width: '100%', backgroundColor: '#10182B', borderWidth: 1, borderColor: '#414C68', borderRadius: 13, padding: 15, color: '#FFFFFF', fontSize: 16, minHeight: 52 },
-  authCard: { width: '100%', backgroundColor: '#19243A', borderRadius: 18, padding: 22, marginTop: 28 },
-  authTitle: { color: '#FFFFFF', fontSize: 24, fontWeight: 'bold', marginBottom: 22, textAlign: 'center' },
   fieldLabel: { color: '#D5DEEA', fontSize: 15, marginBottom: 8, marginTop: 10 },
   input: { width: '100%', backgroundColor: '#0D1222', borderWidth: 1, borderColor: '#414C68', borderRadius: 12, padding: 15, color: '#FFFFFF', fontSize: 16 },
   primaryButton: { backgroundColor: '#7658F5', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 22 },
