@@ -9,7 +9,7 @@ export function parseFocusedFieldUtterance(fieldHint, utterance) {
 
   const escapedHint = hint.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const prefix = new RegExp(
-    '^\\s*(?:set\\s+)?' + escapedHint + '(?:\\s*(?::|：|=|\\bis\\b|\\bto\\b)\\s*|\\s+)(.+)
+    '^\\s*(?:set\\s+)?' + escapedHint + '(?:\\s*(?::|：|=|\\bis\\b|\\bto\\b)\\s*|\\s+)(.+)$',
     'i'
   );
   const match = text.match(prefix);
