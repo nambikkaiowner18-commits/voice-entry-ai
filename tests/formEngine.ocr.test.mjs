@@ -88,3 +88,46 @@ test('limits OCR input to the documented character and line caps', () => {
   const beyondCharacterLimit = 'Unknown: ' + 'x'.repeat(30000) + '\nName: Arun';
   assert.deepEqual(suggestFieldsFromOcr(form, beyondCharacterLimit), []);
 });
+
+
+test('maps clearly labeled pipe-separated tables by exact header columns', () => {
+  const suggestions = suggestFieldsFromOcr(
+    form,
+    '| Name | Age | Phone |\\n| --- | --- | --- |\\n| Arun | ௨௮ | ٩٨٧٦٥٤٣٢١٠ |',
+  );
+  assert.deepEqual(
+    suggestions.map(({ fieldId, value, valid, requiresConfirmation }) => ({
+      fieldId, value, valid, requiresConfirmation,
+    })),
+    [
+      { fieldId: 'fullName', value: 'Arun', valid: true, requiresConfirmation: true },
+      { fieldId: 'age', value: '28', valid: true, requiresConfirmation: true },
+      { fieldId: 'phone', value: '9876543210', valid: true, requiresConfirmation: true },
+    ],
+  );
+});
+
+test('maps tab-separated tables and Tamil field headers conservatively', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'பெயர்\\tவயது\\nஅருண்\\t௨௮');
+  assert.equal(suggestions.find((item) => item.fieldId === 'fullName')?.value, 'அருண்');
+  assert.equal(suggestions.find((item) => item.fieldId === 'age')?.value, '28');
+});
+
+test('does not guess table values when rows have mismatched columns', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'Name | Age | Phone\\nArun | 28');
+  assert.deepEqual(suggestions, []);
+});
+
+test('does not map tables with fewer than two exact known headers', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'Name | City\\nArun | Chennai');
+  assert.deepEqual(suggestions, []);
+});
+
+test('omits fields with conflicting values across table rows', () => {
+  const suggestions = suggestFieldsFromOcr(
+    form,
+    'Name | Age\\nArun | 28\\nArjun | 29',
+  );
+  assert.equal(suggestions.some((item) => item.fieldId === 'fullName'), false);
+  assert.equal(suggestions.some((item) => item.fieldId === 'age'), false);
+});
