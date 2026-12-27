@@ -148,7 +148,6 @@ export function suggestFieldsFromOcr(form, rawText) {
 
   // Read only clearly delimited tables (pipe or tab separated). At least two
   // exact, unique form-field headers are required before any row is mapped.
-  // Unknown columns are ignored; malformed rows are not guessed.
   for (let rowIndex = 0; rowIndex < lines.length - 1; rowIndex += 1) {
     const headerLine = lines[rowIndex];
     const delimiter = headerLine.includes('|') ? '|' : headerLine.includes('\t') ? '\t' : null;
@@ -187,20 +186,14 @@ export function suggestFieldsFromOcr(form, rawText) {
     }
   }
 
-  // Only fields whose label clearly identifies an address may collect
-  // unlabeled continuation lines. Other fields remain strictly single-line.
   const isAddressField = (field) => {
     const labels = [field.id, field.label, ...(Array.isArray(field.aliases) ? field.aliases : [])]
       .map(normalizePhrase);
     return labels.some((label) => /address|முகவரி|पता|ঠিকানা|주소/.test(label));
   };
 
-  let pendingAddress = null;
-  const flushPendingAddress = () => {
-    if (pendingAddress) addCandidate(pendingAddress.field, pendingAddress.value);
-    pendingAddress = null;
-  };
-
+  // Recognize multiple exact "Label: value" pairs on one OCR line only when
+  // at least two known labels are present; otherwise use the single-line parser.
   const findInlineLabelSegments = (line) => {
     const matches = [];
     const lowerLine = line.toLocaleLowerCase();
@@ -213,21 +206,22 @@ export function suggestFieldsFromOcr(form, rawText) {
         const lowerLabel = label.toLocaleLowerCase();
         let fromIndex = 0;
         while (fromIndex < line.length) {
-          const start = lowerLine.indexOf(lowerLabel, fromIndex);
-          if (start < 0) break;
-          const before = start === 0 ? '' : line[start - 1];
-          let valueStart = start + label.length;
+          const startIndex = lowerLine.indexOf(lowerLabel, fromIndex);
+          if (startIndex < 0) break;
+          const before = startIndex === 0 ? '' : line[startIndex - 1];
+          let valueStart = startIndex + label.length;
           while (/\s/.test(line[valueStart] || '')) valueStart += 1;
           const separator = line[valueStart];
           if ((!before || /[\s,;]/.test(before)) && [':', '：', '='].includes(separator)) {
             valueStart += 1;
             while (/\s/.test(line[valueStart] || '')) valueStart += 1;
-            matches.push({ field, start, valueStart, labelLength: label.length });
+            matches.push({ field, start: startIndex, valueStart, labelLength: label.length });
           }
-          fromIndex = start + Math.max(1, label.length);
+          fromIndex = startIndex + Math.max(1, label.length);
         }
       }
     }
+
     matches.sort((a, b) => a.start - b.start || b.labelLength - a.labelLength);
     const selected = [];
     for (const match of matches) {
@@ -244,44 +238,10 @@ export function suggestFieldsFromOcr(form, rawText) {
     }));
   };
 
-  for (const line of lines) {
-    // Table rows are handled only by the strict header-based parser.');
-  const findInlineLabelSegments = (line) => {
-    const matches = [];
-    for (const field of form.fields) {
-      const labels = [field.label, ...(Array.isArray(field.aliases) ? field.aliases : [])]
-        .flatMap((label) => String(label).split(/[\/|]/))
-        .map((label) => label.trim())
-        .filter(Boolean);
-      for (const label of labels) {
-        const pattern = new RegExp(\`(^|[\\s,;])(\${escapeRegExp(label)})\\s*[:：=]\\s*\`, 'giu');
-        let match;
-        while ((match = pattern.exec(line)) !== null) {
-          matches.push({
-            field,
-            start: match.index + match[1].length,
-            valueStart: pattern.lastIndex,
-            labelLength: match[2].length,
-          });
-        }
-      }
-    }
-    matches.sort((a, b) => a.start - b.start || b.labelLength - a.labelLength);
-    const selected = [];
-    for (const match of matches) {
-      const previous = selected[selected.length - 1];
-      if (previous && match.start < previous.valueStart) continue;
-      if (previous && match.start === previous.start && match.field.id === previous.field.id) continue;
-      selected.push(match);
-    }
-    if (selected.length < 2) return [];
-    return selected.map((match, index) => ({
-      field: match.field,
-      value: line.slice(
-        match.valueStart,
-        selected[index + 1]?.start ?? line.length,
-      ).replace(/[,;\\s]+$/, '').trim(),
-    }));
+  let pendingAddress = null;
+  const flushPendingAddress = () => {
+    if (pendingAddress) addCandidate(pendingAddress.field, pendingAddress.value);
+    pendingAddress = null;
   };
 
   for (const line of lines) {
@@ -319,10 +279,9 @@ export function suggestFieldsFromOcr(form, rawText) {
       continue;
     }
 
-    // A plain line is appended only to the immediately preceding address
-    // value, and only while the combined value remains within the OCR cap.
+    // Only an immediately following unlabeled line may extend an address.
     if (pendingAddress) {
-      const combined = `${pendingAddress.value} ${line}`.trim();
+      const combined = pendingAddress.value + ' ' + line;
       if (isSafeOcrValue(combined)) pendingAddress.value = combined;
       else flushPendingAddress();
     }
@@ -332,8 +291,6 @@ export function suggestFieldsFromOcr(form, rawText) {
   const suggestions = [];
   for (const field of form.fields) {
     const values = candidatesByField.get(field.id);
-    // Multiple different OCR readings for one field are ambiguous; ask the user
-    // to enter it manually rather than silently selecting one of the readings.
     if (!values || values.size !== 1) continue;
     const value = values.values().next().value;
     const error = validateField(field, value);
@@ -351,7 +308,6 @@ export function suggestFieldsFromOcr(form, rawText) {
   }
   return suggestions;
 }
-
 
 export function protectExistingOcrSuggestions(suggestions, existingValues = {}) {
   if (!Array.isArray(suggestions)) return [];
