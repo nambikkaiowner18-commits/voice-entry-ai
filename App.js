@@ -18,6 +18,7 @@ import { PdfFiles } from 'react-native-pdf-jsi';
 import { decode as decodeBase64 } from 'base64-arraybuffer';
 import TextRecognition, { TextRecognitionScript } from '@react-native-ml-kit/text-recognition';
 import { OCR_SCRIPT_OPTIONS, OCR_UNSUPPORTED_SCRIPTS } from './src/core/ocrScripts';
+import { buildPdfOcrSummary } from './src/core/pdfOcrSummary';
 import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
@@ -1233,28 +1234,36 @@ export default function App() {
           const ocrResult = await withPdfDocument(pdfPath, async (pdfDocument) => {
             const totalPages = pdfDocument.pageCount;
             const pagesToRead = Math.min(totalPages, 30);
-            const pageTexts = [];
+            const pageResults = [];
             for (let pageIndex = 0; pageIndex < pagesToRead; pageIndex += 1) {
-              setScanNotice('Scanned PDF OCR · Page ' + (pageIndex + 1) + ' / ' + pagesToRead + '...');
-              const pageText = await pdfDocument.recognizeText(pageIndex, false);
-              if (String(pageText || '').trim()) {
-                pageTexts.push('PAGE ' + (pageIndex + 1) + '\n' + String(pageText).trim());
+              const pageNumber = pageIndex + 1;
+              setScanNotice('Scanned PDF OCR · Page ' + pageNumber + ' / ' + pagesToRead + '...');
+              try {
+                const pageText = await pdfDocument.recognizeText(pageIndex, false);
+                pageResults.push({ pageNumber, text: String(pageText || '') });
+              } catch (pageError) {
+                pageResults.push({ pageNumber, error: true });
               }
             }
-            return { text: pageTexts.join('\n\n'), totalPages, pagesToRead };
+            return buildPdfOcrSummary(pageResults, totalPages);
           });
-          const recognizedText = String(ocrResult.text || '').trim();
-          setDocumentText(recognizedText.slice(0, 30000));
-          if (!recognizedText) {
-            setScanNotice('PDF பக்கங்கள் வாசிக்கப்பட்டன; ஆனால் OCR உரை கிடைக்கவில்லை. தெளிவான PDF அல்லது படத்தை முயற்சிக்கவும்.');
+          setDocumentText(ocrResult.text);
+          const pageLimitNote = ocrResult.totalPages > ocrResult.pagesToRead
+            ? ' முதல் ' + ocrResult.pagesToRead + ' பக்கங்கள் மட்டும் OCR செய்யப்பட்டன.'
+            : '';
+          const failedPageNote = ocrResult.failedPageNumbers.length
+            ? ' வாசிக்க முடியாத பக்கங்கள்: ' + ocrResult.failedPageNumbers.join(', ') + '.'
+            : '';
+          const emptyPageNote = ocrResult.emptyPageNumbers.length
+            ? ' உரை கிடைக்காத பக்கங்கள்: ' + ocrResult.emptyPageNumbers.join(', ') + '.'
+            : '';
+          const textLimitNote = ocrResult.truncated
+            ? ' Preview-ல் முதல் 30,000 எழுத்துகள் மட்டும் காட்டப்படும்.'
+            : '';
+          if (!ocrResult.hasText) {
+            setScanNotice('PDF-ல் OCR உரை கிடைக்கவில்லை. தெளிவான scan முயற்சிக்கவும்.' + failedPageNote + emptyPageNote + pageLimitNote);
           } else {
-            const pageLimitNote = ocrResult.totalPages > ocrResult.pagesToRead
-              ? ' முதல் ' + ocrResult.pagesToRead + ' பக்கங்கள் மட்டும் OCR செய்யப்பட்டன.'
-              : '';
-            const textLimitNote = recognizedText.length > 30000
-              ? ' Preview-ல் முதல் 30,000 எழுத்துகள் மட்டும் காட்டப்படும்.'
-              : '';
-            setScanNotice('Scanned PDF OCR முடிந்தது · ' + ocrResult.pagesToRead + ' / ' + ocrResult.totalPages + ' pages.' + pageLimitNote + textLimitNote + ' உரையைச் சரிபார்க்கவும்.');
+            setScanNotice('Scanned PDF OCR முடிந்தது · ' + ocrResult.pagesToRead + ' / ' + ocrResult.totalPages + ' pages.' + pageLimitNote + failedPageNote + emptyPageNote + textLimitNote + ' உரையைச் சரிபார்க்கவும்.');
           }
         } else {
           setDocumentText(cleanedText.slice(0, 30000));
