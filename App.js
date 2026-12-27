@@ -23,7 +23,7 @@ import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from 'expo-speech-recognition';
-import { createForm, FIELD_TYPES, validateForm, validateField, normalizeSpokenDigits, suggestFieldsFromOcr } from './src/core/formEngine';
+import { createForm, FIELD_TYPES, validateForm, validateField, normalizeSpokenDigits, suggestFieldsFromOcr, protectExistingOcrSuggestions } from './src/core/formEngine';
 import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
 import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
 import { parseFocusedFieldUtterance, validateFocusedFieldValue } from './src/core/externalFieldParser';
@@ -361,11 +361,23 @@ export default function App() {
 
   const acceptSuggestedField = () => {
     if (!pendingField) return;
+    if (pendingField.conflict) {
+      setFormNotice('ஏற்கெனவே உள்ள மதிப்பு பாதுகாக்கப்பட்டுள்ளது. பழைய மதிப்பை வைத்திருக்க Reject / Keep Existing தேர்வு செய்யுங்கள்.');
+      return;
+    }
+    const currentValue = String(formValues[pendingField.fieldId] ?? '').trim();
+    if (currentValue && currentValue !== String(pendingField.value ?? '').trim()) {
+      setPendingField({ ...pendingField, conflict: true, existingValue: currentValue });
+      setFormNotice('இந்த Field-ல் புதிய மதிப்பு ஏற்கெனவே உள்ளது. OCR மதிப்பு தானாக மாற்றப்படாது.');
+      return;
+    }
     if (pendingField.valid === false) {
       setFormNotice(pendingField.error || 'இந்த மதிப்பைச் சரிபார்த்து திருத்துங்கள்.');
       return;
     }
-    setFormValues((current) => ({ ...current, [pendingField.fieldId]: pendingField.value }));
+    if (!currentValue) {
+      setFormValues((current) => ({ ...current, [pendingField.fieldId]: pendingField.value }));
+    }
     setFormNotice(pendingField.fieldLabel + ' சேமிக்கப்பட்டது.');
     if (ocrSuggestionQueue.length) {
       setPendingField(ocrSuggestionQueue[0]);
@@ -1377,14 +1389,25 @@ export default function App() {
   const useRecognizedTextInForm = (rawText, sourceLabel) => {
     const text = String(rawText || '').trim();
     if (!text) return;
-    const suggestions = suggestFieldsFromOcr(PERSONAL_FORM, text);
+    const classified = protectExistingOcrSuggestions(
+      suggestFieldsFromOcr(PERSONAL_FORM, text),
+      formValues,
+    );
+    const suggestions = classified.filter((item) => !item.alreadyPresent);
+    const alreadyPresentCount = classified.filter((item) => item.alreadyPresent).length;
+    const conflictCount = suggestions.filter((item) => item.conflict).length;
     setTranscript(text);
     setScreen('form');
     setPendingField(suggestions[0] || null);
     setOcrSuggestionQueue(suggestions.slice(1));
     setFormNotice(suggestions.length
-      ? suggestions.length + ' ' + sourceLabel + ' Field suggestion(s) கிடைத்தன. ஒவ்வொன்றையும் உறுதிப்படுத்துங்கள்.'
-      : 'Label: Value வடிவில் தெளிவான பொருத்தம் கிடைக்கவில்லை. உரையைப் பார்த்து கைமுறையாக நிரப்புங்கள்.');
+      ? suggestions.length + ' ' + sourceLabel + ' Field suggestion(s) கிடைத்தன. ' +
+        (alreadyPresentCount ? alreadyPresentCount + ' ஏற்கெனவே சரியாக உள்ள மதிப்புகள் மாற்றப்படாமல் வைக்கப்பட்டன. ' : '') +
+        (conflictCount ? conflictCount + ' Field-ல் ஏற்கெனவே வேறு மதிப்பு உள்ளது; OCR அதை மாற்றாது. ' : '') +
+        'ஒவ்வொன்றையும் சரிபார்க்கவும்.'
+      : alreadyPresentCount
+        ? 'OCR மதிப்புகள் ஏற்கெனவே உள்ள Form மதிப்புகளுடன் பொருந்துகின்றன. எதுவும் மாற்றப்படவில்லை.'
+        : 'Label: Value வடிவில் தெளிவான பொருத்தம் கிடைக்கவில்லை. உரையைப் பார்த்து கைமுறையாக நிரப்புங்கள்.');
   };
 
   const useOcrTextInForm = () => useRecognizedTextInForm(ocrText, 'OCR');
@@ -2246,12 +2269,15 @@ export default function App() {
               <View style={styles.confirmCard}>
                 <Text style={styles.confirmTitle}>சரிபார்க்கவும்</Text>
                 <Text style={styles.transcript}>{pendingField.fieldLabel}: {pendingField.value}</Text>
+                {pendingField.conflict ? (
+                  <Text style={styles.status}>ஏற்கெனவே உள்ள மதிப்பு: {pendingField.existingValue}. இது மாற்றப்படாது. OCR மதிப்பு: {pendingField.value}</Text>
+                ) : null}
                 {pendingField.error ? <Text style={styles.status}>{pendingField.error}</Text> : null}
-                <TouchableOpacity disabled={pendingField.valid === false} style={[styles.primaryButton, pendingField.valid === false && styles.disabledButton]} onPress={acceptSuggestedField}>
+                <TouchableOpacity disabled={pendingField.valid === false || pendingField.conflict === true} style={[styles.primaryButton, (pendingField.valid === false || pendingField.conflict === true) && styles.disabledButton]} onPress={acceptSuggestedField}>
                   <Text style={styles.primaryButtonText}>✓ Confirm this value</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.textButton} onPress={() => { if (ocrSuggestionQueue.length) { setPendingField(ocrSuggestionQueue[0]); setOcrSuggestionQueue(ocrSuggestionQueue.slice(1)); } else { setPendingField(null); } setFormNotice('இந்த OCR suggestion நிராகரிக்கப்பட்டது. அடுத்த suggestion-ஐச் சரிபார்க்கவும்.'); }}>
-                  <Text style={styles.linkText}>Reject</Text>
+                  <Text style={styles.linkText}>{pendingField.conflict ? 'Keep Existing & Continue' : 'Reject'}</Text>
                 </TouchableOpacity>
               </View>
             )}
