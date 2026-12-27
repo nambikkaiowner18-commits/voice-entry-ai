@@ -9,7 +9,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { parseCsvRows, parseDocxText, parseExcelBase64 } from './src/core/documentReader';
-import { getAllowedMimeTypes, validatePickedFile } from './src/core/filePolicy';
+import { DEFAULT_MAX_FILE_SIZE, getAllowedMimeTypes, validatePickedFile } from './src/core/filePolicy';
 import { unzipSync, strFromU8 } from 'fflate';
 import * as XLSX from 'xlsx';
 import { extractText as extractPdfText, getPageCount as getPdfPageCount, isAvailable as isPdfTextExtractionAvailable } from 'expo-pdf-text-extract';
@@ -1362,6 +1362,11 @@ export default function App() {
     setDocumentBusy(true);
     setScanNotice('கோப்பின் உள்ளடக்கம் மொபைலில் வாசிக்கப்படுகிறது...');
     try {
+      const fileInfo = await FileSystem.getInfoAsync(scanFile.uri);
+      if (fileInfo?.exists && Number.isFinite(fileInfo.size) && fileInfo.size > DEFAULT_MAX_FILE_SIZE) {
+        setScanNotice('இந்த கோப்பு 20 MB-ஐ விட பெரியது. சிறிய கோப்பைத் தேர்ந்தெடுக்கவும்.');
+        return;
+      }
       if (isPdf) {
         if (!isPdfTextExtractionAvailable()) {
           setScanNotice('PDF வாசிப்புக்கு புதிய Android/iOS Development Build தேவை. Expo Go-வில் இது இயங்காது.');
