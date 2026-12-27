@@ -187,14 +187,49 @@ export function suggestFieldsFromOcr(form, rawText) {
     }
   }
 
+  // Only fields whose label clearly identifies an address may collect
+  // unlabeled continuation lines. Other fields remain strictly single-line.
+  const isAddressField = (field) => {
+    const labels = [field.id, field.label, ...(Array.isArray(field.aliases) ? field.aliases : [])]
+      .map(normalizePhrase);
+    return labels.some((label) => /address|முகவரி|पता|ঠিকানা|주소/.test(label));
+  };
+
+  let pendingAddress = null;
+  const flushPendingAddress = () => {
+    if (pendingAddress) addCandidate(pendingAddress.field, pendingAddress.value);
+    pendingAddress = null;
+  };
+
   for (const line of lines) {
-    // A delimited table row is handled only by the strict header-based parser.
-    if (line.includes('|') || line.includes('\t')) continue;
+    // Table rows are handled only by the strict header-based parser.
+    if (line.includes('|') || line.includes('\t')) {
+      flushPendingAddress();
+      continue;
+    }
+
     const match = line.match(/^(.{1,80}?)\s*(?::|：|=|\t|\s[-–—]\s)\s*(.+)$/);
-    if (!match) continue;
-    const field = findExactField(match[1]);
-    if (field) addCandidate(field, match[2]);
+    if (match) {
+      flushPendingAddress();
+      const field = findExactField(match[1]);
+      if (!field) continue;
+      if (isAddressField(field)) {
+        pendingAddress = { field, value: match[2] };
+      } else {
+        addCandidate(field, match[2]);
+      }
+      continue;
+    }
+
+    // A plain line is appended only to the immediately preceding address
+    // value, and only while the combined value remains within the OCR cap.
+    if (pendingAddress) {
+      const combined = `${pendingAddress.value} ${line}`.trim();
+      if (isSafeOcrValue(combined)) pendingAddress.value = combined;
+      else flushPendingAddress();
+    }
   }
+  flushPendingAddress();
 
   const suggestions = [];
   for (const field of form.fields) {
