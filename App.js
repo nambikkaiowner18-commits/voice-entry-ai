@@ -1579,7 +1579,7 @@ export default function App() {
 
   if (!authReady) {
     return <SafeAreaView style={styles.safeArea}><View style={styles.loading}>
-      <ActivityIndicator size="large" color="#13A879" />
+      <ActivityIndicator size="large" color="#A99BFF" />
       <Text style={styles.status}>தயாராகிறது...</Text>
     </View></SafeAreaView>;
   }
