@@ -201,7 +201,50 @@ export function suggestFieldsFromOcr(form, rawText) {
     pendingAddress = null;
   };
 
-  const escapeRegExp = (value) => value.replace(/[.*+?^$()|[\]\\{}]/g, '\\  for (const line of lines) {
+  const findInlineLabelSegments = (line) => {
+    const matches = [];
+    const lowerLine = line.toLocaleLowerCase();
+    for (const field of form.fields) {
+      const labels = [field.label, ...(Array.isArray(field.aliases) ? field.aliases : [])]
+        .flatMap((label) => String(label).split(/[\/|]/))
+        .map((label) => label.trim())
+        .filter(Boolean);
+      for (const label of labels) {
+        const lowerLabel = label.toLocaleLowerCase();
+        let fromIndex = 0;
+        while (fromIndex < line.length) {
+          const start = lowerLine.indexOf(lowerLabel, fromIndex);
+          if (start < 0) break;
+          const before = start === 0 ? '' : line[start - 1];
+          let valueStart = start + label.length;
+          while (/\s/.test(line[valueStart] || '')) valueStart += 1;
+          const separator = line[valueStart];
+          if ((!before || /[\s,;]/.test(before)) && [':', '：', '='].includes(separator)) {
+            valueStart += 1;
+            while (/\s/.test(line[valueStart] || '')) valueStart += 1;
+            matches.push({ field, start, valueStart, labelLength: label.length });
+          }
+          fromIndex = start + Math.max(1, label.length);
+        }
+      }
+    }
+    matches.sort((a, b) => a.start - b.start || b.labelLength - a.labelLength);
+    const selected = [];
+    for (const match of matches) {
+      const previous = selected[selected.length - 1];
+      if (previous && match.start < previous.valueStart) continue;
+      if (previous && match.start === previous.start && match.field.id === previous.field.id) continue;
+      selected.push(match);
+    }
+    if (selected.length < 2) return [];
+    return selected.map((match, index) => ({
+      field: match.field,
+      value: line.slice(match.valueStart, selected[index + 1]?.start ?? line.length)
+        .replace(/[,;\s]+$/, '').trim(),
+    }));
+  };
+
+  for (const line of lines) {
     // Table rows are handled only by the strict header-based parser.');
   const findInlineLabelSegments = (line) => {
     const matches = [];
