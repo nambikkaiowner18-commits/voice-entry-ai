@@ -60,3 +60,53 @@ test('reports a clear error when DOCX has no main document part', () => {
     /DOCX document content was not found/i,
   );
 });
+
+
+import { parseExcelBase64 } from '../src/core/documentReader.js';
+
+function makeXlsx({ sheetNames = ['Sheet1'], sheets = {} } = {}) {
+  return {
+    read: () => ({ SheetNames: sheetNames, Sheets: sheets }),
+    utils: {
+      decode_range(reference) {
+        const match = reference.match(/^(\d+):(\d+)$/);
+        if (!match) throw new Error('Invalid range');
+        return { s: { r: 0, c: 0 }, e: { r: Number(match[2]), c: 0 } };
+      },
+      sheet_to_json(_worksheet, options) {
+        const end = options.range?.e?.r ?? 0;
+        return Array.from({ length: end + 1 }, (_, index) => ['row ' + index]);
+      },
+    },
+  };
+}
+
+test('rejects empty Excel input and workbooks without sheets', () => {
+  assert.throws(() => parseExcelBase64('', makeXlsx()), /data is empty/i);
+  assert.throws(
+    () => parseExcelBase64('eA==', makeXlsx({ sheetNames: [] })),
+    /does not contain any sheets/i,
+  );
+});
+
+test('reports missing Excel worksheet content clearly', () => {
+  assert.throws(
+    () => parseExcelBase64('eA==', makeXlsx({ sheets: {} })),
+    /sheet content is missing/i,
+  );
+});
+
+test('returns empty preview for a valid empty Excel sheet', () => {
+  const xlsx = makeXlsx({ sheets: { Sheet1: {} } });
+  assert.deepEqual(parseExcelBase64('eA==', xlsx), [
+    { sheetName: 'Sheet1', preview: '', rowCount: 0 },
+  ]);
+});
+
+test('limits Excel row materialization to 100 rows while reporting total row count', () => {
+  const xlsx = makeXlsx({ sheets: { Sheet1: { '!ref': '0:999' } } });
+  const [sheet] = parseExcelBase64('eA==', xlsx);
+  assert.equal(sheet.rowCount, 1000);
+  assert.equal(sheet.preview.split('\n').length, 100);
+  assert.ok(sheet.preview.endsWith('row 99'));
+});
