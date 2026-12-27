@@ -34,7 +34,7 @@ export function validateFocusedFieldValue(inputKind, rawValue) {
   }
 
   if (inputKind === 'phone') {
-    const value = normalizeSpokenDigits(raw);
+    const value = normalizeSpokenDigits(normalizeSpokenNumberWords(raw));
     const digits = value.replace(/\D/g, '').length;
     return /^\+?[0-9\s()-]{7,20}$/.test(value) && digits >= 7 && digits <= 15
       ? { value, error: null }
