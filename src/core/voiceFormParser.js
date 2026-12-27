@@ -41,7 +41,7 @@ export function parseVoiceFieldCommand(form, utterance) {
   }
 
   const field = form.fields.find((item) => item.id === match.fieldId);
-  const value = original.slice(match.originalLabel.length).replace(/^\\s*[:,-]?\\s*/, '').trim();
+  const value = original.slice(match.originalLabel.length).replace(/^\s*[:,-]?\s*/, '').trim();
   if (!value || !field) {
     return { matched: false, reason: 'Field பெயருக்குப் பிறகு அதன் மதிப்பையும் சொல்லுங்கள்.' };
   }
