@@ -1593,7 +1593,7 @@ export default function App() {
           <Text style={styles.authMainTitle}>Voice Entry AI</Text>
           <Text style={styles.authSubtitle}>உங்கள் Smart Data Entry Assistant</Text>
           <View style={styles.authTrustLine}><Text style={styles.authTrustText}>SPEAK  •  SCAN  •  ENTER  •  CONVERT</Text></View>
-          {!isSupabaseProjectAllowed && <Text style={styles.setupNote}>Voice Entry AI Supabase Project சரியாக அமைக்கப்படவில்லை. வேறு Project-க்கு இணைக்காமல் நிறுத்தப்பட்டுள்ளது.</Text>}
+          {!isSupabaseProjectAllowed && <Text style={styles.setupNote}>Supabase URL அமைக்கப்படவில்லை அல்லது அது உறுதிப்படுத்திய Voice Entry AI Project அல்ல. பாதுகாப்புக்காக இணைப்பு நிறுத்தப்பட்டுள்ளது.</Text>}
           <View style={styles.authCard}>
             <Text style={styles.authTitle}>
               {authMode === 'signup' ? 'Create Account' : 'Welcome Back'}
