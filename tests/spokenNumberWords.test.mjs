@@ -5,7 +5,7 @@ import { normalizeSpokenNumberWords } from '../src/core/formEngine.js';
 test('normalizes digit words separated by speech-recognition punctuation', () => {
   assert.equal(normalizeSpokenNumberWords('Two, eight.'), '28');
   assert.equal(normalizeSpokenNumberWords('இரண்டு, எட்டு.'), '28');
-  assert.equal(normalizeSpokenNumberWords('दो, आठ।'), 'दो, आठ।');
+  assert.equal(normalizeSpokenNumberWords('दो, आठ।'), '28');
 });
 
 test('does not reinterpret cardinal numbers or numeric decimals', () => {
