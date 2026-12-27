@@ -1,4 +1,4 @@
-import { normalizePhrase, normalizeSpokenDigits, normalizeSpokenNumberWords, validateField } from './formEngine';
+import { normalizePhrase, normalizeSpokenDigits, normalizeSpokenNumberWords, validateField } from './formEngine.js';
 
 const LABELS = [
   {
