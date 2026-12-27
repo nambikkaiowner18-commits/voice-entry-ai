@@ -63,7 +63,7 @@ test('ignores malformed and duplicate page results without crashing or duplicati
     { pageNumber: 1, text: 'Name: Duplicate' },
     { pageNumber: 2, text: 123 },
   ], 2);
-  assert.equal(result.text, 'PAGE 1\\nName: Arun');
+  assert.equal(result.text, 'PAGE 1\nName: Arun');
   assert.deepEqual(result.emptyPageNumbers, [2]);
 });
 
