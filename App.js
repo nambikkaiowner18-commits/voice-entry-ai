@@ -9,6 +9,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { parseCsvRows, parseDocxText, parseExcelBase64 } from './src/core/documentReader';
+import { getAllowedMimeTypes, validatePickedFile } from './src/core/filePolicy';
 import { unzipSync, strFromU8 } from 'fflate';
 import * as XLSX from 'xlsx';
 import { extractText as extractPdfText, getPageCount as getPdfPageCount, isAvailable as isPdfTextExtractionAvailable } from 'expo-pdf-text-extract';
@@ -713,8 +714,11 @@ export default function App() {
       });
       if (result.canceled || !result.assets?.[0]) return;
       const selected = result.assets[0];
-      if (!String(selected.name || '').toLowerCase().endsWith('.pdf')) {
-        setScanNotice('PDF கோப்பை மட்டும் தேர்ந்தெடுக்கவும்.');
+      const fileCheck = validatePickedFile(selected, {
+        allowedMimeTypes: ['application/pdf'],
+      });
+      if (!fileCheck.valid || !String(selected.name || '').toLowerCase().endsWith('.pdf')) {
+        setScanNotice(fileCheck.valid ? 'PDF கோப்பை மட்டும் தேர்ந்தெடுக்கவும்.' : fileCheck.reason);
         return;
       }
       if (selected.uri === scanFile?.uri) {
@@ -1195,6 +1199,13 @@ export default function App() {
       });
       if (!result.canceled && result.assets?.[0]) {
         const file = result.assets[0];
+        const fileCheck = validatePickedFile(file, {
+          allowedMimeTypes: getAllowedMimeTypes(),
+        });
+        if (!fileCheck.valid) {
+          setScanNotice(fileCheck.reason);
+          return;
+        }
         setScanFile(file);
         setPdfPreviewOpen(false);
         setPdfCurrentPage(1);
