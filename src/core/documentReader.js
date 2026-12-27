@@ -36,7 +36,7 @@ export function parseCsvRows(input, maxRows = Number.POSITIVE_INFINITY) {
   }
 
   row.push(cell);
-  if (row.some((value) => value.length > 0)) rows.push(row);
+  if (row.some((value) => value.length > 0) && rows.length < maxRows) rows.push(row);
   return rows;
 }
 
