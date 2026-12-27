@@ -2596,14 +2596,14 @@ export default function App() {
           </TouchableOpacity>
           <TouchableOpacity style={styles.featureCard} onPress={openScanner}>
             <Text style={styles.featureIcon}>▤</Text>
-            <Text style={styles.featureTitle}>My Documents</Text>
-            <Text style={styles.featureDescription}>PDF, Word, Excel கோப்புகளைத் தேர்வு</Text>
+            <Text style={styles.featureTitle}>Document Reader</Text>
+            <Text style={styles.featureDescription}>PDF, Word, Excel உரைகளை வாசிக்கவும்</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.featureCard} onPress={openScanner}>
             <Text style={styles.featureIcon}>⇄</Text>
-            <Text style={styles.featureTitle}>File Tools</Text>
-            <Text style={styles.featureDescription}>ஆவணங்களைத் தேர்வு செய்து தொடங்குங்கள்</Text>
+            <Text style={styles.featureTitle}>PDF Workspace</Text>
+            <Text style={styles.featureDescription}>PDF split, merge, fill & sign கருவிகள்</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.featureCard} onPress={() => setScreen('crossApp')}>
