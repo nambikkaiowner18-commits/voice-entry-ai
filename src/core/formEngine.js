@@ -107,12 +107,16 @@ export function validateField(field, rawValue) {
 }
 
 // Extract conservative OCR suggestions from explicit label/value lines only.
-// Every result is a suggestion requiring user confirmation; unmatched text is ignored.
+// Conflicting OCR lines for the same field are omitted instead of trusting the first.
 export function suggestFieldsFromOcr(form, rawText) {
   if (!form || !Array.isArray(form.fields)) return [];
-  const suggestions = [];
-  const seen = new Set();
-  const lines = String(rawText ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const candidatesByField = new Map();
+  const lines = String(rawText ?? '').slice(0, 30000)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 500);
+
   for (const line of lines) {
     const match = line.match(/^(.{1,80}?)\s*(?::|：|=|\t|\s[-–—]\s)\s*(.+)$/);
     if (!match) continue;
@@ -121,8 +125,7 @@ export function suggestFieldsFromOcr(form, rawText) {
     if (!spokenLabel || !rawValue) continue;
 
     // OCR libraries may return replacement glyphs or hidden control characters
-    // when recognition is uncertain. Do not turn those into field suggestions.
-    // This is a conservative safety filter, not an OCR confidence score.
+    // when recognition is uncertain. This is a safety filter, not a confidence score.
     if (
       rawValue.length > 250 ||
       rawValue.includes('\uFFFD') ||
@@ -135,11 +138,24 @@ export function suggestFieldsFromOcr(form, rawText) {
         .map(normalizePhrase);
       return labels.includes(spokenLabel);
     });
-    if (matches.length !== 1 || seen.has(matches[0].id)) continue;
+    if (matches.length !== 1) continue;
+
     const field = matches[0];
     const value = [FIELD_TYPES.NUMBER, FIELD_TYPES.PHONE].includes(field.type)
       ? normalizeSpokenDigits(rawValue)
       : rawValue;
+    const values = candidatesByField.get(field.id) || new Set();
+    values.add(value);
+    candidatesByField.set(field.id, values);
+  }
+
+  const suggestions = [];
+  for (const field of form.fields) {
+    const values = candidatesByField.get(field.id);
+    // Multiple different OCR readings for one field are ambiguous; ask the user
+    // to enter it manually rather than silently selecting one of the readings.
+    if (!values || values.size !== 1) continue;
+    const value = values.values().next().value;
     const error = validateField(field, value);
     suggestions.push({
       matched: true,
@@ -151,7 +167,6 @@ export function suggestFieldsFromOcr(form, rawText) {
       requiresConfirmation: true,
       source: 'ocr',
     });
-    seen.add(field.id);
   }
   return suggestions;
 }
