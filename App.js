@@ -136,6 +136,7 @@ export default function App() {
   const [focusedExternalField, setFocusedExternalField] = useState(null);
   const [focusedFieldCheckBusy, setFocusedFieldCheckBusy] = useState(false);
   const [pendingExternalValue, setPendingExternalValue] = useState('');
+  const [pendingExternalTarget, setPendingExternalTarget] = useState(null);
   const [externalInsertBusy, setExternalInsertBusy] = useState(false);
   const [formValues, setFormValues] = useState({});
   const [pendingField, setPendingField] = useState(null);
@@ -239,6 +240,11 @@ export default function App() {
         setTranscript(finalTranscriptRef.current);
         if (screen === 'crossApp') {
           setPendingExternalValue(parseFocusedFieldUtterance(focusedExternalField?.hint, spokenText));
+          setPendingExternalTarget(focusedExternalField ? {
+            appPackage: focusedExternalField.appPackage,
+            viewId: focusedExternalField.viewId,
+            windowId: focusedExternalField.windowId,
+          } : null);
           setMessage('வெளி App field-க்கான மதிப்பு கிடைத்தது. சரிபார்த்து Confirm செய்யுங்கள்.');
         }
         if (screen === 'scan' && pdfDetectedFields.length > 0) {
@@ -2001,16 +2007,38 @@ export default function App() {
 
     const handleCheckFocusedField = async () => {
       setFocusedFieldCheckBusy(true);
-      const fieldInfo = await getFocusedAccessibilityFieldInfo();
-      setFocusedExternalField(fieldInfo);
-      setFocusedFieldCheckBusy(false);
+      try {
+        const fieldInfo = await getFocusedAccessibilityFieldInfo();
+        setFocusedExternalField(fieldInfo);
+        if (!fieldInfo) {
+          setPendingExternalValue('');
+          setPendingExternalTarget(null);
+        }
+      } finally {
+        setFocusedFieldCheckBusy(false);
+      }
     };
 
     const handleConfirmExternalInsert = async () => {
       const value = pendingExternalValue.trim();
       if (!value) return;
-      if (!focusedExternalField?.appPackage || !focusedExternalField.viewId) {
-        Alert.alert('Field உறுதி செய்ய முடியவில்லை', 'இந்த App நிலையான Field ID வழங்கவில்லை. Hint அல்லது Field வகை மட்டும் வைத்து நிரப்பினால் தவறான இடத்தில் செல்லலாம்; அதனால் பாதுகாப்புக்காக Text நிரப்பப்படவில்லை. வேறு சாதாரண text field-ஐ முயற்சிக்கவும்.');
+      if (!focusedExternalField?.appPackage || !focusedExternalField.viewId || !pendingExternalTarget) {
+        Alert.alert('Field உறுதி செய்ய முடியவில்லை', 'இந்த குரல் மதிப்புடன் Field அடையாளம் இணைக்கப்படவில்லை. புதிய Field தேர்ந்தெடுத்து மீண்டும் பேசுங்கள்.');
+        return;
+      }
+      const latestField = await getFocusedAccessibilityFieldInfo();
+      const sameTarget = latestField &&
+        latestField.appPackage === pendingExternalTarget.appPackage &&
+        latestField.viewId === pendingExternalTarget.viewId &&
+        latestField.windowId === pendingExternalTarget.windowId &&
+        latestField.appPackage === focusedExternalField.appPackage &&
+        latestField.viewId === focusedExternalField.viewId &&
+        latestField.windowId === focusedExternalField.windowId;
+      if (!sameTarget) {
+        setFocusedExternalField(latestField);
+        setPendingExternalValue('');
+        setPendingExternalTarget(null);
+        Alert.alert('Field மாறிவிட்டது', 'பேசிய பிறகு Field அடையாளம் மாறியிருக்கலாம் அல்லது காலாவதியாகியிருக்கலாம். புதிய Field-ஐத் தேர்ந்தெடுத்து மீண்டும் பேசுங்கள்.');
         return;
       }
       Alert.alert(
@@ -2024,6 +2052,7 @@ export default function App() {
             setExternalInsertBusy(false);
             if (accepted) {
               setPendingExternalValue('');
+              setPendingExternalTarget(null);
               setMessage('Recent Apps திறக்கிறது. அதே App-ஐத் தேர்ந்தெடுத்தால், அதே field உறுதிப்படுத்தப்பட்டால் மட்டும் நிரப்பப்படும்.');
             } else {
               Alert.alert('நிரப்ப முடியவில்லை', 'Field அடையாளம் காலாவதியாகியிருக்கலாம் அல்லது Accessibility service இணைக்கப்படவில்லை. மீண்டும் field தேர்ந்தெடுத்து முயற்சிக்கவும்.');
@@ -2095,7 +2124,7 @@ export default function App() {
             <TouchableOpacity style={styles.primaryButton} onPress={handleConfirmExternalInsert} disabled={!pendingExternalValue.trim() || externalInsertBusy}>
               <Text style={styles.primaryButtonText}>{externalInsertBusy ? 'Preparing...' : '✓ Confirm & Choose App'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.textButton} onPress={() => setPendingExternalValue('')}>
+            <TouchableOpacity style={styles.textButton} onPress={() => { setPendingExternalValue(''); setPendingExternalTarget(null); }}>
               <Text style={styles.linkText}>Clear spoken value</Text>
             </TouchableOpacity>
           </View>
