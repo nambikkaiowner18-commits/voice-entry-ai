@@ -2138,6 +2138,7 @@ export default function App() {
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>STEP 3 · VOICE VALUE PREVIEW</Text>
             <Text style={styles.status}>Field வகை (text, email, number, phone போன்றது) கிடைத்தால் காட்டப்படும். ஒவ்வொரு App-மும் வேறுபட்ட metadata தரலாம்; நிலையான View ID இல்லாத field-ஐ பாதுகாப்பாக நிரப்ப முடியாது. உறுதிப்படுத்திய பிறகும் அதே App + அதே Field பொருந்தினால் மட்டுமே நிரப்ப முயற்சிக்கும்.</Text>
+            <Text style={styles.status}>பயன்படுத்தும் முறை: வெளி App-ல் field தேர்வு → இங்கே திரும்பி Check → இங்கேயே Voice மூலம் மதிப்பு சொல்லுங்கள் → Confirm → Recent Apps-ல் அதே App-ஐத் தேர்வு செய்யுங்கள். வேறு App-க்கு மாறியபின் Voice Mode தொடர்ந்து கேட்கும் என்று உறுதி இல்லை; Android சில நேரங்களில் background speech recognition-ஐ நிறுத்தலாம்.</Text>
             <Text style={styles.transcript}>{pendingExternalValue || 'இன்னும் குரல் மதிப்பு இல்லை'}</Text>
             {pendingExternalError ? <Text style={styles.status}>{pendingExternalError}</Text> : null}
             <TouchableOpacity style={styles.voiceButton} onPress={listeningEnabled ? stopListening : startListening}>
