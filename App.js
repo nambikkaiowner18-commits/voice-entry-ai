@@ -174,6 +174,7 @@ export default function App() {
   const [pdfPreviewError, setPdfPreviewError] = useState('');
   const [pdfPageSelection, setPdfPageSelection] = useState('1');
   const [pdfExportBusy, setPdfExportBusy] = useState(false);
+  const pdfExportLockRef = useRef(false);
   const [pdfMergeFile, setPdfMergeFile] = useState(null);
   const [pdfMergeBusy, setPdfMergeBusy] = useState(false);
   const [pdfCompressLevel, setPdfCompressLevel] = useState(6);
@@ -574,6 +575,11 @@ export default function App() {
         : 'சரியான பக்கங்களைத் தேர்ந்தெடுக்கவும்.');
       return;
     }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF page operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfExportBusy(true);
     setScanNotice('தேர்ந்தெடுத்த பக்கங்களையும் மீதமுள்ள பக்கங்களையும் இரண்டு PDF-ஆக பிரிக்கிறது...');
     try {
@@ -617,6 +623,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('PDF பிரிக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
+      pdfExportLockRef.current = false;
       setPdfExportBusy(false);
     }
   };
@@ -650,6 +657,11 @@ export default function App() {
       setScanNotice('குறைந்தது ஒரு பக்கமாவது PDF-ல் இருக்க வேண்டும். எல்லா பக்கங்களையும் நீக்க முடியாது.');
       return;
     }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF page operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfExportBusy(true);
     setScanNotice(mode === 'rotate' ? 'தேர்ந்தெடுத்த பக்கங்கள் 90° clockwise சுழற்றப்படுகின்றன...' : 'தேர்ந்தெடுத்த பக்கங்கள் நீக்கப்பட்டு புதிய PDF உருவாக்கப்படுகிறது...');
     try {
@@ -689,6 +701,7 @@ export default function App() {
     } catch (error) {
       setScanNotice((mode === 'rotate' ? 'PDF பக்கங்களைச் சுழற்ற முடியவில்லை: ' : 'PDF பக்கங்களை நீக்க முடியவில்லை: ') + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
+      pdfExportLockRef.current = false;
       setPdfExportBusy(false);
     }
   };
@@ -707,6 +720,11 @@ export default function App() {
       setScanNotice('எல்லா பக்க எண்களையும் ஒருமுறை மட்டும் சரியான வரிசையில் உள்ளிடுங்கள். உதா: 3,1,2 (மொத்தம் ' + pdfTotalPages + ' பக்கங்கள்).');
       return;
     }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF page operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfExportBusy(true);
     setScanNotice('PDF பக்க வரிசை மாற்றப்படுகிறது...');
     try {
@@ -735,6 +753,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('PDF பக்க வரிசையை மாற்ற முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
+      pdfExportLockRef.current = false;
       setPdfExportBusy(false);
     }
   };
