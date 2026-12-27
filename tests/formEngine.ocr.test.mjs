@@ -175,7 +175,7 @@ test('allows OCR suggestions for empty fields without marking conflicts', () => 
 test('joins immediate unlabeled continuation lines for address fields only', () => {
   const suggestions = suggestFieldsFromOcr(
     form,
-    'Address: 12 Main Street\\nChennai\\nTamil Nadu\\nAge: 28',
+    'Address: 12 Main Street\nChennai\nTamil Nadu\nAge: 28',
   );
   assert.equal(
     suggestions.find((item) => item.fieldId === 'address')?.value,
@@ -185,7 +185,7 @@ test('joins immediate unlabeled continuation lines for address fields only', () 
 });
 
 test('does not append a new labelled line to the preceding address', () => {
-  const suggestions = suggestFieldsFromOcr(form, 'Address: 12 Main Street\\nCity: Chennai');
+  const suggestions = suggestFieldsFromOcr(form, 'Address: 12 Main Street\nCity: Chennai');
   assert.equal(suggestions.find((item) => item.fieldId === 'address')?.value, '12 Main Street');
   assert.equal(suggestions.some((item) => item.fieldId === 'address' && item.value.includes('City')), false);
 });
@@ -193,7 +193,7 @@ test('does not append a new labelled line to the preceding address', () => {
 test('keeps table address cells separate from following free text', () => {
   const suggestions = suggestFieldsFromOcr(
     form,
-    'Name | Address\\nArun | 12 Main Street\\nChennai',
+    'Name | Address\nArun | 12 Main Street\nChennai',
   );
   assert.equal(suggestions.find((item) => item.fieldId === 'address')?.value, '12 Main Street');
 });
@@ -201,13 +201,13 @@ test('keeps table address cells separate from following free text', () => {
 test('omits an address when separate OCR blocks produce conflicting readings', () => {
   const suggestions = suggestFieldsFromOcr(
     form,
-    'Address: 12 Main Street\\nChennai\\nAddress: 14 Lake Road',
+    'Address: 12 Main Street\nChennai\nAddress: 14 Lake Road',
   );
   assert.equal(suggestions.some((item) => item.fieldId === 'address'), false);
 });
 
 test('does not extend an address beyond the 250-character OCR value limit', () => {
   const firstLine = 'x'.repeat(245);
-  const suggestions = suggestFieldsFromOcr(form, `Address: ${firstLine}\\nChennai`);
+  const suggestions = suggestFieldsFromOcr(form, `Address: ${firstLine}\nChennai`);
   assert.equal(suggestions.find((item) => item.fieldId === 'address')?.value, firstLine);
 });
