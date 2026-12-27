@@ -196,14 +196,18 @@ export function suggestFieldsFromOcr(form, rawText) {
   // at least two known labels are present; otherwise use the single-line parser.
   const findInlineLabelSegments = (line) => {
     const matches = [];
-    const lowerLine = line.toLocaleLowerCase();
+    const lowerLine = line.normalize('NFKC').toLocaleLowerCase();
+    // Keep offsets safe: if compatibility normalization changes string length,
+    // fall back to the exact single-label parser instead of slicing wrong text.
+    if (lowerLine.length !== line.length) return [];
     for (const field of form.fields) {
       const labels = [field.label, ...(Array.isArray(field.aliases) ? field.aliases : [])]
         .flatMap((label) => String(label).split(/[\/|]/))
         .map((label) => label.trim())
         .filter(Boolean);
       for (const label of labels) {
-        const lowerLabel = label.toLocaleLowerCase();
+        const lowerLabel = label.normalize('NFKC').toLocaleLowerCase();
+        if (lowerLabel.length !== label.length) continue;
         let fromIndex = 0;
         while (fromIndex < line.length) {
           const startIndex = lowerLine.indexOf(lowerLabel, fromIndex);
