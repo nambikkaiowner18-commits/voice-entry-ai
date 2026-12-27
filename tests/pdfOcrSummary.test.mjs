@@ -54,3 +54,26 @@ test('handles invalid counts and non-array page results safely', () => {
   assert.equal(result.pagesToRead, 0);
   assert.equal(result.text, '');
 });
+
+
+test('ignores malformed and duplicate page results without crashing or duplicating text', () => {
+  const result = buildPdfOcrSummary([
+    null,
+    { pageNumber: 1, text: 'Name: Arun' },
+    { pageNumber: 1, text: 'Name: Duplicate' },
+    { pageNumber: 2, text: 123 },
+  ], 2);
+  assert.equal(result.text, 'PAGE 1\\nName: Arun');
+  assert.deepEqual(result.emptyPageNumbers, [2]);
+});
+
+test('keeps the summary bounded while processing later page statuses', () => {
+  const result = buildPdfOcrSummary([
+    { pageNumber: 1, text: 'A'.repeat(20) },
+    { pageNumber: 2, text: 'B'.repeat(20) },
+    { pageNumber: 3, error: true },
+  ], 3, 3, 25);
+  assert.equal(result.text.length, 25);
+  assert.equal(result.truncated, true);
+  assert.deepEqual(result.failedPageNumbers, [3]);
+});
