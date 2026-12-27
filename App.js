@@ -32,7 +32,7 @@ import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, getFocu
 import {
   isSupabaseConfigured,
   createEmailAccount, signInWithEmail, sendPasswordReset, signOutUser,
-  subscribeToAuth,
+  subscribeToAuth, fetchMyProfile, saveMyProfile,
 } from './src/supabase';
 
 const PERSONAL_FORM = createForm({
@@ -60,6 +60,10 @@ export default function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [profileName, setProfileName] = useState('');
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileNotice, setProfileNotice] = useState('');
   const [language, setLanguage] = useState('ta-IN');
   const [recognizing, setRecognizing] = useState(false);
   const [listeningEnabled, setListeningEnabled] = useState(false);
@@ -220,6 +224,29 @@ export default function App() {
     setAuthReady(true);
   }), []);
 
+  useEffect(() => {
+    if (screen !== 'profile' || !user) return undefined;
+    let alive = true;
+    setProfileLoading(true);
+    setProfileNotice('');
+    setProfileName(String(user.user_metadata?.display_name || user.user_metadata?.full_name || ''));
+    fetchMyProfile()
+      .then(({ data, error }) => {
+        if (error) throw error;
+        if (alive && data) setProfileName(data.display_name || '');
+      })
+      .catch((error) => {
+        if (alive) setProfileNotice(
+          /profiles|schema cache|does not exist/i.test(String(error?.message || ''))
+            ? 'Profile database இன்னும் அமைக்கப்படவில்லை. Supabase SQL Editor-ல் repository migration-ஐ முதலில் Run செய்யுங்கள்.'
+            : 'Profile விவரங்களைப் பெற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் திறக்கவும்.'
+        );
+      })
+      .finally(() => { if (alive) setProfileLoading(false); });
+    return () => { alive = false; };
+  }, [screen, user?.id]);
+
+
   useSpeechRecognitionEvent('start', () => {
     sessionStartingRef.current = false;
     setRecognizing(true);
@@ -348,6 +375,24 @@ export default function App() {
       Alert.alert('பிரச்சினை', friendlyAuthError(error));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    setProfileSaving(true);
+    setProfileNotice('');
+    try {
+      const { error } = await saveMyProfile(profileName);
+      if (error) throw error;
+      setProfileNotice('Profile பெயர் பாதுகாப்பாகச் சேமிக்கப்பட்டது.');
+    } catch (error) {
+      setProfileNotice(
+        /profiles|schema cache|does not exist/i.test(String(error?.message || ''))
+          ? 'Profile database இன்னும் அமைக்கப்படவில்லை. Supabase SQL Editor-ல் repository migration-ஐ Run செய்த பிறகு சேமிக்கலாம்.'
+          : 'Profile சேமிக்க முடியவில்லை. இணைய இணைப்பு மற்றும் Login நிலையைச் சரிபார்க்கவும்.'
+      );
+    } finally {
+      setProfileSaving(false);
     }
   };
 
@@ -2325,6 +2370,53 @@ export default function App() {
     );
   }
 
+  if (screen === 'profile') {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView contentContainerStyle={styles.homeContainer} keyboardShouldPersistTaps="handled">
+          <View style={styles.homeHeader}>
+            <TouchableOpacity onPress={() => setScreen('home')} style={styles.profileButton} accessibilityLabel="Back to home">
+              <Text style={styles.profileButtonText}>‹</Text>
+            </TouchableOpacity>
+            <View style={styles.homeHeaderText}>
+              <Text style={styles.brandEyebrow}>YOUR ACCOUNT</Text>
+              <Text style={styles.homeGreeting}>My Profile</Text>
+            </View>
+          </View>
+          <View style={styles.authCard}>
+            <Text style={styles.authTitle}>Account Details</Text>
+            <Text style={styles.authFieldLabel}>Signed-in Email</Text>
+            <Text style={styles.profileReadOnly}>{user?.email || 'Email unavailable'}</Text>
+            <Text style={styles.authFieldLabel}>Display Name</Text>
+            <TextInput
+              style={styles.authInput}
+              value={profileName}
+              onChangeText={setProfileName}
+              placeholder="உங்கள் பெயர்"
+              placeholderTextColor="#8190A5"
+              maxLength={80}
+              autoCapitalize="words"
+              editable={!profileLoading && !profileSaving}
+            />
+            {profileLoading ? <ActivityIndicator color="#A99AFF" /> : null}
+            {!!profileNotice && <Text style={styles.setupNote}>{profileNotice}</Text>}
+            <TouchableOpacity
+              style={[styles.primaryButton, (profileSaving || profileLoading) && styles.disabledButton]}
+              onPress={handleSaveProfile}
+              disabled={profileSaving || profileLoading}
+            >
+              {profileSaving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>Save Profile</Text>}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleSignOut} style={styles.textButton}>
+              <Text style={styles.linkText}>Logout</Text>
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.setupNote}>உங்கள் Profile விவரங்களை உங்கள் Login account மட்டுமே பார்க்கவும் மாற்றவும் முடியும். இதற்கான Supabase RLS migration-ஐ Project-ல் Apply செய்ய வேண்டும்.</Text>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.homeContainer} showsVerticalScrollIndicator={false}>
@@ -2334,8 +2426,8 @@ export default function App() {
             <Text style={styles.brandEyebrow}>YOUR PERSONAL AI ASSISTANT</Text>
             <Text style={styles.homeGreeting}>வணக்கம்!</Text>
           </View>
-          <TouchableOpacity onPress={handleSignOut} style={styles.profileButton} accessibilityLabel="Logout">
-            <Text style={styles.profileButtonText}>↗</Text>
+          <TouchableOpacity onPress={() => setScreen('profile')} style={styles.profileButton} accessibilityLabel="My Profile">
+            <Text style={styles.profileButtonText}>●</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.heroCard}>
@@ -2486,6 +2578,7 @@ const styles = StyleSheet.create({
   homeGreeting: { color: '#FFFFFF', fontSize: 22, fontWeight: '800', marginTop: 2 },
   profileButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#202B43', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#34415C' },
   profileButtonText: { color: '#D9D3FF', fontSize: 22, fontWeight: '700' },
+  profileReadOnly: { color: '#E6EAF4', backgroundColor: '#111A2D', borderRadius: 12, padding: 14, marginBottom: 14, overflow: 'hidden' },
   heroCard: { width: '100%', overflow: 'hidden', backgroundColor: '#222044', borderRadius: 26, padding: 21, borderWidth: 1, borderColor: '#51458C', marginBottom: 28 },
   heroGlow: { position: 'absolute', width: 190, height: 190, borderRadius: 95, backgroundColor: '#5946A8', opacity: 0.28, right: -65, top: -75 },
   heroEyebrow: { color: '#BDB3FF', fontSize: 10, fontWeight: '800', letterSpacing: 2 },
