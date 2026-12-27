@@ -2,7 +2,7 @@ const { withAndroidManifest, withDangerousMod } = require('@expo/config-plugins'
 const fs = require('fs');
 const path = require('path');
 
-const SERVICE_NAME = '.VoiceEntryAccessibilityService';
+const SERVICE_NAME = 'com.nambikkai.voiceentryai.VoiceEntryAccessibilityService';
 
 function withVoiceEntryAccessibility(config) {
   config = withAndroidManifest(config, (mod) => {
@@ -34,11 +34,10 @@ function withVoiceEntryAccessibility(config) {
 
   config = withDangerousMod(config, ['android', async (mod) => {
     const packageName = mod.android.package;
-    if (!packageName) throw new Error('Set expo.android.package before enabling Voice Entry accessibility.');
-    const packagePath = packageName.split('.').join('/');
-    const javaRoot = path.join(mod.modRequest.platformProjectRoot, 'app/src/main/java', packagePath);
+    if (!packageName || !/^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$/.test(packageName)) {
+      throw new Error('Set a valid expo.android.package before enabling Voice Entry accessibility.');
+    }
     const resRoot = path.join(mod.modRequest.platformProjectRoot, 'app/src/main/res/xml');
-    fs.mkdirSync(javaRoot, { recursive: true });
     fs.mkdirSync(resRoot, { recursive: true });
 
     const xmlSource = `<?xml version="1.0" encoding="utf-8"?>
