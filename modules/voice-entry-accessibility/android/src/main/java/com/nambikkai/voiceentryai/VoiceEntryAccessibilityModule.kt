@@ -20,7 +20,15 @@ class VoiceEntryAccessibilityModule : Module() {
       val expected = ComponentName(context, VoiceEntryAccessibilityService::class.java)
       val matcher = TextUtils.SimpleStringSplitter(':')
       matcher.setString(enabledServices)
-      matcher.any { it.equals(expected.flattenToString(), ignoreCase = true) }
+      val expectedName = expected.flattenToString()
+      var isEnabled = false
+      while (matcher.hasNext()) {
+        if (matcher.next().equals(expectedName, ignoreCase = true)) {
+          isEnabled = true
+          break
+        }
+      }
+      isEnabled
     }
 
     Function("isConnected") {
