@@ -21,7 +21,7 @@ import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from 'expo-speech-recognition';
-import { createForm, FIELD_TYPES, validateForm, validateField, normalizeSpokenDigits } from './src/core/formEngine';
+import { createForm, FIELD_TYPES, validateForm, validateField, normalizeSpokenDigits, suggestFieldsFromOcr } from './src/core/formEngine';
 import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
 import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
 import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, getFocusedAccessibilityFieldInfo, openAccessibilitySettings, requestConfirmedExternalInsert } from './modules/voice-entry-accessibility';
@@ -138,6 +138,7 @@ export default function App() {
   const [externalInsertBusy, setExternalInsertBusy] = useState(false);
   const [formValues, setFormValues] = useState({});
   const [pendingField, setPendingField] = useState(null);
+  const [ocrSuggestionQueue, setOcrSuggestionQueue] = useState([]);
   const [formNotice, setFormNotice] = useState('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.');
   const [scanImage, setScanImage] = useState(null);
   const [scanFile, setScanFile] = useState(null);
@@ -337,8 +338,15 @@ export default function App() {
       return;
     }
     setFormValues((current) => ({ ...current, [pendingField.fieldId]: pendingField.value }));
-    setFormNotice(pendingField.fieldLabel + ' சேமிக்கப்பட்டது. அடுத்த Field-ஐ சொல்லலாம்.');
+    setFormNotice(pendingField.fieldLabel + ' சேமிக்கப்பட்டது.');
     setPendingField(null);
+    setOcrSuggestionQueue((current) => {
+      if (!current.length) return current;
+      const [next, ...remaining] = current;
+      setPendingField(next);
+      setFormNotice('OCR-ல் கண்டறிந்த அடுத்த Field-ஐச் சரிபார்க்கவும்.');
+      return remaining;
+    });
   };
 
   const updateManualField = (fieldId, value) => {
@@ -1329,9 +1337,14 @@ export default function App() {
 
   const useOcrTextInForm = () => {
     if (!ocrText.trim()) return;
+    const suggestions = suggestFieldsFromOcr(PERSONAL_FORM, ocrText);
     setTranscript(ocrText);
     setScreen('form');
-    setFormNotice('OCR உரை கிடைத்துள்ளது. ஒவ்வொரு Field-ஐயும் சரிபார்த்து கைமுறையாக நிரப்புங்கள்.');
+    setPendingField(suggestions[0] || null);
+    setOcrSuggestionQueue(suggestions.slice(1));
+    setFormNotice(suggestions.length
+      ? suggestions.length + ' OCR Field suggestion(s) கிடைத்தன. ஒவ்வொன்றையும் உறுதிப்படுத்துங்கள்.'
+      : 'Label: Value வடிவில் தெளிவான பொருத்தம் கிடைக்கவில்லை. OCR உரையைப் பார்த்து கைமுறையாக நிரப்புங்கள்.');
   };
 
   const startListening = async () => {
@@ -2119,7 +2132,7 @@ export default function App() {
                 <TouchableOpacity disabled={pendingField.valid === false} style={[styles.primaryButton, pendingField.valid === false && styles.disabledButton]} onPress={acceptSuggestedField}>
                   <Text style={styles.primaryButtonText}>✓ Confirm this value</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.textButton} onPress={() => { setPendingField(null); setFormNotice('நிராகரிக்கப்பட்டது. மீண்டும் சொல்லுங்கள்.'); }}>
+                <TouchableOpacity style={styles.textButton} onPress={() => { setPendingField(null); setOcrSuggestionQueue((current) => { const [next, ...remaining] = current; if (next) setPendingField(next); return remaining; }); setFormNotice('இந்த OCR suggestion நிராகரிக்கப்பட்டது. அடுத்த suggestion-ஐச் சரிபார்க்கவும்.'); }}>
                   <Text style={styles.linkText}>Reject</Text>
                 </TouchableOpacity>
               </View>
