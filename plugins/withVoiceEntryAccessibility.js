@@ -40,6 +40,9 @@ function withVoiceEntryAccessibility(config) {
     if (!packageName || !/^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$/.test(packageName)) {
       throw new Error('Set a valid expo.android.package before enabling Voice Entry accessibility.');
     }
+    if (packageName !== 'com.nambikkai.voiceentryai') {
+      throw new Error('Voice Entry Accessibility native module requires expo.android.package to remain com.nambikkai.voiceentryai.');
+    }
     const resRoot = path.join(mod.modRequest.platformProjectRoot, 'app/src/main/res/xml');
     fs.mkdirSync(resRoot, { recursive: true });
 
