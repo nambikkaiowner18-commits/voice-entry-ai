@@ -2093,7 +2093,7 @@ export default function App() {
           { text: 'Cancel', style: 'cancel' },
           { text: 'Confirm & Open Recent Apps', onPress: async () => {
             setExternalInsertBusy(true);
-            const accepted = await requestConfirmedExternalInsert(value);
+            const accepted = await requestConfirmedExternalInsert(value, pendingExternalTarget);
             setExternalInsertBusy(false);
             if (accepted) {
               setPendingExternalValue('');
