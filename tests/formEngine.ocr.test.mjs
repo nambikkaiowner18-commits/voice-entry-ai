@@ -258,3 +258,16 @@ test('rejects a known field value when an unknown label appears at the end', () 
   assert.equal(suggestions.find((item) => item.fieldId === 'fullName')?.value, 'Arun');
   assert.equal(suggestions.some((item) => item.fieldId === 'age'), false);
 });
+
+
+test('matches case-insensitive inline field labels', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'NAME: Arun AGE: 28');
+  assert.equal(suggestions.find((item) => item.fieldId === 'fullName')?.value, 'Arun');
+  assert.equal(suggestions.find((item) => item.fieldId === 'age')?.value, '28');
+});
+
+test('matches full-width compatibility English labels without corrupting value offsets', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'Ｎａｍｅ: Arun Ａｇｅ: 28');
+  assert.equal(suggestions.find((item) => item.fieldId === 'fullName')?.value, 'Arun');
+  assert.equal(suggestions.find((item) => item.fieldId === 'age')?.value, '28');
+});
