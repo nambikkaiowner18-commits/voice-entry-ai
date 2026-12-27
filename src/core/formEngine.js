@@ -35,6 +35,21 @@ export function createForm({ id, title, fields }) {
   return { id: String(id), title: String(title), fields: safeFields };
 }
 
+// Convert common Unicode decimal digits to ASCII before validating or storing
+// numeric values. This supports numeral glyphs without guessing spoken number words.
+export function normalizeSpokenDigits(value = '') {
+  const digitBlocks = [
+    0x0660, 0x06f0, 0x0966, 0x09e6, 0x0a66, 0x0ae6,
+    0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x0e50,
+    0x0ed0, 0x1040,
+  ];
+  return Array.from(String(value ?? ''), (character) => {
+    const codePoint = character.codePointAt(0);
+    const block = digitBlocks.find((start) => codePoint >= start && codePoint <= start + 9);
+    return block === undefined ? character : String(codePoint - block);
+  }).join('');
+}
+
 export function normalizePhrase(value = '') {
   return String(value)
     .normalize('NFKC')
@@ -59,7 +74,10 @@ export function findFieldBySpokenLabel(form, spokenLabel) {
 }
 
 export function validateField(field, rawValue) {
-  const value = String(rawValue ?? '').trim();
+  const raw = String(rawValue ?? '').trim();
+  const value = [FIELD_TYPES.NUMBER, FIELD_TYPES.PHONE].includes(field.type)
+    ? normalizeSpokenDigits(raw)
+    : raw;
   if (field.required && !value) return 'இந்த விவரம் கட்டாயம்.';
 
   if (!value) return null;
@@ -106,7 +124,10 @@ export function suggestFieldValue(form, spokenLabel, spokenValue) {
     };
   }
 
-  const value = String(spokenValue ?? '').trim();
+  const rawValue = String(spokenValue ?? '').trim();
+  const value = [FIELD_TYPES.NUMBER, FIELD_TYPES.PHONE].includes(field.type)
+    ? normalizeSpokenDigits(rawValue)
+    : rawValue;
   const error = validateField(field, value);
   return {
     matched: true,
