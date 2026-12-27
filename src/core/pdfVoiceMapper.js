@@ -47,7 +47,7 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
       if (normalized !== normalizedPrefix && !normalized.startsWith(normalizedPrefix + ' ')) continue;
       const prefixEnd = findOriginalPrefixEnd(original, normalizedPrefix);
       if (prefixEnd < 0) continue;
-      let value = original.slice(prefixEnd).replace(/^\\s*[:=,-]?\\s*/, '').trim();
+      let value = original.slice(prefixEnd).replace(/^\s*[:=,-]?\s*/, '').trim();
       if (!value) continue;
 
       let error = null;
