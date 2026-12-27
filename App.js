@@ -1625,9 +1625,9 @@ export default function App() {
               textContentType="emailAddress"
             />
             {authMode !== 'reset' && <>
-              <Text style={styles.fieldLabel}>Password</Text>
+              <Text style={styles.authFieldLabel}>Password</Text>
               <TextInput
-                style={styles.input}
+                style={styles.authInput}
                 value={password}
                 onChangeText={setPassword}
                 placeholder="குறைந்தது 6 எழுத்துகள்"
@@ -2541,7 +2541,7 @@ export default function App() {
             <Text style={styles.sectionEyebrow}>GET THINGS DONE</Text>
             <Text style={styles.homeSectionTitle}>என்ன செய்ய வேண்டும்?</Text>
           </View>
-          <Text style={styles.sectionCount}>01 — 04</Text>
+          <Text style={styles.sectionCount}>01 — 05</Text>
         </View>
         <View style={styles.featureGrid}>
           <TouchableOpacity style={[styles.featureCard, styles.featureCardPrimary]} onPress={() => { setScreen('form'); setPendingField(null); setFormNotice('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.'); }}>
