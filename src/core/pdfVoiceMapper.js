@@ -75,11 +75,11 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
       let error = null;
       if (['number', 'phone'].includes(item.field.type)) {
         value = normalizeSpokenDigits(value);
-        if (item.field.type === 'number' && !/^-?\\d+(\\.\\d+)?$/.test(value)) {
+        if (item.field.type === 'number' && !/^-?\d+(\\.\d+)?$/.test(value)) {
           error = 'இந்த PDF Field-க்கு எண்ணை மட்டும் சொல்லுங்கள்.';
         }
         if (item.field.type === 'phone') {
-          const digitCount = value.replace(/\\D/g, '').length;
+          const digitCount = value.replace(/\D/g, '').length;
           if (!/^\\+?[0-9\\s()-]{7,20}$/.test(value) || digitCount < 7 || digitCount > 15) {
             error = 'சரியான தொலைபேசி எண்ணைச் சொல்லுங்கள் (7 முதல் 15 இலக்கங்கள்).';
           }
