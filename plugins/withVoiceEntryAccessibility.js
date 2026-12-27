@@ -239,15 +239,16 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       if (pendingValue != null && pendingTarget != null) {
         if (System.currentTimeMillis() - pendingInsertAt > 30_000L) {
           clearPendingInsert()
-        } else if (eventPackage == pendingTarget["appPackage"]) {
+        } else if (eventPackage != pendingTarget["appPackage"]) {
+          // The user focused a different app after confirming. Cancel immediately;
+          // never leave text queued for a later accidental return to the target app.
+          clearPendingInsert()
+          return
+        } else {
           val targetViewId = pendingTarget["viewId"].orEmpty()
           val stableMatch = targetViewId.isNotBlank() &&
             viewId == targetViewId &&
             eventWindowId == pendingTarget["windowId"]
-          if (eventPackage != pendingTarget["appPackage"]) {
-            clearPendingInsert()
-            return
-          }
           if (stableMatch) {
             val args = android.os.Bundle().apply {
               putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, pendingValue)
