@@ -208,6 +208,7 @@ export function suggestFieldsFromOcr(form, rawText) {
       matched: true,
       fieldId: field.id,
       fieldLabel: field.label,
+      fieldType: field.type,
       value,
       valid: !error,
       error,
@@ -217,6 +218,31 @@ export function suggestFieldsFromOcr(form, rawText) {
   }
   return suggestions;
 }
+
+
+export function protectExistingOcrSuggestions(suggestions, existingValues = {}) {
+  if (!Array.isArray(suggestions)) return [];
+  return suggestions.map((suggestion) => {
+    const existingValue = String(existingValues?.[suggestion.fieldId] ?? '').trim();
+    if (!existingValue) {
+      return { ...suggestion, existingValue: '', conflict: false, alreadyPresent: false };
+    }
+    const suggestedValue = String(suggestion.value ?? '').trim();
+    const normalizeForCompare = (value) => (
+      [FIELD_TYPES.NUMBER, FIELD_TYPES.PHONE].includes(suggestion.fieldType)
+        ? normalizeSpokenDigits(value)
+        : value
+    );
+    const alreadyPresent = normalizeForCompare(existingValue) === normalizeForCompare(suggestedValue);
+    return {
+      ...suggestion,
+      existingValue,
+      alreadyPresent,
+      conflict: !alreadyPresent,
+    };
+  });
+}
+
 
 export function validateForm(form, values = {}) {
   const errors = {};
