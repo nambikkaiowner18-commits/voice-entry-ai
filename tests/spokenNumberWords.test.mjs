@@ -16,4 +16,6 @@ test('does not reinterpret cardinal numbers or numeric decimals', () => {
 test('normalizes punctuation-separated phone digit words', () => {
   assert.equal(normalizeSpokenNumberWords('nine, eight, seven, six'), '9876');
   assert.equal(normalizeSpokenNumberWords('ஒன்பது, எட்டு, ஏழு'), '987');
+  assert.equal(normalizeSpokenNumberWords('nine, எட்டு, सात, four'), '9874');
+  assert.equal(normalizeSpokenNumberWords('two eight'), '28');
 });
