@@ -2010,7 +2010,7 @@ export default function App() {
       const value = pendingExternalValue.trim();
       if (!value) return;
       if (!focusedExternalField?.appPackage || !focusedExternalField.viewId) {
-        Alert.alert('Field உறுதி செய்ய முடியவில்லை', 'இந்த App field-க்கு பாதுகாப்பான அடையாளம் கிடைக்கவில்லை. Text நிரப்பப்படவில்லை.');
+        Alert.alert('Field உறுதி செய்ய முடியவில்லை', 'இந்த App நிலையான Field ID வழங்கவில்லை. Hint அல்லது Field வகை மட்டும் வைத்து நிரப்பினால் தவறான இடத்தில் செல்லலாம்; அதனால் பாதுகாப்புக்காக Text நிரப்பப்படவில்லை. வேறு சாதாரண text field-ஐ முயற்சிக்கவும்.');
         return;
       }
       Alert.alert(
@@ -2076,8 +2076,10 @@ export default function App() {
                 <Text style={styles.status}>✓ Field metadata கிடைத்தது</Text>
                 <Text style={styles.status}>Hint: {focusedExternalField.hint || 'கிடைக்கவில்லை'}</Text>
                 <Text style={styles.status}>View ID: {focusedExternalField.viewId || 'கிடைக்கவில்லை'}</Text>
-                <Text style={styles.status}>Type: {focusedExternalField.className || 'கிடைக்கவில்லை'}</Text>
+                <Text style={styles.status}>Field வகை: {focusedExternalField.inputKind || 'அடையாளம் இல்லை'}</Text>
+                <Text style={styles.status}>UI Type: {focusedExternalField.className || 'கிடைக்கவில்லை'}</Text>
                 <Text style={styles.status}>App ID: {focusedExternalField.appPackage || 'கிடைக்கவில்லை'}</Text>
+                {!focusedExternalField.viewId ? <Text style={styles.status}>இந்த App நிலையான Field ID தரவில்லை. Hint/வகை மட்டும் வைத்து நிரப்புவது பாதுகாப்பானதல்ல.</Text> : null}
               </View>
             ) : (
               <Text style={styles.status}>இன்னும் field தகவல் இல்லை. சாதாரண editable field ஒன்றைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும். சில Apps இந்த தகவலை வழங்காது.</Text>
@@ -2085,7 +2087,7 @@ export default function App() {
           </View>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>STEP 3 · VOICE VALUE PREVIEW</Text>
-            <Text style={styles.status}>Field-ஐ தேர்ந்தெடுத்த பிறகு Voice Mode தொடங்கி, நிரப்ப வேண்டிய மதிப்பைச் சொல்லுங்கள். View ID உள்ள field-களில் மட்டுமே Confirm செய்து நிரப்ப முயற்சிக்கப்படும்.</Text>
+            <Text style={styles.status}>Field வகை (text, email, number, phone போன்றது) கிடைத்தால் காட்டப்படும். ஒவ்வொரு App-மும் வேறுபட்ட metadata தரலாம்; நிலையான View ID இல்லாத field-ஐ பாதுகாப்பாக நிரப்ப முடியாது. உறுதிப்படுத்திய பிறகும் அதே App + அதே Field பொருந்தினால் மட்டுமே நிரப்ப முயற்சிக்கும்.</Text>
             <Text style={styles.transcript}>{pendingExternalValue || 'இன்னும் குரல் மதிப்பு இல்லை'}</Text>
             <TouchableOpacity style={styles.voiceButton} onPress={listeningEnabled ? stopListening : startListening}>
               <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ Stop Voice Mode' : '🎤 Start Voice Mode'}</Text>
