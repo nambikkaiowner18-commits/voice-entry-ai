@@ -75,6 +75,9 @@ export function parseDocxText(arrayBuffer, unzipSync, strFromU8) {
   const documentXml = files['word/document.xml'];
   if (!documentXml) throw new Error('DOCX document content was not found.');
   const xml = strFromU8(documentXml);
+  if (typeof xml !== 'string' || xml.length > 2_000_000) {
+    throw new Error('DOCX document content exceeds the safe 2 MB text limit.');
+  }
   const paragraphs = xml.match(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g) || [];
   return paragraphs.map((paragraph) => {
     const tokens = paragraph.match(/<w:t(?:\s[^>]*)?>[\s\S]*?<\/w:t>|<w:tab\s*\/>|<w:br\s*\/>|<w:cr\s*\/>/g) || [];
@@ -99,6 +102,9 @@ export function parseExcelBase64(base64, XLSX) {
   if (!Array.isArray(workbook?.SheetNames) || workbook.SheetNames.length === 0) {
     throw new Error('Excel workbook does not contain any sheets.');
   }
+  if (workbook.SheetNames.length > 50) {
+    throw new Error('Excel workbook exceeds the safe 50-sheet preview limit.');
+  }
 
   return workbook.SheetNames.map((sheetName) => {
     const worksheet = workbook.Sheets?.[sheetName];
@@ -114,7 +120,9 @@ export function parseExcelBase64(base64, XLSX) {
     if (
       !range?.s || !range?.e ||
       !Number.isInteger(range.s.r) || !Number.isInteger(range.e.r) ||
-      range.s.r < 0 || range.e.r < range.s.r
+      !Number.isInteger(range.s.c) || !Number.isInteger(range.e.c) ||
+      range.s.r < 0 || range.e.r < range.s.r || range.e.r > 1048575 ||
+      range.s.c < 0 || range.e.c < range.s.c || range.e.c > 16383
     ) {
       throw new Error('Excel sheet range is invalid: ' + String(sheetName));
     }
