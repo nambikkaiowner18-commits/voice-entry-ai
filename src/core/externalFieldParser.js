@@ -1,4 +1,4 @@
-import { normalizeSpokenDigits } from './formEngine';
+import { normalizeSpokenDigits } from './formEngine.js';
 
 // Strip an explicit field-name prefix only when it matches the focused
 // external field's hint. Plain spoken values remain unchanged.
