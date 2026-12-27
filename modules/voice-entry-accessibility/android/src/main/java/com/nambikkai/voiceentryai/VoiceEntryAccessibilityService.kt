@@ -1,4 +1,4 @@
-package ${packageName}
+package com.nambikkai.voiceentryai
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
