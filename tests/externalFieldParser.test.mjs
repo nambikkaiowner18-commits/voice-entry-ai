@@ -77,6 +77,12 @@ test('validates email and website fields without altering their values', () => {
   assert.notEqual(validateFocusedFieldValue('url', 'not a website').error, null);
 });
 
+test('rejects external field values longer than the native insertion limit', () => {
+  const result = validateFocusedFieldValue('text', 'a'.repeat(4001));
+  assert.equal(result.value, '');
+  assert.notEqual(result.error, null);
+});
+
 test('keeps ordinary text values unchanged and rejects empty values', () => {
   assert.deepEqual(validateFocusedFieldValue('text', 'அருண் குமார்'), {
     value: 'அருண் குமார்',
