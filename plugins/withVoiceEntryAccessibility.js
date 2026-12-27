@@ -85,13 +85,23 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
      * Opens Android's recent-apps switcher. The user chooses the target app;
      * insertion occurs only when the same package and stable field ID return.
      */
-    fun requestConfirmedInsert(value: String): Boolean {
+    fun requestConfirmedInsert(
+      value: String,
+      expectedPackage: String,
+      expectedViewId: String,
+      expectedWindowId: String
+    ): Boolean {
       val service = activeService ?: return false
       if (value.isBlank() || value.length > 4000) return false
+      if (expectedPackage.isBlank() || expectedViewId.isBlank() || expectedWindowId.isBlank()) return false
       val target = getFocusedFieldInfo() ?: return false
-      val targetPackage = target["appPackage"].orEmpty()
-      if (targetPackage.isBlank()) return false
-      if (target["viewId"].orEmpty().isBlank()) return false
+      // Re-check the exact identity inside native code at the moment insertion is requested.
+      // Do not silently bind a confirmed value to a newer or different focused field.
+      if (
+        target["appPackage"] != expectedPackage ||
+        target["viewId"] != expectedViewId ||
+        target["windowId"] != expectedWindowId
+      ) return false
       pendingInsertTarget = target
       pendingInsertValue = value
       val requestTime = System.currentTimeMillis()
