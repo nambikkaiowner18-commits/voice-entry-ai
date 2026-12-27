@@ -177,6 +177,7 @@ export default function App() {
   const [pdfPageSelection, setPdfPageSelection] = useState('1');
   const [pdfExportBusy, setPdfExportBusy] = useState(false);
   const pdfExportLockRef = useRef(false);
+  const pdfLocalSaveLockRef = useRef(false);
   const [pdfMergeFile, setPdfMergeFile] = useState(null);
   const [pdfMergeBusy, setPdfMergeBusy] = useState(false);
   const [pdfCompressLevel, setPdfCompressLevel] = useState(6);
@@ -1000,6 +1001,11 @@ export default function App() {
       return;
     }
     const next = [{ id: String(Date.now()), page: pdfCurrentPage, text: note.slice(0, 1000), createdAt: new Date().toISOString() }, ...pdfNotes].slice(0, 200);
+    if (pdfLocalSaveLockRef.current) {
+      setScanNotice('PDF குறிப்பு அல்லது bookmark சேமிக்கப்படுகிறது. காத்திருக்கவும்.');
+      return;
+    }
+    pdfLocalSaveLockRef.current = true;
     try {
       await AsyncStorage.setItem(getPdfNotesStorageKey(), JSON.stringify(next));
       setPdfNotes(next);
@@ -1008,6 +1014,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('குறிப்பைச் சேமிக்க முடியவில்லை.');
     }
+    finally { pdfLocalSaveLockRef.current = false; }
   };
 
   const removePdfNote = async (id) => {
@@ -1023,6 +1030,11 @@ export default function App() {
 
   const scanExistingPdfFormFields = async () => {
     if (!scanFile?.uri) { setScanNotice('முதலில் PDF தேர்வு செய்யுங்கள்.'); return; }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfFieldsBusy(true);
     setScanNotice('PDF-ல் உள்ள உண்மையான Form Fields தேடப்படுகின்றன...');
     try {
@@ -1039,6 +1051,7 @@ export default function App() {
         : 'இந்த PDF-ல் fillable AcroForm fields கிடைக்கவில்லை. இது scan/image PDF அல்லது சாதாரண PDF ஆக இருக்கலாம்.');
     } catch (error) {
       setScanNotice('PDF Form Fields கண்டறிய முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      pdfExportLockRef.current = false;
     } finally { setPdfFieldsBusy(false); }
   };
 
@@ -1197,6 +1210,11 @@ export default function App() {
       setScanNotice('முதலில் PDF-ல் தேடி முடிவுகளைப் பெறுங்கள்.');
       return;
     }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfAnnotationBusy(true);
     setScanNotice('தேடல் முடிவுகள் PDF-ல் highlight செய்யப்படுகின்றன...');
     try {
@@ -1224,6 +1242,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('PDF highlight செய்ய முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
+      pdfExportLockRef.current = false;
       setPdfAnnotationBusy(false);
     }
   };
@@ -1247,6 +1266,11 @@ export default function App() {
       setScanNotice('PDF Preview load ஆன பிறகு தேடுங்கள்.');
       return;
     }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfSearchBusy(true);
     setPdfSearchResults([]);
     setScanNotice('PDF முழுவதும் தேடப்படுகிறது...');
@@ -1261,6 +1285,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('PDF-ல் தேட முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
+      pdfExportLockRef.current = false;
       setPdfSearchBusy(false);
     }
   };
@@ -1269,6 +1294,11 @@ export default function App() {
     if (!pdfCurrentPage || !pdfTotalPages) return;
     const title = String(pdfBookmarkTitle || '').trim() || 'Page ' + pdfCurrentPage;
     const next = [...pdfBookmarks.filter((item) => item.page !== pdfCurrentPage), { page: pdfCurrentPage, title: title.slice(0, 60) }].sort((a, b) => a.page - b.page);
+    if (pdfLocalSaveLockRef.current) {
+      setScanNotice('PDF குறிப்பு அல்லது bookmark சேமிக்கப்படுகிறது. காத்திருக்கவும்.');
+      return;
+    }
+    pdfLocalSaveLockRef.current = true;
     try {
       await AsyncStorage.setItem(getPdfBookmarkStorageKey(), JSON.stringify(next));
       setPdfBookmarks(next);
@@ -1277,6 +1307,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('Bookmark சேமிக்க முடியவில்லை. Storage அனுமதியைச் சரிபார்க்கவும்.');
     }
+    finally { pdfLocalSaveLockRef.current = false; }
   };
 
   const removePdfBookmark = async (page) => {
