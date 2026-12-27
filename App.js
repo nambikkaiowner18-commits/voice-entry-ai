@@ -1361,17 +1361,21 @@ export default function App() {
     }
   };
 
-  const useOcrTextInForm = () => {
-    if (!ocrText.trim()) return;
-    const suggestions = suggestFieldsFromOcr(PERSONAL_FORM, ocrText);
-    setTranscript(ocrText);
+  const useRecognizedTextInForm = (rawText, sourceLabel) => {
+    const text = String(rawText || '').trim();
+    if (!text) return;
+    const suggestions = suggestFieldsFromOcr(PERSONAL_FORM, text);
+    setTranscript(text);
     setScreen('form');
     setPendingField(suggestions[0] || null);
     setOcrSuggestionQueue(suggestions.slice(1));
     setFormNotice(suggestions.length
-      ? suggestions.length + ' OCR Field suggestion(s) கிடைத்தன. ஒவ்வொன்றையும் உறுதிப்படுத்துங்கள்.'
-      : 'Label: Value வடிவில் தெளிவான பொருத்தம் கிடைக்கவில்லை. OCR உரையைப் பார்த்து கைமுறையாக நிரப்புங்கள்.');
+      ? suggestions.length + ' ' + sourceLabel + ' Field suggestion(s) கிடைத்தன. ஒவ்வொன்றையும் உறுதிப்படுத்துங்கள்.'
+      : 'Label: Value வடிவில் தெளிவான பொருத்தம் கிடைக்கவில்லை. உரையைப் பார்த்து கைமுறையாக நிரப்புங்கள்.');
   };
+
+  const useOcrTextInForm = () => useRecognizedTextInForm(ocrText, 'OCR');
+  const useDocumentTextInForm = () => useRecognizedTextInForm(documentText, 'Document/OCR');
 
   const startListening = async () => {
     try {
@@ -1989,7 +1993,7 @@ export default function App() {
                 placeholder="Document text"
                 placeholderTextColor="#8190A5"
               />
-              <TouchableOpacity style={styles.primaryButton} onPress={() => { setTranscript(documentText); setScreen('form'); setFormNotice('Document text கிடைத்துள்ளது. தேவையான விவரங்களைச் சரிபார்த்து கைமுறையாக நிரப்புங்கள்.'); }}>
+              <TouchableOpacity style={styles.primaryButton} onPress={useDocumentTextInForm}>
                 <Text style={styles.primaryButtonText}>Use Text in Form Assistant</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.documentReadButton} onPress={shareDocumentText}>
