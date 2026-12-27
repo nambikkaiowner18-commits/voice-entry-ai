@@ -19,6 +19,9 @@ export function parseFocusedFieldUtterance(fieldHint, utterance) {
 export function validateFocusedFieldValue(inputKind, rawValue) {
   const raw = String(rawValue ?? '').trim();
   if (!raw) return { value: '', error: 'குரலில் மதிப்பு கிடைக்கவில்லை.' };
+  if (raw.length > 4000) {
+    return { value: '', error: 'மதிப்பு மிக நீளமாக உள்ளது. 4000 எழுத்துகளுக்குள் மீண்டும் சொல்லுங்கள்.' };
+  }
 
   if (inputKind === 'number') {
     const value = normalizeSpokenDigits(normalizeSpokenNumberWords(raw));
