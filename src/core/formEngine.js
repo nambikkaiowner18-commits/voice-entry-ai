@@ -106,6 +106,46 @@ export function validateField(field, rawValue) {
   return null;
 }
 
+// Extract conservative OCR suggestions from explicit label/value lines only.
+// Every result is a suggestion requiring user confirmation; unmatched text is ignored.
+export function suggestFieldsFromOcr(form, rawText) {
+  if (!form || !Array.isArray(form.fields)) return [];
+  const suggestions = [];
+  const seen = new Set();
+  const lines = String(rawText ?? '').split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
+  for (const line of lines) {
+    const match = line.match(/^(.{1,80}?)\\s*(?::|：|=|\\t|\\s[-–—]\\s)\\s*(.+)$/);
+    if (!match) continue;
+    const spokenLabel = normalizePhrase(match[1]);
+    const rawValue = match[2].trim();
+    if (!spokenLabel || !rawValue) continue;
+    const matches = form.fields.filter((field) => {
+      const labels = [field.label, ...(Array.isArray(field.aliases) ? field.aliases : [])]
+        .flatMap((label) => String(label).split(/[\\/|]/))
+        .map(normalizePhrase);
+      return labels.includes(spokenLabel);
+    });
+    if (matches.length !== 1 || seen.has(matches[0].id)) continue;
+    const field = matches[0];
+    const value = [FIELD_TYPES.NUMBER, FIELD_TYPES.PHONE].includes(field.type)
+      ? normalizeSpokenDigits(rawValue)
+      : rawValue;
+    const error = validateField(field, value);
+    suggestions.push({
+      matched: true,
+      fieldId: field.id,
+      fieldLabel: field.label,
+      value,
+      valid: !error,
+      error,
+      requiresConfirmation: true,
+      source: 'ocr',
+    });
+    seen.add(field.id);
+  }
+  return suggestions;
+}
+
 export function validateForm(form, values = {}) {
   const errors = {};
   for (const field of form.fields) {
