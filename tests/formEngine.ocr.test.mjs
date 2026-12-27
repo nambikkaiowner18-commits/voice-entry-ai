@@ -4,6 +4,7 @@ import {
   createForm,
   FIELD_TYPES,
   suggestFieldsFromOcr,
+  protectExistingOcrSuggestions,
 } from '../src/core/formEngine.js';
 
 const form = createForm({
@@ -130,4 +131,41 @@ test('omits fields with conflicting values across table rows', () => {
   );
   assert.equal(suggestions.some((item) => item.fieldId === 'fullName'), false);
   assert.equal(suggestions.some((item) => item.fieldId === 'age'), false);
+});
+
+
+test('marks conflicting OCR values instead of replacing values already entered', () => {
+  const suggestions = protectExistingOcrSuggestions(
+    suggestFieldsFromOcr(form, 'Name: Arun\\nAge: 28'),
+    { fullName: 'Arjun', age: '30' },
+  );
+  assert.equal(suggestions.find((item) => item.fieldId === 'fullName')?.conflict, true);
+  assert.equal(suggestions.find((item) => item.fieldId === 'fullName')?.existingValue, 'Arjun');
+  assert.equal(suggestions.find((item) => item.fieldId === 'age')?.conflict, true);
+});
+
+test('marks identical OCR values as already present and avoids unnecessary replacement', () => {
+  const suggestions = protectExistingOcrSuggestions(
+    suggestFieldsFromOcr(form, 'Name: Arun\\nAge: 28'),
+    { fullName: 'Arun', age: '28' },
+  );
+  assert.equal(suggestions.every((item) => item.alreadyPresent), true);
+  assert.equal(suggestions.some((item) => item.conflict), false);
+});
+
+test('compares normalized Unicode digits for existing number and phone values', () => {
+  const suggestions = protectExistingOcrSuggestions(
+    suggestFieldsFromOcr(form, 'Age: ௨௮\\nPhone: ٩٨٧٦٥٤٣٢١٠'),
+    { age: '28', phone: '9876543210' },
+  );
+  assert.equal(suggestions.every((item) => item.alreadyPresent), true);
+});
+
+test('allows OCR suggestions for empty fields without marking conflicts', () => {
+  const suggestions = protectExistingOcrSuggestions(
+    suggestFieldsFromOcr(form, 'Name: Arun'),
+    {},
+  );
+  assert.equal(suggestions[0].conflict, false);
+  assert.equal(suggestions[0].alreadyPresent, false);
 });
