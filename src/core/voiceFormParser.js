@@ -1,4 +1,4 @@
-import { normalizePhrase } from './formEngine';
+import { normalizePhrase, validateField } from './formEngine';
 
 const LABELS = [
   {
@@ -64,11 +64,14 @@ export function parseVoiceFieldCommand(form, utterance) {
     return { matched: false, reason: 'Field பெயருக்குப் பிறகு அதன் மதிப்பையும் சொல்லுங்கள்.' };
   }
 
+  const error = validateField(field, value);
   return {
     matched: true,
     fieldId: field.id,
     fieldLabel: field.label,
     value,
+    valid: !error,
+    error,
     requiresConfirmation: true,
   };
 }
