@@ -817,6 +817,10 @@ export default function App() {
 
   const confirmPdfVoiceSuggestion = () => {
     if (!pendingPdfVoiceField?.matched) return;
+    if (pendingPdfVoiceField.valid === false) {
+      setScanNotice(pendingPdfVoiceField.error || 'இந்த மதிப்பைச் சரிபார்த்து மீண்டும் சொல்லுங்கள்.');
+      return;
+    }
     setPdfDetectedValues((current) => ({
       ...current,
       [pendingPdfVoiceField.fieldName]: pendingPdfVoiceField.value,
@@ -1784,8 +1788,9 @@ export default function App() {
                         <Text style={styles.pdfExtractTitle}>REVIEW VOICE VALUE</Text>
                         <Text style={styles.pdfExtractHint}>Field: {pendingPdfVoiceField.fieldName}</Text>
                         <Text style={styles.pdfExtractHint}>Recognized value: {pendingPdfVoiceField.value}</Text>
+                        {pendingPdfVoiceField.error ? <Text style={styles.pdfExtractHint}>{pendingPdfVoiceField.error}</Text> : null}
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                          <TouchableOpacity style={styles.pdfSaveButton} onPress={confirmPdfVoiceSuggestion}>
+                          <TouchableOpacity disabled={pendingPdfVoiceField.valid === false} style={[styles.pdfSaveButton, pendingPdfVoiceField.valid === false && styles.pdfPageButtonDisabled]} onPress={confirmPdfVoiceSuggestion}>
                             <Text style={styles.pdfPageButtonText}>✓ Confirm Value</Text>
                           </TouchableOpacity>
                           <TouchableOpacity style={styles.pdfPageButton} onPress={() => setPendingPdfVoiceField(null)}>
