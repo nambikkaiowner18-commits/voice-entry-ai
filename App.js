@@ -365,8 +365,12 @@ export default function App() {
       setFormNotice('ஏற்கெனவே உள்ள மதிப்பு பாதுகாக்கப்பட்டுள்ளது. பழைய மதிப்பை வைத்திருக்க Reject / Keep Existing தேர்வு செய்யுங்கள்.');
       return;
     }
-    const currentValue = String(formValues[pendingField.fieldId] ?? '').trim();
-    if (currentValue && currentValue !== String(pendingField.value ?? '').trim()) {
+    const rawCurrentValue = String(formValues[pendingField.fieldId] ?? '').trim();
+    const rawSuggestedValue = String(pendingField.value ?? '').trim();
+    const numericField = [FIELD_TYPES.NUMBER, FIELD_TYPES.PHONE].includes(pendingField.fieldType);
+    const currentValue = numericField ? normalizeSpokenDigits(rawCurrentValue) : rawCurrentValue;
+    const suggestedValue = numericField ? normalizeSpokenDigits(rawSuggestedValue) : rawSuggestedValue;
+    if (currentValue && currentValue !== suggestedValue) {
       setPendingField({ ...pendingField, conflict: true, existingValue: currentValue });
       setFormNotice('இந்த Field-ல் புதிய மதிப்பு ஏற்கெனவே உள்ளது. OCR மதிப்பு தானாக மாற்றப்படாது.');
       return;
