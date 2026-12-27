@@ -312,6 +312,7 @@ import {
   parseFocusedFieldUtterance,
   validateFocusedFieldValue,
 } from '../src/core/externalFieldParser.js';
+import { normalizeSpokenNumberWords } from '../src/core/formEngine.js';
 
 test('external field parser strips only the matching focused-field prefix', () => {
   assert.equal(parseFocusedFieldUtterance('Name', 'Name is Arun'), 'Arun');
@@ -376,4 +377,19 @@ test('PDF voice parser preserves Unicode field labels and values', () => {
   assert.equal(result.matched, true);
   assert.equal(result.fieldName, 'பெயர்');
   assert.equal(result.value, 'அருண் குமார்');
+});
+
+test('spoken digit words normalize conservatively across English Tamil and Hindi', () => {
+  assert.equal(normalizeSpokenNumberWords('one two three zero'), '1230');
+  assert.equal(normalizeSpokenNumberWords('ஒன்று இரண்டு மூன்று'), '123');
+  assert.equal(normalizeSpokenNumberWords('एक दो तीन'), '123');
+  assert.equal(normalizeSpokenNumberWords('twenty eight'), 'twenty eight');
+  assert.equal(normalizeSpokenNumberWords('one hundred'), 'one hundred');
+});
+
+test('spoken digit words are normalized in number and phone validation', () => {
+  assert.equal(validateFocusedFieldValue('number', 'two eight').value, '28');
+  assert.equal(validateFocusedFieldValue('phone', 'nine eight seven six five four three two one zero').value, '9876543210');
+  assert.equal(validateFocusedFieldValue('phone', 'ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று பூஜ்ஜியம்').value, '9876543210');
+  assert.equal(validateFocusedFieldValue('phone', 'नौ आठ सात छह पांच चार तीन दो एक शून्य').value, '9876543210');
 });
