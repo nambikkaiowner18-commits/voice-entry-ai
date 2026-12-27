@@ -1429,7 +1429,7 @@ export default function App() {
       } else if (isText || isCsv) {
         const content = await FileSystem.readAsStringAsync(scanFile.uri, { encoding: FileSystem.EncodingType.UTF8 });
         if (isCsv) {
-          const rows = parseCsvRows(content);
+          const rows = parseCsvRows(content, 101);
           const preview = rows.slice(0, 100).map((row) => row.join('  |  ')).join('\n');
           setDocumentText(preview);
           setScanNotice(rows.length > 100 ? 'CSV வாசிக்கப்பட்டது. முதல் 100 வரிசைகள் மட்டும் preview-ல் காட்டப்படுகின்றன.' : 'CSV வாசிக்கப்பட்டது. உள்ளடக்கத்தைச் சரிபார்க்கவும்.');
