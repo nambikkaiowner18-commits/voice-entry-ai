@@ -83,7 +83,7 @@ export function parseVoiceFieldCommand(form, utterance) {
   }
   const rawValue = original.slice(prefixEnd).replace(/^\s*[:,-]?\s*/, '').trim();
   const value = field && ['number', 'phone'].includes(field.type)
-    ? normalizeSpokenDigits(rawValue)
+    ? normalizeSpokenDigits(normalizeSpokenNumberWords(rawValue))
     : rawValue;
   if (!value || !field) {
     return { matched: false, reason: 'Field பெயருக்குப் பிறகு அதன் மதிப்பையும் சொல்லுங்கள்.' };
