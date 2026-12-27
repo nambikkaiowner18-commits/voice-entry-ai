@@ -1,4 +1,7 @@
-export function parseCsvRows(input) {
+export function parseCsvRows(input, maxRows = Number.POSITIVE_INFINITY) {
+  if (!(maxRows === Number.POSITIVE_INFINITY || (Number.isInteger(maxRows) && maxRows >= 1))) {
+    throw new Error('CSV row limit must be a positive integer.');
+  }
   const rows = [];
   let row = [];
   let cell = '';
@@ -20,7 +23,7 @@ export function parseCsvRows(input) {
     } else if ((character === '\n' || character === '\r') && !quoted) {
       if (character === '\r' && source[index + 1] === '\n') index += 1;
       row.push(cell);
-      if (row.some((value) => value.length > 0)) rows.push(row);
+      if (row.some((value) => value.length > 0) && rows.length < maxRows) rows.push(row);
       row = [];
       cell = '';
     } else {
