@@ -77,11 +77,48 @@ export function parseDocxText(arrayBuffer, unzipSync, strFromU8) {
 }
 
 export function parseExcelBase64(base64, XLSX) {
+  if (typeof base64 !== 'string' || !base64.trim()) {
+    throw new Error('Excel file data is empty.');
+  }
+  if (!XLSX?.read || !XLSX?.utils?.sheet_to_json || !XLSX?.utils?.decode_range) {
+    throw new Error('Excel reader is not available.');
+  }
+
   const workbook = XLSX.read(base64, { type: 'base64' });
+  if (!Array.isArray(workbook?.SheetNames) || workbook.SheetNames.length === 0) {
+    throw new Error('Excel workbook does not contain any sheets.');
+  }
+
   return workbook.SheetNames.map((sheetName) => {
-    const worksheet = workbook.Sheets[sheetName];
-    const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false, defval: '' });
-    const preview = rows.slice(0, 100).map((row) => row.map((cell) => String(cell)).join('  |  ')).join('\n');
-    return { sheetName, preview, rowCount: rows.length };
+    const worksheet = workbook.Sheets?.[sheetName];
+    if (!worksheet || typeof worksheet !== 'object') {
+      throw new Error('Excel sheet content is missing: ' + String(sheetName));
+    }
+
+    if (typeof worksheet['!ref'] !== 'string' || !worksheet['!ref'].trim()) {
+      return { sheetName, preview: '', rowCount: 0 };
+    }
+
+    const range = XLSX.utils.decode_range(worksheet['!ref']);
+    if (
+      !range?.s || !range?.e ||
+      !Number.isInteger(range.s.r) || !Number.isInteger(range.e.r) ||
+      range.s.r < 0 || range.e.r < range.s.r
+    ) {
+      throw new Error('Excel sheet range is invalid: ' + String(sheetName));
+    }
+
+    const previewRange = {
+      s: range.s,
+      e: { ...range.e, r: Math.min(range.e.r, range.s.r + 99) },
+    };
+    const rows = XLSX.utils.sheet_to_json(worksheet, {
+      header: 1,
+      raw: false,
+      defval: '',
+      range: previewRange,
+    });
+    const preview = rows.map((row) => row.map((cell) => String(cell)).join('  |  ')).join('\n');
+    return { sheetName, preview, rowCount: range.e.r - range.s.r + 1 };
   });
 }
