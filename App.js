@@ -251,6 +251,7 @@ export default function App() {
         }
   if (screen === 'form') {
           const parsed = parseVoiceFieldCommand(PERSONAL_FORM, spokenText);
+          setOcrSuggestionQueue([]);
           setPendingField(parsed.matched ? parsed : null);
           setFormNotice(parsed.matched ? 'மதிப்பைச் சரிபார்த்து Confirm அழுத்துங்கள்.' : parsed.reason);
         }
@@ -352,6 +353,7 @@ export default function App() {
   const updateManualField = (fieldId, value) => {
     setFormValues((current) => ({ ...current, [fieldId]: value }));
     setPendingField(null);
+    setOcrSuggestionQueue([]);
   };
 
   const reviewForm = () => {
