@@ -809,10 +809,12 @@ export default function App() {
   };
 
 
-  const getPdfBookmarkStorageKey = () => 'voice-entry-ai:pdf-bookmarks:' + String(scanFile?.name || 'document');
+  // Keep locally stored PDF annotations separate for each signed-in account.
+  // Never fall back to a shared filename-only key, which could expose another
+  // account's bookmarks or notes on the same device.
+  const getPdfBookmarkStorageKey = () => 'voice-entry-ai:user:' + String(user?.id || 'signed-out') + ':pdf-bookmarks:' + String(scanFile?.name || 'document');
 
-
-  const getPdfNotesStorageKey = () => 'voice-entry-ai:pdf-notes:' + String(scanFile?.name || 'document');
+  const getPdfNotesStorageKey = () => 'voice-entry-ai:user:' + String(user?.id || 'signed-out') + ':pdf-notes:' + String(scanFile?.name || 'document');
 
   const loadPdfNotes = async () => {
     try {
