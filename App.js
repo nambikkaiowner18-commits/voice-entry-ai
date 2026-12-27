@@ -1632,7 +1632,7 @@ export default function App() {
             </Text>
             {authMode === 'signup' && <>
               <Text style={styles.authFieldLabel}>Display Name</Text>
-              <TextInput
+              <TextInput accessibilityLabel={"உங்கள் பெயர்"}
                 style={styles.authInput}
                 value={signupName}
                 onChangeText={setSignupName}
@@ -1645,7 +1645,7 @@ export default function App() {
               />
             </>}
             <Text style={styles.authFieldLabel}>Email</Text>
-            <TextInput
+            <TextInput accessibilityLabel={"உங்கள் email"}
               style={styles.authInput}
               value={email}
               onChangeText={setEmail}
@@ -1658,7 +1658,7 @@ export default function App() {
             />
             {authMode !== 'reset' && <>
               <Text style={styles.authFieldLabel}>Password</Text>
-              <TextInput
+              <TextInput accessibilityLabel={"குறைந்தது 6 எழுத்துகள்"}
                 style={styles.authInput}
                 value={password}
                 onChangeText={setPassword}
@@ -2009,7 +2009,7 @@ export default function App() {
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>MY BOOKMARKS</Text>
                 <Text style={styles.pdfExtractHint}>தற்போதைய பக்கத்தை bookmark ஆகச் சேமிக்கலாம்.</Text>
-                <TextInput
+                <TextInput accessibilityLabel={"Text input"}
                   style={styles.pdfPageInput}
                   value={pdfBookmarkTitle}
                   onChangeText={setPdfBookmarkTitle}
@@ -2085,7 +2085,7 @@ export default function App() {
                         <View key={field.name + '-' + index} style={styles.pdfExtractPanel}>
                           <Text style={styles.pdfExtractTitle}>{field.name}</Text>
                           <Text style={styles.pdfExtractHint}>Type: {field.type} • Page: {field.page + 1}{field.readOnly ? ' • Read-only' : ''}</Text>
-                          <TextInput style={styles.pdfPageInput} value={String(pdfDetectedValues[field.name] ?? '')} onChangeText={(value) => updateDetectedPdfFieldValue(field.name, value)} placeholder={hint} placeholderTextColor="#8190A5" editable={!pdfFieldsBusy && !field.readOnly && supported} />
+                          <TextInput accessibilityLabel={"PDF field value"} style={styles.pdfPageInput} value={String(pdfDetectedValues[field.name] ?? '')} onChangeText={(value) => updateDetectedPdfFieldValue(field.name, value)} placeholder={hint} placeholderTextColor="#8190A5" editable={!pdfFieldsBusy && !field.readOnly && supported} />
                           {!supported && <Text style={styles.pdfExtractHint}>இந்த field type-ஐ இந்த editor மூலம் மாற்ற முடியாது.</Text>}
                         </View>
                       );
@@ -2103,7 +2103,7 @@ export default function App() {
                 {pdfFormFields.map((field, index) => (
                   <View key={field.id} style={styles.pdfExtractPanel}>
                     <Text style={styles.pdfExtractTitle}>FIELD {index + 1}</Text>
-                    <TextInput
+                    <TextInput accessibilityLabel={"PDF form field label"}
                       style={styles.pdfPageInput}
                       value={field.label}
                       onChangeText={(value) => updatePdfFormField(field.id, 'label', value)}
@@ -2112,7 +2112,7 @@ export default function App() {
                       maxLength={60}
                       editable={!pdfFillBusy}
                     />
-                    <TextInput
+                    <TextInput accessibilityLabel={"PDF form field value"}
                       style={styles.pdfPageInput}
                       value={field.value}
                       onChangeText={(value) => updatePdfFormField(field.id, 'value', value)}
@@ -2129,7 +2129,7 @@ export default function App() {
                 <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={addPdfFormFieldRow} disabled={pdfFillBusy || pdfFormFields.length >= 12}>
                   <Text style={styles.pdfPageButtonText}>＋ Add Another Field (up to 12)</Text>
                 </TouchableOpacity>
-                <TextInput
+                <TextInput accessibilityLabel={"Type your name as signature (optional)"}
                   style={styles.pdfPageInput}
                   value={pdfTypedSignature}
                   onChangeText={setPdfTypedSignature}
@@ -2146,7 +2146,7 @@ export default function App() {
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>PDF NOTES</Text>
                 <Text style={styles.pdfExtractHint}>இந்த PDF-க்கான தனிப்பட்ட குறிப்பை தற்போதைய பக்கத்துடன் சேமிக்கலாம். Notes app-ல் மட்டும் இருக்கும்; PDF-க்குள் சேராது.</Text>
-                <TextInput
+                <TextInput accessibilityLabel={"இந்தப் பக்கத்தைப் பற்றிய குறிப்பு..."}
                   style={[styles.pdfPageInput, { minHeight: 90, textAlignVertical: 'top' }]}
                   value={pdfNoteText}
                   onChangeText={setPdfNoteText}
@@ -2189,7 +2189,7 @@ export default function App() {
           {documentText ? (
             <View style={styles.transcriptCard}>
               <Text style={styles.transcriptTitle}>DOCUMENT CONTENT · REVIEW REQUIRED</Text>
-              <TextInput
+              <TextInput accessibilityLabel={"Document text"}
                 style={[styles.input, styles.ocrTextInput]}
                 value={documentText}
                 onChangeText={setDocumentText}
@@ -2236,7 +2236,7 @@ export default function App() {
           {ocrText ? (
             <View style={styles.transcriptCard}>
               <Text style={styles.transcriptTitle}>OCR Result · Review Required</Text>
-              <TextInput
+              <TextInput accessibilityLabel={"Detected text"}
                 style={[styles.input, styles.ocrTextInput]}
                 value={ocrText}
                 onChangeText={setOcrText}
@@ -2463,7 +2463,7 @@ export default function App() {
           {PERSONAL_FORM.fields.map((field) => (
             <View key={field.id} style={styles.formField}>
               <Text style={styles.fieldLabel}>{field.label}{field.required ? ' *' : ''}</Text>
-              <TextInput
+              <TextInput accessibilityLabel={"{field.label}"}
                 style={styles.input}
                 value={formValues[field.id] || ''}
                 onChangeText={(value) => updateManualField(field.id, value)}
@@ -2501,7 +2501,7 @@ export default function App() {
             <Text style={styles.authFieldLabel}>Signed-in Email</Text>
             <Text style={styles.profileReadOnly}>{user?.email || 'Email unavailable'}</Text>
             <Text style={styles.authFieldLabel}>Display Name</Text>
-            <TextInput
+            <TextInput accessibilityLabel={"Display name"}
               style={styles.authInput}
               value={profileName}
               onChangeText={setProfileName}
