@@ -1,4 +1,4 @@
-import { normalizePhrase } from './formEngine';
+import { normalizePhrase, normalizeSpokenDigits } from './formEngine';
 
 // Find the exact original-text boundary after a normalized command prefix.
 // This keeps Tamil/Hindi/Unicode text and punctuation from shifting the slice.
@@ -23,7 +23,7 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
   }
 
   const candidates = fields
-    .filter((field) => !field.readOnly && ['text', 'checkbox', 'radio', 'combobox', 'listbox'].includes(field.type))
+    .filter((field) => !field.readOnly && ['text', 'number', 'phone', 'checkbox', 'radio', 'combobox', 'listbox'].includes(field.type))
     .map((field) => {
       const label = String(field.name || '').replace(/[_.-]+/g, ' ').trim();
       return { field, label, normalizedLabel: normalizePhrase(label) };
@@ -73,6 +73,18 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
       if (!value) continue;
 
       let error = null;
+      if (['number', 'phone'].includes(item.field.type)) {
+        value = normalizeSpokenDigits(value);
+        if (item.field.type === 'number' && !/^-?\\d+(\\.\\d+)?$/.test(value)) {
+          error = 'இந்த PDF Field-க்கு எண்ணை மட்டும் சொல்லுங்கள்.';
+        }
+        if (item.field.type === 'phone') {
+          const digitCount = value.replace(/\\D/g, '').length;
+          if (!/^\\+?[0-9\\s()-]{7,20}$/.test(value) || digitCount < 7 || digitCount > 15) {
+            error = 'சரியான தொலைபேசி எண்ணைச் சொல்லுங்கள் (7 முதல் 15 இலக்கங்கள்).';
+          }
+        }
+      }
       if (item.field.type === 'checkbox') {
         const word = normalizePhrase(value);
         if (['yes', 'true', 'on', 'checked', 'ஆம்', 'சரி'].includes(word)) value = 'true';
