@@ -47,6 +47,8 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 
 /**
@@ -61,6 +63,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
     @Volatile private var pendingInsertValue: String? = null
     @Volatile private var pendingInsertTarget: Map<String, String>? = null
     @Volatile private var pendingInsertAt: Long = 0L
+    private val pendingInsertTimeoutHandler = Handler(Looper.getMainLooper())
 
     fun isConnected(): Boolean = activeService != null
 
@@ -91,17 +94,19 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       if (target["viewId"].orEmpty().isBlank()) return false
       pendingInsertTarget = target
       pendingInsertValue = value
-      pendingInsertAt = System.currentTimeMillis()
+      val requestTime = System.currentTimeMillis()
+      pendingInsertAt = requestTime
+      pendingInsertTimeoutHandler.removeCallbacksAndMessages(null)
+      pendingInsertTimeoutHandler.postDelayed({
+        if (pendingInsertAt == requestTime) clearPendingInsert()
+      }, 15_000L)
       val returned = service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-      if (!returned) {
-        pendingInsertTarget = null
-        pendingInsertValue = null
-        pendingInsertAt = 0L
-      }
+      if (!returned) clearPendingInsert()
       return returned
     }
 
     private fun clearPendingInsert() {
+      pendingInsertTimeoutHandler.removeCallbacksAndMessages(null)
       pendingInsertTarget = null
       pendingInsertValue = null
       pendingInsertAt = 0L
