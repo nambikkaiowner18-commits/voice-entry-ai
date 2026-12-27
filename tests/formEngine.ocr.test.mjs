@@ -136,7 +136,7 @@ test('omits fields with conflicting values across table rows', () => {
 
 test('marks conflicting OCR values instead of replacing values already entered', () => {
   const suggestions = protectExistingOcrSuggestions(
-    suggestFieldsFromOcr(form, 'Name: Arun\\nAge: 28'),
+    suggestFieldsFromOcr(form, 'Name: Arun\nAge: 28'),
     { fullName: 'Arjun', age: '30' },
   );
   assert.equal(suggestions.find((item) => item.fieldId === 'fullName')?.conflict, true);
@@ -146,7 +146,7 @@ test('marks conflicting OCR values instead of replacing values already entered',
 
 test('marks identical OCR values as already present and avoids unnecessary replacement', () => {
   const suggestions = protectExistingOcrSuggestions(
-    suggestFieldsFromOcr(form, 'Name: Arun\\nAge: 28'),
+    suggestFieldsFromOcr(form, 'Name: Arun\nAge: 28'),
     { fullName: 'Arun', age: '28' },
   );
   assert.equal(suggestions.every((item) => item.alreadyPresent), true);
@@ -155,7 +155,7 @@ test('marks identical OCR values as already present and avoids unnecessary repla
 
 test('compares normalized Unicode digits for existing number and phone values', () => {
   const suggestions = protectExistingOcrSuggestions(
-    suggestFieldsFromOcr(form, 'Age: ௨௮\\nPhone: ٩٨٧٦٥٤٣٢١٠'),
+    suggestFieldsFromOcr(form, 'Age: ௨௮\nPhone: ٩٨٧٦٥٤٣٢١٠'),
     { age: '28', phone: '9876543210' },
   );
   assert.equal(suggestions.every((item) => item.alreadyPresent), true);
