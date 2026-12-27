@@ -314,6 +314,9 @@ export default function App() {
         Alert.alert('Email சரிபார்ப்பு தேவை', 'Supabase அனுப்பிய confirmation link-ஐ திறந்த பிறகு Login செய்யுங்கள்.');
         setAuthMode('login');
         setPassword('');
+      } else {
+        // Do not retain the password in component state after successful auth.
+        setPassword('');
       }
     } catch (error) {
       Alert.alert('Login பிரச்சினை', friendlyAuthError(error));
