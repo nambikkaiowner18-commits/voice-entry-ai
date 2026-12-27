@@ -137,20 +137,11 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null) return
     if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-      val changedPackage = event.packageName?.toString()
-      // Keep the target snapshot while returning to Voice Entry AI or opening
-      // the confirmed target app. Any other external app cancels the queued text.
-      if (pendingInsertValue != null) {
-        val targetPackage = pendingInsertTarget?.get("appPackage")
-        if (changedPackage != null &&
-          changedPackage != packageName &&
-          changedPackage != targetPackage
-        ) {
-          clearPendingInsert()
-          lastFocusedFieldInfo = null
-          lastFocusedFieldAt = 0L
-        }
-      } else if (changedPackage != packageName) {
+      // Preserve the confirmed target while Android shows Recents, the launcher,
+      // or another system-owned app switcher surface. A different external
+      // editable-field focus cancels the pending value below; the exact target
+      // package, window, and view ID are still required before insertion.
+      if (pendingInsertValue == null && event.packageName?.toString() != packageName) {
         lastFocusedFieldInfo = null
         lastFocusedFieldAt = 0L
       }
