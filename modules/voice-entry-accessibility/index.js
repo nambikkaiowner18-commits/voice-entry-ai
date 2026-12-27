@@ -46,10 +46,17 @@ export const openAccessibilitySettings = async () => {
   }
 };
 
-export const requestConfirmedExternalInsert = async (value) => {
-  if (Platform.OS !== 'android' || !nativeModule) return false;
+export const requestConfirmedExternalInsert = async (value, target) => {
+  if (Platform.OS !== 'android' || !nativeModule || !target) return false;
+  const { appPackage, viewId, windowId } = target;
+  if (!appPackage || !viewId || !windowId) return false;
   try {
-    return await nativeModule.requestConfirmedInsert(String(value ?? ''));
+    return await nativeModule.requestConfirmedInsert(
+      String(value ?? ''),
+      String(appPackage),
+      String(viewId),
+      String(windowId)
+    );
   } catch (_) {
     return false;
   }
