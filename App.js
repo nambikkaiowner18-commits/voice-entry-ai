@@ -275,8 +275,18 @@ export default function App() {
     sessionStartingRef.current = false;
     setRecognizing(false);
     const fatal = ['not-allowed', 'service-not-allowed', 'audio-capture'].includes(event.error);
-    setMessage(event.message || 'குரலை அடையாளம் காண முடியவில்லை.');
-    if (!fatal && listeningEnabledRef.current && !listeningPausedRef.current) {
+    if (fatal) {
+      listeningEnabledRef.current = false;
+      listeningPausedRef.current = false;
+      setListeningEnabled(false);
+      setListeningPaused(false);
+      if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+      setMessage(event.message || 'Microphone அல்லது Speech Recognition அனுமதி கிடைக்கவில்லை. Permission சரிபார்த்து மீண்டும் Start செய்யுங்கள்.');
+      return;
+    }
+    setMessage(event.message || 'குரலை அடையாளம் காண முடியவில்லை. மீண்டும் முயற்சிக்கிறது...');
+    if (listeningEnabledRef.current && !listeningPausedRef.current) {
       scheduleRecognitionRestart();
     }
   });
