@@ -32,7 +32,7 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
     .sort((a, b) => b.normalizedLabel.length - a.normalizedLabel.length);
 
   const matchingCandidates = candidates.filter((item) => {
-    const patterns = [item.normalizedLabel, 'set ' + item.normalizedLabel + ' to', item.normalizedLabel + ' is'];
+    const patterns = ['set ' + item.normalizedLabel + ' to', item.normalizedLabel + ' is', item.normalizedLabel];
     return patterns.some((prefix) => normalized === prefix || normalized.startsWith(prefix + ' '));
   });
   const longestMatchLength = matchingCandidates.reduce((longest, item) => Math.max(longest, item.normalizedLabel.length), 0);
