@@ -119,6 +119,16 @@ export function suggestFieldsFromOcr(form, rawText) {
     const spokenLabel = normalizePhrase(match[1]);
     const rawValue = match[2].trim();
     if (!spokenLabel || !rawValue) continue;
+
+    // OCR libraries may return replacement glyphs or hidden control characters
+    // when recognition is uncertain. Do not turn those into field suggestions.
+    // This is a conservative safety filter, not an OCR confidence score.
+    if (
+      rawValue.length > 250 ||
+      rawValue.includes('\uFFFD') ||
+      /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(rawValue)
+    ) continue;
+
     const matches = form.fields.filter((field) => {
       const labels = [field.label, ...(Array.isArray(field.aliases) ? field.aliases : [])]
         .flatMap((label) => String(label).split(/[\/|]/))
