@@ -201,10 +201,65 @@ export function suggestFieldsFromOcr(form, rawText) {
     pendingAddress = null;
   };
 
+  const escapeRegExp = (value) => value.replace(/[.*+?^$()|[\]\\{}]/g, '\\  for (const line of lines) {
+    // Table rows are handled only by the strict header-based parser.');
+  const findInlineLabelSegments = (line) => {
+    const matches = [];
+    for (const field of form.fields) {
+      const labels = [field.label, ...(Array.isArray(field.aliases) ? field.aliases : [])]
+        .flatMap((label) => String(label).split(/[\/|]/))
+        .map((label) => label.trim())
+        .filter(Boolean);
+      for (const label of labels) {
+        const pattern = new RegExp(\`(^|[\\s,;])(\${escapeRegExp(label)})\\s*[:：=]\\s*\`, 'giu');
+        let match;
+        while ((match = pattern.exec(line)) !== null) {
+          matches.push({
+            field,
+            start: match.index + match[1].length,
+            valueStart: pattern.lastIndex,
+            labelLength: match[2].length,
+          });
+        }
+      }
+    }
+    matches.sort((a, b) => a.start - b.start || b.labelLength - a.labelLength);
+    const selected = [];
+    for (const match of matches) {
+      const previous = selected[selected.length - 1];
+      if (previous && match.start < previous.valueStart) continue;
+      if (previous && match.start === previous.start && match.field.id === previous.field.id) continue;
+      selected.push(match);
+    }
+    if (selected.length < 2) return [];
+    return selected.map((match, index) => ({
+      field: match.field,
+      value: line.slice(
+        match.valueStart,
+        selected[index + 1]?.start ?? line.length,
+      ).replace(/[,;\\s]+$/, '').trim(),
+    }));
+  };
+
   for (const line of lines) {
     // Table rows are handled only by the strict header-based parser.
     if (line.includes('|') || line.includes('\t')) {
       flushPendingAddress();
+      continue;
+    }
+
+    const inlineSegments = findInlineLabelSegments(line);
+    if (inlineSegments.length) {
+      flushPendingAddress();
+      for (const segment of inlineSegments) {
+        if (pendingAddress) flushPendingAddress();
+        if (!segment.value) continue;
+        if (isAddressField(segment.field)) {
+          pendingAddress = { field: segment.field, value: segment.value };
+        } else {
+          addCandidate(segment.field, segment.value);
+        }
+      }
       continue;
     }
 
