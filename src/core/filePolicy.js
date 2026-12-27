@@ -7,6 +7,7 @@ export const SUPPORTED_FILE_GROUPS = Object.freeze({
   documents: [
     'application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'text/plain',
   ],
   spreadsheets: [
     'application/vnd.ms-excel',
@@ -37,11 +38,13 @@ export function validatePickedFile(file, {
     return { valid: false, reason: 'இந்த கோப்பு வகை தற்போது ஆதரிக்கப்படவில்லை.' };
   }
 
-  if (typeof file.size !== 'number' || file.size <= 0) {
+  // Some document providers omit size metadata. Enforce the cap when supplied,
+  // but do not reject an otherwise supported file solely because size is unknown.
+  if (file.size != null && (!Number.isFinite(file.size) || file.size <= 0)) {
     return { valid: false, reason: 'கோப்பின் அளவைச் சரிபார்க்க முடியவில்லை.' };
   }
 
-  if (file.size > maxBytes) {
+  if (Number.isFinite(file.size) && file.size > maxBytes) {
     return { valid: false, reason: 'கோப்பு அனுமதிக்கப்பட்ட அளவை விட பெரியது.' };
   }
 
