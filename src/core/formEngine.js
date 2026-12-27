@@ -231,11 +231,14 @@ export function suggestFieldsFromOcr(form, rawText) {
       selected.push(match);
     }
     if (selected.length < 2) return [];
-    return selected.map((match, index) => ({
-      field: match.field,
-      value: line.slice(match.valueStart, selected[index + 1]?.start ?? line.length)
-        .replace(/[,;\s]+$/, '').trim(),
-    }));
+    return selected.map((match, index) => {
+      const value = line.slice(match.valueStart, selected[index + 1]?.start ?? line.length)
+        .replace(/[,;\s]+$/, '').trim();
+      // If a value contains another label-like marker that did not match a
+      // known field, do not absorb that unknown label into this field.
+      const hasUnknownLabelMarker = /(?:^|[\\s,;])[^:：=]{1,40}[:：=]\\s*\\S/.test(value);
+      return { field: match.field, value: hasUnknownLabelMarker ? '' : value };
+    });
   };
 
   let pendingAddress = null;
