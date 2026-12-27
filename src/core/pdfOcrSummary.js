@@ -45,6 +45,6 @@ export function buildPdfOcrSummary(pageResults, totalPages, maxPages = PDF_OCR_M
     failedPageNumbers: [...new Set(failedPageNumbers)].sort((a, b) => a - b),
     emptyPageNumbers: [...new Set(emptyPageNumbers)].sort((a, b) => a - b),
     truncated,
-    hasText: fullText.length > 0,
+    hasText: pageTexts.length > 0,
   };
 }
