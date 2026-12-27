@@ -1603,9 +1603,15 @@ export default function App() {
       startRecognitionSession();
     } catch (error) {
       listeningEnabledRef.current = false;
+      listeningPausedRef.current = false;
       setListeningEnabled(false);
+      setListeningPaused(false);
       setRecognizing(false);
-      setMessage('Voice Recognition தொடங்கவில்லை. Development build தேவைப்படலாம்.');
+      if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+      setMessage(error?.message
+        ? 'Voice Recognition தொடங்கவில்லை: ' + error.message + '. Microphone permission மற்றும் Speech Service-ஐச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'
+        : 'Voice Recognition தொடங்கவில்லை. Microphone permission மற்றும் Speech Service-ஐச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
     }
   };
 
