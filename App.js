@@ -2463,7 +2463,7 @@ export default function App() {
           {PERSONAL_FORM.fields.map((field) => (
             <View key={field.id} style={styles.formField}>
               <Text style={styles.fieldLabel}>{field.label}{field.required ? ' *' : ''}</Text>
-              <TextInput accessibilityLabel={"{field.label}"}
+              <TextInput accessibilityLabel={field.label}
                 style={styles.input}
                 value={formValues[field.id] || ''}
                 onChangeText={(value) => updateManualField(field.id, value)}
