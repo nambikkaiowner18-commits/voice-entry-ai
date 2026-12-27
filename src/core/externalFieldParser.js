@@ -7,7 +7,7 @@ export function parseFocusedFieldUtterance(fieldHint, utterance) {
 
   const escapedHint = hint.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const prefix = new RegExp(
-    '^\\s*(?:set\\s+)?' + escapedHint + '\\s*(?::|：|=|\\bis\\b|\\bto\\b)\\s*(.+)$',
+    '^\s*(?:set\s+)?' + escapedHint + '\s*(?::|：|=|\\bis\\b|\\bto\\b)\s*(.+)$',
     'i'
   );
   const match = text.match(prefix);
@@ -25,13 +25,13 @@ export function validateFocusedFieldValue(inputKind, rawValue) {
       const start = starts.find((base) => code >= base && code <= base + 9);
       return start === undefined ? digit : String(code - start);
     }).normalize('NFKC');
-    return /^-?\\d+(?:\\.\\d+)?$/.test(value)
+    return /^-?\d+(?:\\.\d+)?$/.test(value)
       ? { value, error: null }
       : { value, error: 'இந்த Field எண்ணை மட்டுமே ஏற்கிறது. எண்ணைத் தெளிவாக மீண்டும் சொல்லுங்கள்.' };
   }
 
   if (inputKind === 'email') {
-    return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(raw)
+    return /^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(raw)
       ? { value: raw, error: null }
       : { value: raw, error: 'சரியான Email முகவரியைச் சொல்லுங்கள்.' };
   }
@@ -43,14 +43,14 @@ export function validateFocusedFieldValue(inputKind, rawValue) {
       const start = starts.find((base) => code >= base && code <= base + 9);
       return start === undefined ? digit : String(code - start);
     });
-    const digits = value.replace(/\\D/g, '').length;
-    return /^\\+?[0-9\\s()-]{7,20}$/.test(value) && digits >= 7 && digits <= 15
+    const digits = value.replace(/\D/g, '').length;
+    return /^\\+?[0-9\s()-]{7,20}$/.test(value) && digits >= 7 && digits <= 15
       ? { value, error: null }
       : { value, error: 'சரியான தொலைபேசி எண்ணைச் சொல்லுங்கள் (7 முதல் 15 இலக்கங்கள்).' };
   }
 
   if (inputKind === 'url') {
-    return /^(https?:\\/\\/)?[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?:[/?#][^\\s]*)?$/i.test(raw)
+    return /^(https?:\/\/)?[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?:[/?#][^\s]*)?$/i.test(raw)
       ? { value: raw, error: null }
       : { value: raw, error: 'சரியான Website முகவரியைச் சொல்லுங்கள்.' };
   }
