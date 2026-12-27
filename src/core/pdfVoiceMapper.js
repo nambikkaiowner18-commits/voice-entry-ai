@@ -31,6 +31,32 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
     .filter((item) => item.normalizedLabel)
     .sort((a, b) => b.normalizedLabel.length - a.normalizedLabel.length);
 
+  // PDF files can contain repeated field names. Do not silently fill the first
+  // matching field when the spoken command cannot distinguish between them.
+  const matchingCandidates = candidates.filter((item) => {
+    const patterns = [
+      item.normalizedLabel,
+      'set ' + item.normalizedLabel + ' to',
+      item.normalizedLabel + ' is',
+    ];
+    return patterns.some((prefix) =>
+      normalized === prefix || normalized.startsWith(prefix + ' '),
+    );
+  });
+  const longestMatchLength = matchingCandidates.reduce(
+    (longest, item) => Math.max(longest, item.normalizedLabel.length),
+    0,
+  );
+  const mostSpecificMatches = matchingCandidates.filter(
+    (item) => item.normalizedLabel.length === longestMatchLength,
+  );
+  if (new Set(mostSpecificMatches.map((item) => item.field)).size > 1) {
+    return {
+      matched: false,
+      reason: 'PDF-ல் ஒரே பெயரில் ஒன்றுக்கு மேற்பட்ட Fields உள்ளன. சரியான Field-ஐத் தெளிவுபடுத்தவும்.',
+    };
+  }
+
   for (const item of candidates) {
     const patterns = [
       item.normalizedLabel,
