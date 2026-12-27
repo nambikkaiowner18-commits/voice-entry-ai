@@ -11,6 +11,7 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 - Supabase email/password sign-up and sign-in integration.
 - Password reset and logout integration.
 - PDF bookmarks and notes stored locally on the device are namespaced by the signed-in Supabase user ID, so accounts on the same device do not share those annotations. This is local-device separation, not cloud backup or server-side RLS.
+- When the signed-in account changes or logs out, transient personal content in the current session (form values, OCR/document previews, pending cross-app text, PDF password/signature inputs, and in-memory annotations) is cleared; account-keyed PDF notes and bookmarks remain stored separately on the device.
 - Persistent Supabase auth session using React Native AsyncStorage, with automatic token refresh paused in the background and resumed when the app becomes active.
 - Shared form validation and safe file-policy helpers in `src/core/`; the document picker accepts supported PDF, DOC/DOCX, XLS/XLSX, CSV, and TXT MIME types, applies a 20 MB client-side size limit when the picker provides size metadata, and PDF merge selection is restricted to PDF files. These client-side checks are convenience safeguards, not server-side security validation.
 - Camera capture and gallery image import for the scanner.
