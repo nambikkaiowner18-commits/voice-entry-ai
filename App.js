@@ -1051,8 +1051,10 @@ export default function App() {
         : 'இந்த PDF-ல் fillable AcroForm fields கிடைக்கவில்லை. இது scan/image PDF அல்லது சாதாரண PDF ஆக இருக்கலாம்.');
     } catch (error) {
       setScanNotice('PDF Form Fields கண்டறிய முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+    } finally {
       pdfExportLockRef.current = false;
-    } finally { setPdfFieldsBusy(false); }
+      setPdfFieldsBusy(false);
+    }
   };
 
   const confirmPdfVoiceSuggestion = () => {
@@ -1429,7 +1431,6 @@ export default function App() {
       setScanNotice('கோப்பு ஏற்கெனவே வாசிக்கப்படுகிறது. முடியும் வரை காத்திருக்கவும்.');
       return;
     }
-    documentReadLockRef.current = true;
     const fileName = (scanFile.name || '').toLowerCase();
     const isText = fileName.endsWith('.txt');
     const isCsv = fileName.endsWith('.csv');
@@ -1440,6 +1441,7 @@ export default function App() {
       setScanNotice('இந்த கோப்பு வகையை இன்னும் வாசிக்க முடியவில்லை. TXT, CSV, DOCX, XLSX, XLS, PDF ஆதரிக்கப்படுகின்றன.');
       return;
     }
+    documentReadLockRef.current = true;
     setDocumentBusy(true);
     setScanNotice('கோப்பின் உள்ளடக்கம் மொபைலில் வாசிக்கப்படுகிறது...');
     try {
