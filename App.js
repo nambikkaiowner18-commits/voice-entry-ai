@@ -202,6 +202,15 @@ export default function App() {
   const [pdfFillBusy, setPdfFillBusy] = useState(false);
 
   useEffect(() => {
+    if (screen === 'crossApp') return;
+    // A cross-app insertion preview is valid only while its target screen is active.
+    setPendingExternalValue('');
+    setPendingExternalTarget(null);
+    setPendingExternalError('');
+    setFocusedExternalField(null);
+  }, [screen]);
+
+  useEffect(() => {
     if (screen !== 'crossApp') return undefined;
     let alive = true;
     const refreshAccessibilityStatus = async () => {
