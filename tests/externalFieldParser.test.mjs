@@ -17,6 +17,17 @@ test('preserves plain values and prefixes that do not match the focused field', 
   assert.equal(parseFocusedFieldUtterance('', '9876543210'), '9876543210');
 });
 
+test('recognizes Tamil and Hindi field labels followed by mixed-language values', () => {
+  assert.equal(parseFocusedFieldUtterance('வயது', 'வயது two eight'), 'two eight');
+  assert.equal(parseFocusedFieldUtterance('उम्र', 'उम्र இரண்டு எட்டு'), 'இரண்டு எட்டு');
+  assert.equal(parseFocusedFieldUtterance('முகவரி', 'முகவரி: 12 Main Street'), '12 Main Street');
+});
+
+test('does not strip a different field label or ordinary text accidentally', () => {
+  assert.equal(parseFocusedFieldUtterance('வயது', 'பெயர் Arun'), 'பெயர் Arun');
+  assert.equal(parseFocusedFieldUtterance('Name', 'Arun Kumar'), 'Arun Kumar');
+});
+
 test('escapes punctuation in a field hint before matching it', () => {
   assert.equal(parseFocusedFieldUtterance('E-mail (work)', 'E-mail (work): user@example.com'), 'user@example.com');
 });
