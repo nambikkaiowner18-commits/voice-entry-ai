@@ -126,6 +126,9 @@ export function parseExcelBase64(base64, XLSX) {
     ) {
       throw new Error('Excel sheet range is invalid: ' + String(sheetName));
     }
+    if (range.e.c - range.s.c + 1 > 512) {
+      throw new Error('Excel sheet exceeds the safe 512-column preview limit: ' + String(sheetName));
+    }
 
     const previewRange = {
       s: range.s,
