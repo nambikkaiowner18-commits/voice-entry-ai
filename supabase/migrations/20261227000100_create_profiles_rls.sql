@@ -43,6 +43,8 @@ begin
 end;
 $$;
 
+revoke all on function public.set_profile_updated_at() from public, anon, authenticated;
+
 drop trigger if exists set_profiles_updated_at on public.profiles;
 create trigger set_profiles_updated_at
   before update on public.profiles
@@ -59,7 +61,7 @@ begin
   values (
     new.id,
     pg_catalog.left(
-      pg_catalog.coalesce(new.raw_user_meta_data ->> 'display_name', new.raw_user_meta_data ->> 'full_name', ''),
+      coalesce(new.raw_user_meta_data ->> 'display_name', new.raw_user_meta_data ->> 'full_name', ''),
       80
     )
   )
@@ -79,7 +81,7 @@ insert into public.profiles (id, display_name)
 select
   users.id,
   pg_catalog.left(
-    pg_catalog.coalesce(users.raw_user_meta_data ->> 'display_name', users.raw_user_meta_data ->> 'full_name', ''),
+    coalesce(users.raw_user_meta_data ->> 'display_name', users.raw_user_meta_data ->> 'full_name', ''),
     80
   )
 from auth.users as users
