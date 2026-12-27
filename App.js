@@ -16,7 +16,8 @@ import { getPdfLibrary, withPdfDocument } from 'react-native-pdf-jsi';
 import { PdfView } from 'react-native-pdf-jsi';
 import { PdfFiles } from 'react-native-pdf-jsi';
 import { decode as decodeBase64 } from 'base64-arraybuffer';
-import TextRecognition from '@react-native-ml-kit/text-recognition';
+import TextRecognition, { TextRecognitionScript } from '@react-native-ml-kit/text-recognition';
+import { OCR_SCRIPT_OPTIONS, OCR_UNSUPPORTED_SCRIPTS } from './src/core/ocrScripts';
 import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
@@ -147,6 +148,7 @@ export default function App() {
   const [scanFile, setScanFile] = useState(null);
   const [ocrText, setOcrText] = useState('');
   const [ocrBusy, setOcrBusy] = useState(false);
+  const [ocrScriptKey, setOcrScriptKey] = useState('LATIN');
   const [scanNotice, setScanNotice] = useState('படம் எடுக்கவும் அல்லது Gallery-யிலிருந்து தேர்ந்தெடுக்கவும்.');
   const [documentText, setDocumentText] = useState('');
   const [documentBusy, setDocumentBusy] = useState(false);
@@ -1298,11 +1300,13 @@ export default function App() {
     setOcrBusy(true);
     setScanNotice('படத்தில் உள்ள எழுத்துகளை மொபைலிலேயே வாசிக்கிறது...');
     try {
-      const result = await TextRecognition.recognize(scanImage.uri);
+      const selectedScript = TextRecognitionScript[ocrScriptKey] || TextRecognitionScript.LATIN;
+      const result = await TextRecognition.recognize(scanImage.uri, selectedScript);
       const text = (result?.text || '').trim();
       setOcrText(text);
+      const selectedLabel = OCR_SCRIPT_OPTIONS.find((option) => option.key === ocrScriptKey)?.label || 'Latin';
       setScanNotice(text
-        ? 'வாசிப்பு முடிந்தது. கீழே உள்ள உரையைச் சரிபார்க்கவும்.'
+        ? selectedLabel + ' எழுத்துமுறை வாசிப்பு முடிந்தது. கீழே உள்ள உரையைச் சரிபார்க்கவும்.'
         : 'எழுத்துகள் தெளிவாகக் கிடைக்கவில்லை. வெளிச்சம் அதிகமாக வைத்து மீண்டும் படம் எடுக்கவும்.');
     } catch (error) {
       setScanNotice('OCR இயக்க முடியவில்லை. புதிய Development Build தேவைப்படலாம். ' + (error.message || ''));
@@ -2005,6 +2009,25 @@ export default function App() {
             </View>
           ) : null}
           {scanImage?.uri ? (
+            <View style={styles.ocrScriptCard}>
+              <Text style={styles.scanFileName}>OCR Script / எழுத்துமுறை</Text>
+              <Text style={styles.scanActionHint}>படத்தில் உள்ள அச்சு எழுத்துக்கு பொருத்தமானதைத் தேர்ந்தெடுக்கவும்.</Text>
+              <View style={styles.ocrScriptOptions}>
+                {OCR_SCRIPT_OPTIONS.map((option) => (
+                  <TouchableOpacity
+                    key={option.key}
+                    style={[styles.ocrScriptOption, ocrScriptKey === option.key && styles.ocrScriptOptionSelected]}
+                    onPress={() => { setOcrScriptKey(option.key); setOcrText(''); setScanNotice(option.label + ' OCR தேர்ந்தெடுக்கப்பட்டது. மீண்டும் Read OCR அழுத்துங்கள்.'); }}
+                    disabled={ocrBusy}
+                  >
+                    <Text style={[styles.ocrScriptOptionText, ocrScriptKey === option.key && styles.ocrScriptOptionTextSelected]}>{option.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text style={styles.setupNote}>தமிழ்: {OCR_UNSUPPORTED_SCRIPTS.find((option) => option.key === 'TAMIL')?.reason}</Text>
+            </View>
+          ) : null}
+          {scanImage?.uri ? (
             <TouchableOpacity style={[styles.primaryButton, ocrBusy && styles.disabledButton]} onPress={runImageOcr} disabled={ocrBusy}>
               {ocrBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>✨ Read Printed Text (OCR)</Text>}
             </TouchableOpacity>
@@ -2482,6 +2505,12 @@ const styles = StyleSheet.create({
   footer: { color: '#AAB6C8', marginTop: 18, marginBottom: 12 },
   scanActionGrid: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10, marginTop: 20, marginBottom: 18 },
   scanAction: { width: '31%', minHeight: 125, backgroundColor: '#19243A', borderColor: '#3B4263', borderWidth: 1, borderRadius: 16, padding: 12, alignItems: 'center', justifyContent: 'center' },
+  ocrScriptCard: { width: '100%', backgroundColor: '#19243A', borderColor: '#3B4263', borderWidth: 1, borderRadius: 16, padding: 14, marginTop: 12, marginBottom: 12 },
+  ocrScriptOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
+  ocrScriptOption: { borderWidth: 1, borderColor: '#414C68', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: '#111A2B' },
+  ocrScriptOptionSelected: { borderColor: '#A99BFF', backgroundColor: '#393064' },
+  ocrScriptOptionText: { color: '#C4CDDD', fontSize: 12, fontWeight: '700' },
+  ocrScriptOptionTextSelected: { color: '#FFFFFF' },
   scanIcon: { fontSize: 28, marginBottom: 8 },
   scanActionTitle: { color: '#FFFFFF', fontWeight: '700', fontSize: 14, textAlign: 'center' },
   scanActionHint: { color: '#AAB6C8', fontSize: 11, textAlign: 'center', marginTop: 5 },
