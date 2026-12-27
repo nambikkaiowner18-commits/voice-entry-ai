@@ -130,3 +130,25 @@ test('continues validating CSV quotes after the row storage limit', () => {
 test('rejects invalid CSV row limits', () => {
   assert.throws(() => parseCsvRows('a,b', 0), /positive integer/i);
 });
+
+test('rejects DOCX XML larger than the safe parsing limit', () => {
+  assert.throws(
+    () => parseDocxText(new ArrayBuffer(0), () => ({ 'word/document.xml': new Uint8Array() }), () => 'x'.repeat(2_000_001)),
+    /safe 2 MB text limit/i,
+  );
+});
+
+test('rejects Excel workbooks with too many sheets', () => {
+  const sheetNames = Array.from({ length: 51 }, (_, index) => 'Sheet' + index);
+  const sheets = Object.fromEntries(sheetNames.map((name) => [name, {}]));
+  assert.throws(
+    () => parseExcelBase64('eA==', makeXlsx({ sheetNames, sheets })),
+    /50-sheet preview limit/i,
+  );
+});
+
+test('rejects Excel ranges outside supported worksheet bounds', () => {
+  const xlsx = makeXlsx({ sheets: { Sheet1: { '!ref': '0:999' } } });
+  xlsx.utils.decode_range = () => ({ s: { r: 0, c: 0 }, e: { r: 10, c: 16384 } });
+  assert.throws(() => parseExcelBase64('eA==', xlsx), /range is invalid/i);
+});
