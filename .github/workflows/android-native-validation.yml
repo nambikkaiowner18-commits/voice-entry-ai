@@ -1,10 +1,6 @@
-name: Android native validation
+name: Final Android APK build
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 jobs:
