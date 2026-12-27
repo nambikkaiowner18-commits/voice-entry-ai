@@ -48,6 +48,7 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 ### Profile table and Row Level Security
 
 - The account screen reads and updates only the signed-in user's row in `public.profiles`.
+- Sign-up optionally collects a display name and sends it as Supabase Auth user metadata; the database trigger copies that value into the new user's own profile row (the user can edit it later).
 - Apply `supabase/migrations/20261227000100_create_profiles_rls.sql` in the Supabase Dashboard → SQL Editor before using cloud profile save. The migration creates the profile table, adds an auth-user creation trigger, backfills existing accounts, and enables owner-only SELECT/INSERT/UPDATE policies.
 - The app uses the current authenticated user ID for profile operations; RLS independently enforces `auth.uid() = id`. Anonymous/public table access is revoked. No service-role key is used in the app.
 - The migration is committed in this repository; committing it does **not** apply it to the hosted Supabase project. Verify the SQL Editor reports success before testing profile save.
