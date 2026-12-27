@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  createForm,
+  FIELD_TYPES,
+  suggestFieldsFromOcr,
+} from '../src/core/formEngine.js';
+
+const form = createForm({
+  id: 'ocr-test',
+  title: 'OCR Test Form',
+  fields: [
+    { id: 'fullName', label: 'Full Name', aliases: ['Name', 'பெயர்'], type: FIELD_TYPES.TEXT },
+    { id: 'age', label: 'Age', aliases: ['வயது'], type: FIELD_TYPES.NUMBER },
+    { id: 'phone', label: 'Mobile Number', aliases: ['Phone', 'மொபைல் எண்'], type: FIELD_TYPES.PHONE },
+    { id: 'email', label: 'Email', type: FIELD_TYPES.EMAIL },
+  ],
+});
+
+test('maps exact English and Tamil labels and requires confirmation', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'Name: Arun\nவயது: 28');
+  assert.equal(suggestions.length, 2);
+  assert.deepEqual(
+    suggestions.map(({ fieldId, value, valid, requiresConfirmation }) => ({
+      fieldId, value, valid, requiresConfirmation,
+    })),
+    [
+      { fieldId: 'fullName', value: 'Arun', valid: true, requiresConfirmation: true },
+      { fieldId: 'age', value: '28', valid: true, requiresConfirmation: true },
+    ],
+  );
+});
+
+test('normalizes supported Unicode digits before number and phone validation', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'Age: ௨௮\nPhone: ٩٨٧٦٥٤٣٢١٠');
+  assert.equal(suggestions.find((item) => item.fieldId === 'age')?.value, '28');
+  assert.equal(suggestions.find((item) => item.fieldId === 'age')?.valid, true);
+  assert.equal(suggestions.find((item) => item.fieldId === 'phone')?.value, '9876543210');
+  assert.equal(suggestions.find((item) => item.fieldId === 'phone')?.valid, true);
+});
+
+test('does not guess when the same field has conflicting OCR readings', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'Name: Arun\nName: Arjun');
+  assert.equal(suggestions.some((item) => item.fieldId === 'fullName'), false);
+});
+
+test('keeps a field suggestion when repeated OCR readings agree', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'Name: Arun\nName: Arun');
+  assert.equal(suggestions.filter((item) => item.fieldId === 'fullName').length, 1);
+  assert.equal(suggestions.find((item) => item.fieldId === 'fullName')?.value, 'Arun');
+});
+
+test('ignores unknown labels and does not use partial keyword guesses', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'Customer Name: Arun\nAge Group: 28');
+  assert.deepEqual(suggestions, []);
+});
+
+test('ignores OCR values with replacement glyphs or hidden control characters', () => {
+  const suggestions = suggestFieldsFromOcr(
+    form,
+    'Name: Ar\uFFFDun\nAge: 2\u00008',
+  );
+  assert.deepEqual(suggestions, []);
+});
+
+test('keeps invalid recognized values visible for review but marks them invalid', () => {
+  const suggestions = suggestFieldsFromOcr(form, 'Age: twenty eight\nPhone: 123');
+  assert.equal(suggestions.find((item) => item.fieldId === 'age')?.valid, false);
+  assert.equal(suggestions.find((item) => item.fieldId === 'phone')?.valid, false);
+  assert.equal(suggestions.every((item) => item.requiresConfirmation), true);
+});
+
+test('does not map the same OCR label to multiple form fields', () => {
+  const ambiguousForm = createForm({
+    id: 'ambiguous',
+    title: 'Ambiguous Form',
+    fields: [
+      { id: 'first', label: 'Name', type: FIELD_TYPES.TEXT },
+      { id: 'second', label: 'Name', type: FIELD_TYPES.TEXT },
+    ],
+  });
+  assert.deepEqual(suggestFieldsFromOcr(ambiguousForm, 'Name: Arun'), []);
+});
+
+test('limits OCR input to the documented character and line caps', () => {
+  const tooLate = 'Name: Arun\n' + Array.from({ length: 510 }, () => 'Unknown: value').join('\n');
+  assert.equal(suggestFieldsFromOcr(form, tooLate).length, 1);
+  const beyondCharacterLimit = 'Unknown: ' + 'x'.repeat(30000) + '\nName: Arun';
+  assert.deepEqual(suggestFieldsFromOcr(form, beyondCharacterLimit), []);
+});
