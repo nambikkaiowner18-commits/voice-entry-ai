@@ -2262,9 +2262,13 @@ export default function App() {
         Alert.alert('Android only', 'Cross-app Accessibility setup Android-ல் மட்டுமே கிடைக்கும்.');
         return;
       }
-      const opened = await openAccessibilitySettings();
-      if (!opened) {
-        Alert.alert('Settings திறக்க முடியவில்லை', 'Android Settings → Accessibility → Installed apps பகுதியில் Voice Entry AI-ஐத் திறக்கவும்.');
+      try {
+        const opened = await openAccessibilitySettings();
+        if (!opened) {
+          Alert.alert('Settings திறக்க முடியவில்லை', 'Android Settings → Accessibility → Installed apps பகுதியில் Voice Entry AI-ஐத் திறக்கவும்.');
+        }
+      } catch (_) {
+        Alert.alert('Settings திறக்க முடியவில்லை', 'Android Settings → Accessibility பகுதியில் Voice Entry AI-ஐ கைமுறையாகத் திறக்கவும்.');
       }
     };
 
@@ -2282,6 +2286,9 @@ export default function App() {
         } else {
           setMessage('Field அடையாளம் சரிபார்க்கப்பட்டது. இப்போது Voice மூலம் மதிப்பைச் சொல்லலாம்.');
         }
+      } catch (_) {
+        setFocusedExternalField(null);
+        setMessage('Focused Field விவரங்களைப் பெற முடியவில்லை. Accessibility permission மற்றும் service connection-ஐச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
       } finally {
         setFocusedFieldCheckBusy(false);
       }
