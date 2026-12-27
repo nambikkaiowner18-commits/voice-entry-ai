@@ -339,14 +339,14 @@ export default function App() {
     }
     setFormValues((current) => ({ ...current, [pendingField.fieldId]: pendingField.value }));
     setFormNotice(pendingField.fieldLabel + ' சேமிக்கப்பட்டது.');
-    setPendingField(null);
-    setOcrSuggestionQueue((current) => {
-      if (!current.length) return current;
-      const [next, ...remaining] = current;
-      setPendingField(next);
+    if (ocrSuggestionQueue.length) {
+      setPendingField(ocrSuggestionQueue[0]);
+      setOcrSuggestionQueue(ocrSuggestionQueue.slice(1));
       setFormNotice('OCR-ல் கண்டறிந்த அடுத்த Field-ஐச் சரிபார்க்கவும்.');
-      return remaining;
-    });
+    } else {
+      setPendingField(null);
+      setFormNotice('OCR suggestions அனைத்தும் சரிபார்க்கப்பட்டன. Form-ஐ முழுமையாகப் பாருங்கள்.');
+    }
   };
 
   const updateManualField = (fieldId, value) => {
@@ -2132,7 +2132,7 @@ export default function App() {
                 <TouchableOpacity disabled={pendingField.valid === false} style={[styles.primaryButton, pendingField.valid === false && styles.disabledButton]} onPress={acceptSuggestedField}>
                   <Text style={styles.primaryButtonText}>✓ Confirm this value</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.textButton} onPress={() => { setPendingField(null); setOcrSuggestionQueue((current) => { const [next, ...remaining] = current; if (next) setPendingField(next); return remaining; }); setFormNotice('இந்த OCR suggestion நிராகரிக்கப்பட்டது. அடுத்த suggestion-ஐச் சரிபார்க்கவும்.'); }}>
+                <TouchableOpacity style={styles.textButton} onPress={() => { if (ocrSuggestionQueue.length) { setPendingField(ocrSuggestionQueue[0]); setOcrSuggestionQueue(ocrSuggestionQueue.slice(1)); } else { setPendingField(null); } setFormNotice('இந்த OCR suggestion நிராகரிக்கப்பட்டது. அடுத்த suggestion-ஐச் சரிபார்க்கவும்.'); }}>
                   <Text style={styles.linkText}>Reject</Text>
                 </TouchableOpacity>
               </View>
