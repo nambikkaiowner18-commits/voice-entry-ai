@@ -1,24 +1,22 @@
-# Scanner and OCR foundation
+# Scanner and OCR implementation notes
 
-This milestone adds platform-independent data handling for a future camera/document scanner.
+The app's active scanner workflow is integrated in the main application (App.js) and shared helpers under src/core/. It includes camera/gallery image selection, on-device printed-text OCR for the scripts supported by the installed ML Kit wrapper, scanned-PDF page OCR, editable extraction previews, and a review-before-apply form suggestion flow.
 
-## Included
-- A normalized scan document and OCR result model.
-- An OCR adapter interface that can later wrap a compatible on-device or cloud OCR engine.
-- Conservative extraction of explicit `Label: Value` / `Label - Value` lines.
-- Exact label/alias matching through the shared form engine.
-- Validation and explicit user acceptance before suggested values are applied.
+## Important capability boundaries
 
-## Not implemented yet
-- Camera capture, gallery/file picker, PDF page rendering, image cleanup, or a real OCR engine.
-- Handwriting recognition.
-- A scanner screen or app navigation integration.
+- Image OCR currently supports the script models exposed by the installed wrapper: Latin, Devanagari, Chinese, Japanese, and Korean. Tamil image OCR is explicitly unsupported by this wrapper.
+- Scanned-PDF OCR is on-device and limited to 30 pages per run; the editable preview is capped at 30,000 characters.
+- OCR output is untrusted. Suggestions require individual user confirmation, and conflicting or ambiguous readings are not guessed.
+- Handwriting recognition and OCR confidence guarantees are not provided.
+- No cloud OCR provider or document-image upload is configured.
 
-The default adapter deliberately reports that OCR is not configured. No paid OCR service, network upload, or automatic form submission is enabled by this foundation.
+## Legacy platform-independent helpers
 
-## Safety rules
-- Never treat OCR output as verified personal data.
-- Low-confidence, invalid, and unmatched values must be reviewed.
-- Do not auto-submit a form or upload a file.
-- A future cloud OCR provider must disclose when document images leave the device and obtain user consent first.
-- File-size and MIME checks in the app are convenience checks, not server-side security controls.
+The files in this folder (scanModel.js, ocrAdapter.js, and extraction.js) are an earlier provider-neutral prototype. They are not the active camera/OCR integration and their default adapter intentionally reports that no provider is configured. The app's current OCR integration uses the scanner/document functions in App.js and shared parsing/validation in src/core/.
+
+## Safety
+
+- Review OCR text before using it.
+- Do not auto-submit external forms or upload files.
+- Any future cloud OCR provider must disclose when document images leave the device and obtain user consent.
+- Client-side MIME and size checks are convenience safeguards, not server-side security controls.
