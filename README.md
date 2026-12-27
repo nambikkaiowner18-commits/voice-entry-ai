@@ -22,7 +22,7 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 
 ## Core unit tests
 
-- Run `npm run test:core` to execute platform-independent OCR/form-mapping tests with Node.js. The GitHub Actions `Core unit tests` workflow runs these checks on pushes and pull requests without generating an Android APK.
+- Run `npm run test:core` to execute platform-independent OCR/form-mapping tests with Node.js. The GitHub Actions `Core unit tests` workflow is manual-only and should be run once during final validation. It does not generate an Android APK.
 
 ## Android accessibility foundation
 
@@ -74,8 +74,8 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 - TXT/CSV, DOCX, and Excel workbook content can be read locally and edited in a preview. TXT files are available in the document picker; spreadsheet preview is limited to 100 rows per sheet and large text previews are capped at 30,000 characters. PDF viewing, selected-page PDF export, page rotation, deletion and reordering, iOS-only password-protected PDF saving, PDF merging, PDF compression, digital PDF text extraction, and scanned-PDF page OCR are integrated through native modules and require a new development build; scanned-PDF OCR is capped at 30 pages per run. Document conversion to formats other than the reviewed-preview TXT export is not yet implemented. TXT export uses the current editable preview, so preview truncation limits also apply to the exported file.
 - Client-side validation is not a security boundary. Validate files and enforce access controls on the server.
 - iOS restricts unrestricted automation of other apps; provide user-guided alternatives.
-- Avoid repeated device tests during implementation; complete static/configuration checks and perform a consolidated Android/iOS test pass near the end.
-- Home dashboard visual refresh is committed; individual auth, form, and scanner screens still need a full visual consistency pass.
+- Avoid repeated device tests and workflow runs during implementation; complete source/configuration work first, then perform one consolidated validation and Android device test pass near the end.
+- Home dashboard visual refresh is committed; a full visual consistency pass across auth, form, and scanner screens remains outstanding and should be included before the final APK build.
 
 ## Tech
 
