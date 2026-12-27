@@ -167,6 +167,8 @@ export default function App() {
   const [scanNotice, setScanNotice] = useState('படம் எடுக்கவும் அல்லது Gallery-யிலிருந்து தேர்ந்தெடுக்கவும்.');
   const [documentText, setDocumentText] = useState('');
   const [documentBusy, setDocumentBusy] = useState(false);
+  const documentReadLockRef = useRef(false);
+  const imageOcrLockRef = useRef(false);
   const pdfViewerRef = useRef(null);
   const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
   const [pdfCurrentPage, setPdfCurrentPage] = useState(1);
@@ -1368,6 +1370,11 @@ export default function App() {
 
   const readTextDocument = async () => {
     if (!scanFile?.uri) return;
+    if (documentReadLockRef.current) {
+      setScanNotice('கோப்பு ஏற்கெனவே வாசிக்கப்படுகிறது. முடியும் வரை காத்திருக்கவும்.');
+      return;
+    }
+    documentReadLockRef.current = true;
     const fileName = (scanFile.name || '').toLowerCase();
     const isText = fileName.endsWith('.txt');
     const isCsv = fileName.endsWith('.csv');
@@ -1473,6 +1480,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('கோப்பை வாசிக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
+      documentReadLockRef.current = false;
       setDocumentBusy(false);
     }
   };
@@ -1482,6 +1490,11 @@ export default function App() {
       setScanNotice('முதலில் ஒரு படம் எடுக்கவும் அல்லது தேர்ந்தெடுக்கவும்.');
       return;
     }
+    if (imageOcrLockRef.current) {
+      setScanNotice('படம் ஏற்கெனவே வாசிக்கப்படுகிறது. முடியும் வரை காத்திருக்கவும்.');
+      return;
+    }
+    imageOcrLockRef.current = true;
     setOcrBusy(true);
     setScanNotice('படத்தில் உள்ள எழுத்துகளை மொபைலிலேயே வாசிக்கிறது...');
     try {
@@ -1505,6 +1518,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('OCR இயக்க முடியவில்லை. புதிய Development Build தேவைப்படலாம். ' + (error.message || ''));
     } finally {
+      imageOcrLockRef.current = false;
       setOcrBusy(false);
     }
   };
