@@ -1681,7 +1681,7 @@ export default function App() {
                 </Text>}
             </TouchableOpacity>
             {authMode === 'login' && (
-              <TouchableOpacity onPress={() => setAuthMode('reset')} style={styles.textButton}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => setAuthMode('reset')} style={styles.textButton}>
                 <Text style={styles.linkText}>Forgot Password?</Text>
               </TouchableOpacity>
             )}
@@ -1689,12 +1689,12 @@ export default function App() {
               <Text style={styles.switchText}>
                 {authMode === 'signup' ? 'ஏற்கெனவே account உள்ளதா? ' : 'புதியவரா? '}
               </Text>
-              <TouchableOpacity onPress={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setPassword(''); setSignupName(''); }}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setPassword(''); setSignupName(''); }}>
                 <Text style={styles.linkText}>{authMode === 'signup' ? 'Login' : 'Create Account'}</Text>
               </TouchableOpacity>
             </View>
             {authMode === 'reset' && (
-              <TouchableOpacity onPress={() => setAuthMode('login')} style={styles.textButton}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => setAuthMode('login')} style={styles.textButton}>
                 <Text style={styles.linkText}>Back to Login</Text>
               </TouchableOpacity>
             )}
@@ -1714,7 +1714,7 @@ export default function App() {
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.topRow}>
-            <TouchableOpacity onPress={() => setScreen('home')}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('home')}>
               <Text style={styles.linkText}>← Home</Text>
             </TouchableOpacity>
             <Text style={styles.sectionTitle}>Smart Scanner</Text>
@@ -1722,17 +1722,17 @@ export default function App() {
           <Text style={styles.title}>Scan & Read</Text>
           <Text style={styles.subtitle}>படிவம், ரசீது, ஆவணங்களை எளிதாக வாசிக்கவும்</Text>
           <View style={styles.scanActionGrid}>
-            <TouchableOpacity style={styles.scanAction} onPress={captureScanPhoto}>
+            <TouchableOpacity accessibilityRole="button" style={styles.scanAction} onPress={captureScanPhoto}>
               <Text style={styles.scanIcon}>📷</Text>
               <Text style={styles.scanActionTitle}>Take Photo</Text>
               <Text style={styles.scanActionHint}>Camera மூலம் scan</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.scanAction} onPress={chooseScanImage}>
+            <TouchableOpacity accessibilityRole="button" style={styles.scanAction} onPress={chooseScanImage}>
               <Text style={styles.scanIcon}>🖼️</Text>
               <Text style={styles.scanActionTitle}>Gallery</Text>
               <Text style={styles.scanActionHint}>படத்தைத் தேர்வு</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.scanAction} onPress={chooseDocument}>
+            <TouchableOpacity accessibilityRole="button" style={styles.scanAction} onPress={chooseDocument}>
               <Text style={styles.scanIcon}>📄</Text>
               <Text style={styles.scanActionTitle}>Choose File</Text>
               <Text style={styles.scanActionHint}>PDF / Word / Excel</Text>
@@ -1750,11 +1750,11 @@ export default function App() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.scanFileName}>{scanFile.name}</Text>
                 <Text style={styles.scanActionHint}>{scanFile.mimeType || 'Document'} · {scanFile.size ? Math.round(scanFile.size / 1024) + ' KB' : 'Size unavailable'}</Text>
-                <TouchableOpacity style={styles.documentReadButton} onPress={readTextDocument} disabled={documentBusy}>
+                <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={readTextDocument} disabled={documentBusy}>
                   {documentBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.documentReadButtonText}>Read Document</Text>}
                 </TouchableOpacity>
                 {String(scanFile.name || '').toLowerCase().endsWith('.pdf') ? (
-                  <TouchableOpacity style={styles.documentReadButton} onPress={openPdfPreview}>
+                  <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={openPdfPreview}>
                     <Text style={styles.documentReadButtonText}>▣ Open PDF Preview</Text>
                   </TouchableOpacity>
                 ) : null}
@@ -1768,7 +1768,7 @@ export default function App() {
                   <Text style={styles.pdfPreviewTitle}>PDF PREVIEW</Text>
                   <Text style={styles.pdfPreviewMeta}>{pdfTotalPages ? 'Page ' + pdfCurrentPage + ' of ' + pdfTotalPages : 'Loading document...'}</Text>
                 </View>
-                <TouchableOpacity style={styles.pdfCloseButton} onPress={() => setPdfPreviewOpen(false)}>
+                <TouchableOpacity accessibilityRole="button" style={styles.pdfCloseButton} onPress={() => setPdfPreviewOpen(false)}>
                   <Text style={styles.pdfCloseText}>Close</Text>
                 </TouchableOpacity>
               </View>
@@ -1800,14 +1800,14 @@ export default function App() {
               )}
               {!pdfPreviewError ? (
                 <View style={styles.pdfPageControls}>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[styles.pdfPageButton, pdfCurrentPage <= 1 && styles.pdfPageButtonDisabled]}
                     onPress={() => goToPdfPage(pdfCurrentPage - 1)}
                     disabled={!pdfTotalPages || pdfCurrentPage <= 1}
                   >
                     <Text style={styles.pdfPageButtonText}>← Previous</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[styles.pdfPageButton, (!pdfTotalPages || pdfCurrentPage >= pdfTotalPages) && styles.pdfPageButtonDisabled]}
                     onPress={() => goToPdfPage(pdfCurrentPage + 1)}
                     disabled={!pdfTotalPages || pdfCurrentPage >= pdfTotalPages}
@@ -1830,7 +1830,7 @@ export default function App() {
                   editable={!pdfExportBusy}
                   accessibilityLabel="PDF page numbers to save"
                 />
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
                   onPress={splitSelectedPdfPages}
                   disabled={pdfExportBusy || !pdfTotalPages}
@@ -1839,7 +1839,7 @@ export default function App() {
                     ? <ActivityIndicator color="#FFFFFF" />
                     : <Text style={styles.pdfPageButtonText}>⇄ Split PDF and Save Both Files</Text>}
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
                   onPress={rotateSelectedPdfPages}
                   disabled={pdfExportBusy || !pdfTotalPages}
@@ -1848,7 +1848,7 @@ export default function App() {
                     ? <ActivityIndicator color="#FFFFFF" />
                     : <Text style={styles.pdfPageButtonText}>↻ Rotate Selected Pages 90°</Text>}
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
                   onPress={deleteSelectedPdfPages}
                   disabled={pdfExportBusy || !pdfTotalPages}
@@ -1862,14 +1862,14 @@ export default function App() {
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>MERGE PDF FILES</Text>
                 <Text style={styles.pdfExtractHint}>இந்த PDF-உடன் இணைக்க இன்னொரு PDF கோப்பைத் தேர்ந்தெடுக்கவும்.</Text>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={styles.pdfMergeSelectButton}
                   onPress={choosePdfToMerge}
                   disabled={pdfMergeBusy}
                 >
                   <Text style={styles.pdfPageButtonText}>{pdfMergeFile ? '✓ ' + pdfMergeFile.name : '+ Choose another PDF'}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (!pdfMergeFile || pdfMergeBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
                   onPress={mergeSelectedPdfs}
                   disabled={!pdfMergeFile || pdfMergeBusy || !pdfTotalPages}
@@ -1884,7 +1884,7 @@ export default function App() {
                 <Text style={styles.pdfExtractHint}>கோப்பின் அளவைக் குறைத்து புதிய PDF-ஆக சேமிக்கவும். Original கோப்பு பாதுகாப்பாக இருக்கும்.</Text>
                 <View style={styles.pdfCompressOptions}>
                   {[{ level: 3, label: 'Light', hint: 'Quality first' }, { level: 6, label: 'Balanced', hint: 'Recommended' }, { level: 9, label: 'Maximum', hint: 'Smaller file' }].map((option) => (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={option.level}
                       style={[styles.pdfCompressOption, pdfCompressLevel === option.level && styles.pdfCompressSelected]}
                       onPress={() => setPdfCompressLevel(option.level)}
@@ -1895,7 +1895,7 @@ export default function App() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfCompressBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
                   onPress={compressSelectedPdf}
                   disabled={pdfCompressBusy || !pdfTotalPages}
@@ -1919,7 +1919,7 @@ export default function App() {
                   editable={!pdfExportBusy}
                   accessibilityLabel="New PDF page order"
                 />
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
                   onPress={reorderPdfPages}
                   disabled={pdfExportBusy || !pdfTotalPages}
@@ -1941,7 +1941,7 @@ export default function App() {
                   editable={!pdfPasswordBusy && Platform.OS === 'ios'}
                   accessibilityLabel="New PDF password"
                 />
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfPasswordBusy || !pdfTotalPages || Platform.OS !== 'ios') && styles.pdfPageButtonDisabled]}
                   onPress={protectPdfWithPassword}
                   disabled={pdfPasswordBusy || !pdfTotalPages || Platform.OS !== 'ios'}
@@ -1962,14 +1962,14 @@ export default function App() {
                   editable={!pdfMarkBusy}
                   accessibilityLabel="PDF watermark text"
                 />
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfPageButton, pdfAddPageNumbers && styles.pdfSaveButton]}
                   onPress={() => setPdfAddPageNumbers((value) => !value)}
                   disabled={pdfMarkBusy}
                 >
                   <Text style={styles.pdfPageButtonText}>{pdfAddPageNumbers ? '✓ Page numbers ON' : '＋ Add page numbers'}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfMarkBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
                   onPress={addPdfWatermarkAndPageNumbers}
                   disabled={pdfMarkBusy || !pdfTotalPages}
@@ -1991,16 +1991,16 @@ export default function App() {
                   editable={!pdfSearchBusy}
                   accessibilityLabel="Search text inside PDF"
                 />
-                <TouchableOpacity style={[styles.pdfSaveButton, (pdfSearchBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={searchPdfText} disabled={pdfSearchBusy || !pdfTotalPages}>
+                <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, (pdfSearchBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={searchPdfText} disabled={pdfSearchBusy || !pdfTotalPages}>
                   {pdfSearchBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>⌕ Search PDF</Text>}
                 </TouchableOpacity>
                 {pdfSearchResults.slice(0, 30).map((result, index) => (
-                  <TouchableOpacity key={'pdf-search-' + index} style={styles.pdfPageButton} onPress={() => goToPdfPage(result.page + 1)}>
+                  <TouchableOpacity accessibilityRole="button" key={'pdf-search-' + index} style={styles.pdfPageButton} onPress={() => goToPdfPage(result.page + 1)}>
                     <Text style={styles.pdfPageButtonText}>Page {result.page + 1}: {String(result.text || '').slice(0, 140)}</Text>
                   </TouchableOpacity>
                 ))}
                 {pdfSearchResults.length ? (
-                  <TouchableOpacity style={[styles.pdfSaveButton, pdfAnnotationBusy && styles.pdfPageButtonDisabled]} onPress={highlightPdfSearchResults} disabled={pdfAnnotationBusy}>
+                  <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, pdfAnnotationBusy && styles.pdfPageButtonDisabled]} onPress={highlightPdfSearchResults} disabled={pdfAnnotationBusy}>
                     {pdfAnnotationBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>✎ Highlight All Search Matches and Save PDF</Text>}
                   </TouchableOpacity>
                 ) : null}
@@ -2018,15 +2018,15 @@ export default function App() {
                   maxLength={60}
                   editable={!!pdfTotalPages}
                 />
-                <TouchableOpacity style={[styles.pdfSaveButton, !pdfTotalPages && styles.pdfPageButtonDisabled]} onPress={addCurrentPdfBookmark} disabled={!pdfTotalPages}>
+                <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, !pdfTotalPages && styles.pdfPageButtonDisabled]} onPress={addCurrentPdfBookmark} disabled={!pdfTotalPages}>
                   <Text style={styles.pdfPageButtonText}>＋ Bookmark Current Page ({pdfCurrentPage})</Text>
                 </TouchableOpacity>
                 {pdfBookmarks.map((bookmark) => (
                   <View key={'pdf-bookmark-' + bookmark.page} style={styles.pdfPageControls}>
-                    <TouchableOpacity style={[styles.pdfPageButton, { flex: 1 }]} onPress={() => goToPdfPage(bookmark.page)}>
+                    <TouchableOpacity accessibilityRole="button" style={[styles.pdfPageButton, { flex: 1 }]} onPress={() => goToPdfPage(bookmark.page)}>
                       <Text style={styles.pdfPageButtonText}>🔖 {bookmark.title} · Page {bookmark.page}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.pdfPageButton} onPress={() => removePdfBookmark(bookmark.page)}>
+                    <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={() => removePdfBookmark(bookmark.page)}>
                       <Text style={styles.pdfPageButtonText}>Remove</Text>
                     </TouchableOpacity>
                   </View>
@@ -2035,7 +2035,7 @@ export default function App() {
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>AUTO-DETECT PDF FORM FIELDS</Text>
                 <Text style={styles.pdfExtractHint}>PDF-ல் ஏற்கெனவே உள்ள fillable fields-ஐ கண்டறிந்து, பெயர் / வகை / தற்போதைய மதிப்பைக் காட்டும். Values சரிபார்த்து புதிய PDF ஆகச் சேமிக்கலாம்.</Text>
-                <TouchableOpacity style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={scanExistingPdfFormFields} disabled={pdfFieldsBusy || !scanFile?.uri}>
+                <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={scanExistingPdfFormFields} disabled={pdfFieldsBusy || !scanFile?.uri}>
                   {pdfFieldsBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>⌕ Detect Existing Form Fields</Text>}
                 </TouchableOpacity>
                 {pdfDetectedFields.length > 0 && (
@@ -2043,15 +2043,15 @@ export default function App() {
                     <Text style={styles.pdfExtractTitle}>VOICE FIELD ENTRY</Text>
                     <Text style={styles.pdfExtractHint}>Voice Mode-ஐ தொடங்கி, “Name is Arun” அல்லது “Phone 9876543210” என்று சொல்லுங்கள். ஒவ்வொரு குரல் மதிப்பும் Confirm செய்த பிறகே சேர்க்கப்படும்.</Text>
                     {!listeningEnabled ? (
-                      <TouchableOpacity style={styles.pdfSaveButton} onPress={startListening} disabled={pdfFieldsBusy}>
+                      <TouchableOpacity accessibilityRole="button" style={styles.pdfSaveButton} onPress={startListening} disabled={pdfFieldsBusy}>
                         <Text style={styles.pdfPageButtonText}>🎙 Start Voice Mode</Text>
                       </TouchableOpacity>
                     ) : (
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                        <TouchableOpacity style={styles.pdfPageButton} onPress={listeningPaused ? resumeListening : pauseListening} disabled={pdfFieldsBusy}>
+                        <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={listeningPaused ? resumeListening : pauseListening} disabled={pdfFieldsBusy}>
                           <Text style={styles.pdfPageButtonText}>{listeningPaused ? '▶ Resume' : 'Ⅱ Pause'}</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.pdfPageButton} onPress={stopListening} disabled={pdfFieldsBusy}>
+                        <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={stopListening} disabled={pdfFieldsBusy}>
                           <Text style={styles.pdfPageButtonText}>■ Stop</Text>
                         </TouchableOpacity>
                       </View>
@@ -2064,10 +2064,10 @@ export default function App() {
                         <Text style={styles.pdfExtractHint}>Recognized value: {pendingPdfVoiceField.value}</Text>
                         {pendingPdfVoiceField.error ? <Text style={styles.pdfExtractHint}>{pendingPdfVoiceField.error}</Text> : null}
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                          <TouchableOpacity disabled={pendingPdfVoiceField.valid === false} style={[styles.pdfSaveButton, pendingPdfVoiceField.valid === false && styles.pdfPageButtonDisabled]} onPress={confirmPdfVoiceSuggestion}>
+                          <TouchableOpacity accessibilityRole="button" disabled={pendingPdfVoiceField.valid === false} style={[styles.pdfSaveButton, pendingPdfVoiceField.valid === false && styles.pdfPageButtonDisabled]} onPress={confirmPdfVoiceSuggestion}>
                             <Text style={styles.pdfPageButtonText}>✓ Confirm Value</Text>
                           </TouchableOpacity>
-                          <TouchableOpacity style={styles.pdfPageButton} onPress={() => setPendingPdfVoiceField(null)}>
+                          <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={() => setPendingPdfVoiceField(null)}>
                             <Text style={styles.pdfPageButtonText}>Discard</Text>
                           </TouchableOpacity>
                         </View>
@@ -2091,7 +2091,7 @@ export default function App() {
                       );
                     })}
                     <Text style={styles.pdfExtractHint}>Checkbox: true/false. Radio மற்றும் list fields: காட்டப்பட்ட option-ஐ அப்படியே உள்ளிடுங்கள். Save செய்வதற்கு முன் values சரிபார்க்கவும்.</Text>
-                    <TouchableOpacity style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={saveDetectedPdfFormFields} disabled={pdfFieldsBusy}>
+                    <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={saveDetectedPdfFormFields} disabled={pdfFieldsBusy}>
                       {pdfFieldsBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>✓ Apply Reviewed Values & Save New PDF</Text>}
                     </TouchableOpacity>
                   </View>
@@ -2121,12 +2121,12 @@ export default function App() {
                       maxLength={300}
                       editable={!pdfFillBusy}
                     />
-                    <TouchableOpacity style={styles.pdfPageButton} onPress={() => removePdfFormFieldRow(field.id)} disabled={pdfFillBusy}>
+                    <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={() => removePdfFormFieldRow(field.id)} disabled={pdfFillBusy}>
                       <Text style={styles.pdfPageButtonText}>− Remove Field</Text>
                     </TouchableOpacity>
                   </View>
                 ))}
-                <TouchableOpacity style={styles.pdfPageButton} onPress={addPdfFormFieldRow} disabled={pdfFillBusy || pdfFormFields.length >= 12}>
+                <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={addPdfFormFieldRow} disabled={pdfFillBusy || pdfFormFields.length >= 12}>
                   <Text style={styles.pdfPageButtonText}>＋ Add Another Field (up to 12)</Text>
                 </TouchableOpacity>
                 <TextInput
@@ -2139,7 +2139,7 @@ export default function App() {
                   editable={!pdfFillBusy}
                 />
                 <Text style={styles.pdfExtractHint}>இது typed signature annotation மட்டுமே; certificate-based cryptographic அல்லது சட்டப்பூர்வ e-signature அல்ல. Text fields பக்கத்தின் மேல் பகுதியில் வரிசையாக சேர்க்கப்படும்; PDF form boxes-ஐ தானாகக் கண்டறியாது.</Text>
-                <TouchableOpacity style={[styles.pdfSaveButton, (pdfFillBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={addPdfFormTextAndSignature} disabled={pdfFillBusy || !pdfTotalPages}>
+                <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, (pdfFillBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={addPdfFormTextAndSignature} disabled={pdfFillBusy || !pdfTotalPages}>
                   {pdfFillBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>＋ Add Fields to Current Page & Save New PDF</Text>}
                 </TouchableOpacity>
               </View>
@@ -2156,16 +2156,16 @@ export default function App() {
                   maxLength={1000}
                   editable={!!pdfTotalPages}
                 />
-                <TouchableOpacity style={[styles.pdfSaveButton, !pdfTotalPages && styles.pdfPageButtonDisabled]} onPress={saveCurrentPdfNote} disabled={!pdfTotalPages}>
+                <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, !pdfTotalPages && styles.pdfPageButtonDisabled]} onPress={saveCurrentPdfNote} disabled={!pdfTotalPages}>
                   <Text style={styles.pdfPageButtonText}>＋ Save Note for Page {pdfCurrentPage}</Text>
                 </TouchableOpacity>
                 {pdfNotes.map((note) => (
                   <View key={'pdf-note-' + note.id} style={styles.pdfExtractPanel}>
-                    <TouchableOpacity onPress={() => goToPdfPage(note.page)}>
+                    <TouchableOpacity accessibilityRole="button" onPress={() => goToPdfPage(note.page)}>
                       <Text style={styles.pdfPageButtonText}>Page {note.page} · {new Date(note.createdAt).toLocaleDateString()}</Text>
                       <Text style={styles.pdfExtractHint}>{note.text}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.pdfPageButton} onPress={() => removePdfNote(note.id)}>
+                    <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={() => removePdfNote(note.id)}>
                       <Text style={styles.pdfPageButtonText}>Delete Note</Text>
                     </TouchableOpacity>
                   </View>
@@ -2175,7 +2175,7 @@ export default function App() {
                   <>
                     <Text style={styles.pdfExtractTitle}>PDF DOCUMENT OUTLINE</Text>
                     {pdfOutline.slice(0, 30).map((item, index) => (
-                      <TouchableOpacity key={'pdf-outline-' + index} style={styles.pdfPageButton} onPress={() => goToPdfPage(item.page + 1)}>
+                      <TouchableOpacity accessibilityRole="button" key={'pdf-outline-' + index} style={styles.pdfPageButton} onPress={() => goToPdfPage(item.page + 1)}>
                         <Text style={styles.pdfPageButtonText}>{'  '.repeat(Math.min(item.level || 0, 4))}{item.title} · Page {item.page + 1}</Text>
                       </TouchableOpacity>
                     ))}
@@ -2198,13 +2198,13 @@ export default function App() {
                 placeholder="Document text"
                 placeholderTextColor="#8190A5"
               />
-              <TouchableOpacity style={styles.primaryButton} onPress={useDocumentTextInForm}>
+              <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={useDocumentTextInForm}>
                 <Text style={styles.primaryButtonText}>Use Text in Form Assistant</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.documentReadButton} onPress={shareDocumentText}>
+              <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={shareDocumentText}>
                 <Text style={styles.documentReadButtonText}>↗ Share Reviewed Text</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.documentReadButton} onPress={exportDocumentTextAsTxt}>
+              <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={exportDocumentTextAsTxt}>
                 <Text style={styles.documentReadButtonText}>↓ Export Reviewed Preview as TXT</Text>
               </TouchableOpacity>
             </View>
@@ -2215,7 +2215,7 @@ export default function App() {
               <Text style={styles.scanActionHint}>படத்தில் உள்ள அச்சு எழுத்துக்கு பொருத்தமானதைத் தேர்ந்தெடுக்கவும்.</Text>
               <View style={styles.ocrScriptOptions}>
                 {OCR_SCRIPT_OPTIONS.map((option) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={option.key}
                     style={[styles.ocrScriptOption, ocrScriptKey === option.key && styles.ocrScriptOptionSelected]}
                     onPress={() => { setOcrScriptKey(option.key); setOcrText(''); setScanNotice(option.label + ' OCR தேர்ந்தெடுக்கப்பட்டது. மீண்டும் Read OCR அழுத்துங்கள்.'); }}
@@ -2229,7 +2229,7 @@ export default function App() {
             </View>
           ) : null}
           {scanImage?.uri ? (
-            <TouchableOpacity style={[styles.primaryButton, ocrBusy && styles.disabledButton]} onPress={runImageOcr} disabled={ocrBusy}>
+            <TouchableOpacity accessibilityRole="button" style={[styles.primaryButton, ocrBusy && styles.disabledButton]} onPress={runImageOcr} disabled={ocrBusy}>
               {ocrBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>✨ Read Printed Text (OCR)</Text>}
             </TouchableOpacity>
           ) : null}
@@ -2245,7 +2245,7 @@ export default function App() {
                 placeholder="Detected text"
                 placeholderTextColor="#8190A5"
               />
-              <TouchableOpacity style={styles.primaryButton} onPress={useOcrTextInForm}>
+              <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={useOcrTextInForm}>
                 <Text style={styles.primaryButtonText}>Use Text in Form Assistant</Text>
               </TouchableOpacity>
             </View>
@@ -2345,7 +2345,7 @@ export default function App() {
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.container}>
           <View style={styles.topRow}>
-            <TouchableOpacity onPress={() => setScreen('home')}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('home')}>
               <Text style={styles.linkText}>← Home</Text>
             </TouchableOpacity>
             <Text style={styles.sectionTitle}>All Apps Assistant</Text>
@@ -2357,7 +2357,7 @@ export default function App() {
             <Text style={styles.status}>Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.</Text>
             <Text style={styles.status}>{accessibilityCheckBusy ? 'Permission status சரிபார்க்கப்படுகிறது...' : accessibilityEnabled ? '✓ Accessibility அனுமதி Enable செய்யப்பட்டுள்ளது.' : 'Accessibility அனுமதி இன்னும் Enable செய்யப்படவில்லை.'}</Text>
             <Text style={styles.status}>{accessibilityConnected ? '✓ Accessibility service தற்போது இயங்குகிறது.' : accessibilityEnabled ? 'Permission ON. Service connection இன்னும் உறுதியாகவில்லை.' : 'Service connect ஆகவில்லை; முதலில் permission Enable செய்யுங்கள்.'}</Text>
-            <TouchableOpacity style={styles.documentReadButton} onPress={async () => {
+            <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={async () => {
               setAccessibilityCheckBusy(true);
               const [enabled, connected] = await Promise.all([
                 isAccessibilityServiceEnabled(),
@@ -2370,14 +2370,14 @@ export default function App() {
               <Text style={styles.documentReadButtonText}>↻ Check Permission & Service</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.primaryButton} onPress={handleOpenAccessibilitySettings}>
+            <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={handleOpenAccessibilitySettings}>
               <Text style={styles.primaryButtonText}>Open Android Accessibility Settings</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>STEP 2 · FOCUSED FIELD CHECK</Text>
             <Text style={styles.status}>வேறு App-ல் ஒரு சாதாரண text field-ஐத் தேர்ந்தெடுத்து Voice Entry AI-க்கு திரும்பி கீழே Check அழுத்துங்கள். சமீபத்திய field-ன் label metadata மட்டும் காட்டப்படும்; உள்ளே உள்ள text/value படிக்கப்படாது.</Text>
-            <TouchableOpacity style={styles.documentReadButton} onPress={handleCheckFocusedField} disabled={focusedFieldCheckBusy}>
+            <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={handleCheckFocusedField} disabled={focusedFieldCheckBusy}>
               <Text style={styles.documentReadButtonText}>{focusedFieldCheckBusy ? 'Checking...' : '⌕ Check Last Focused Field'}</Text>
             </TouchableOpacity>
             {focusedExternalField ? (
@@ -2400,13 +2400,13 @@ export default function App() {
             <Text style={styles.status}>பயன்படுத்தும் முறை: வெளி App-ல் field தேர்வு → இங்கே திரும்பி Check → இங்கேயே Voice மூலம் மதிப்பு சொல்லுங்கள் → Confirm → Recent Apps-ல் அதே App-ஐத் தேர்வு செய்யுங்கள். வேறு App-க்கு மாறியபின் Voice Mode தொடர்ந்து கேட்கும் என்று உறுதி இல்லை; Android சில நேரங்களில் background speech recognition-ஐ நிறுத்தலாம்.</Text>
             <Text style={styles.transcript}>{pendingExternalValue || 'இன்னும் குரல் மதிப்பு இல்லை'}</Text>
             {pendingExternalError ? <Text style={styles.status}>{pendingExternalError}</Text> : null}
-            <TouchableOpacity style={styles.voiceButton} onPress={listeningEnabled ? stopListening : startListening}>
+            <TouchableOpacity accessibilityRole="button" style={styles.voiceButton} onPress={listeningEnabled ? stopListening : startListening}>
               <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ Stop Voice Mode' : '🎤 Start Voice Mode'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.primaryButton} onPress={handleConfirmExternalInsert} disabled={!pendingExternalValue.trim() || Boolean(pendingExternalError) || externalInsertBusy}>
+            <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={handleConfirmExternalInsert} disabled={!pendingExternalValue.trim() || Boolean(pendingExternalError) || externalInsertBusy}>
               <Text style={styles.primaryButtonText}>{externalInsertBusy ? 'Preparing...' : '✓ Confirm & Choose App'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.textButton} onPress={() => { setPendingExternalValue(''); setPendingExternalTarget(null); setPendingExternalError(''); }}>
+            <TouchableOpacity accessibilityRole="button" style={styles.textButton} onPress={() => { setPendingExternalValue(''); setPendingExternalTarget(null); setPendingExternalError(''); }}>
               <Text style={styles.linkText}>Clear spoken value</Text>
             </TouchableOpacity>
           </View>
@@ -2429,7 +2429,7 @@ export default function App() {
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.topRow}>
-            <TouchableOpacity onPress={() => { setScreen('home'); setPendingField(null); }}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => { setScreen('home'); setPendingField(null); }}>
               <Text style={styles.linkText}>← Home</Text>
             </TouchableOpacity>
             <Text style={styles.sectionTitle}>Form Assistant</Text>
@@ -2448,16 +2448,16 @@ export default function App() {
                   <Text style={styles.status}>ஏற்கெனவே உள்ள மதிப்பு: {pendingField.existingValue}. இது மாற்றப்படாது. OCR மதிப்பு: {pendingField.value}</Text>
                 ) : null}
                 {pendingField.error ? <Text style={styles.status}>{pendingField.error}</Text> : null}
-                <TouchableOpacity disabled={pendingField.valid === false || pendingField.conflict === true} style={[styles.primaryButton, (pendingField.valid === false || pendingField.conflict === true) && styles.disabledButton]} onPress={acceptSuggestedField}>
+                <TouchableOpacity accessibilityRole="button" disabled={pendingField.valid === false || pendingField.conflict === true} style={[styles.primaryButton, (pendingField.valid === false || pendingField.conflict === true) && styles.disabledButton]} onPress={acceptSuggestedField}>
                   <Text style={styles.primaryButtonText}>✓ Confirm this value</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.textButton} onPress={() => { if (ocrSuggestionQueue.length) { setPendingField(ocrSuggestionQueue[0]); setOcrSuggestionQueue(ocrSuggestionQueue.slice(1)); } else { setPendingField(null); } setFormNotice('இந்த OCR suggestion நிராகரிக்கப்பட்டது. அடுத்த suggestion-ஐச் சரிபார்க்கவும்.'); }}>
+                <TouchableOpacity accessibilityRole="button" style={styles.textButton} onPress={() => { if (ocrSuggestionQueue.length) { setPendingField(ocrSuggestionQueue[0]); setOcrSuggestionQueue(ocrSuggestionQueue.slice(1)); } else { setPendingField(null); } setFormNotice('இந்த OCR suggestion நிராகரிக்கப்பட்டது. அடுத்த suggestion-ஐச் சரிபார்க்கவும்.'); }}>
                   <Text style={styles.linkText}>{pendingField.conflict ? 'Keep Existing & Continue' : 'Reject'}</Text>
                 </TouchableOpacity>
               </View>
             )}
           </View>
-          <TouchableOpacity style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={listeningEnabled ? stopListening : startListening}>
+          <TouchableOpacity accessibilityRole="button" style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={listeningEnabled ? stopListening : startListening}>
             <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ Stop Voice Mode' : '🎤 Start Continuous Voice'}</Text>
           </TouchableOpacity>
           {PERSONAL_FORM.fields.map((field) => (
@@ -2474,7 +2474,7 @@ export default function App() {
               />
             </View>
           ))}
-          <TouchableOpacity style={styles.primaryButton} onPress={reviewForm}>
+          <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={reviewForm}>
             <Text style={styles.primaryButtonText}>Review Form</Text>
           </TouchableOpacity>
           <Text style={styles.setupNote}>உங்கள் உறுதிப்படுத்தல் இல்லாமல் எந்த Form-மும் Submit செய்யப்படாது.</Text>
@@ -2488,7 +2488,7 @@ export default function App() {
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.homeContainer} keyboardShouldPersistTaps="handled">
           <View style={styles.homeHeader}>
-            <TouchableOpacity onPress={() => setScreen('home')} style={styles.profileButton} accessibilityLabel="Back to home">
+            <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('home')} style={styles.profileButton} accessibilityLabel="Back to home">
               <Text style={styles.profileButtonText}>‹</Text>
             </TouchableOpacity>
             <View style={styles.homeHeaderText}>
@@ -2513,14 +2513,14 @@ export default function App() {
             />
             {profileLoading ? <ActivityIndicator color="#A99AFF" /> : null}
             {!!profileNotice && <Text style={styles.setupNote}>{profileNotice}</Text>}
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.primaryButton, (profileSaving || profileLoading) && styles.disabledButton]}
               onPress={handleSaveProfile}
               disabled={profileSaving || profileLoading}
             >
               {profileSaving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>Save Profile</Text>}
             </TouchableOpacity>
-            <TouchableOpacity onPress={handleSignOut} style={styles.textButton}>
+            <TouchableOpacity accessibilityRole="button" onPress={handleSignOut} style={styles.textButton}>
               <Text style={styles.linkText}>Logout</Text>
             </TouchableOpacity>
           </View>
@@ -2539,7 +2539,7 @@ export default function App() {
             <Text style={styles.brandEyebrow}>YOUR PERSONAL AI ASSISTANT</Text>
             <Text style={styles.homeGreeting}>வணக்கம்!</Text>
           </View>
-          <TouchableOpacity onPress={() => setScreen('profile')} style={styles.profileButton} accessibilityLabel="My Profile">
+          <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('profile')} style={styles.profileButton} accessibilityLabel="My Profile">
             <Text style={styles.profileButtonText}>●</Text>
           </TouchableOpacity>
         </View>
@@ -2552,23 +2552,23 @@ export default function App() {
             <Text style={styles.languageLabel}>VOICE LANGUAGE</Text>
             <View style={styles.languageRow}>
               {LANGUAGES.map((item) => (
-                <TouchableOpacity key={item.code} style={[styles.languageButton, language === item.code && styles.languageSelected]} onPress={() => setLanguage(item.code)}>
+                <TouchableOpacity accessibilityRole="button" key={item.code} style={[styles.languageButton, language === item.code && styles.languageSelected]} onPress={() => setLanguage(item.code)}>
                   <Text style={[styles.languageText, language === item.code && styles.languageTextSelected]}>{item.label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
           </View>
-          <TouchableOpacity style={[styles.heroMicButton, listeningEnabled && styles.heroMicActive]} onPress={listeningEnabled ? stopListening : startListening}>
+          <TouchableOpacity accessibilityRole="button" style={[styles.heroMicButton, listeningEnabled && styles.heroMicActive]} onPress={listeningEnabled ? stopListening : startListening}>
             <Text style={styles.heroMicIcon}>{listeningEnabled ? '■' : '🎙️'}</Text>
             <Text style={styles.heroMicText}>{listeningEnabled ? 'STOP VOICE MODE' : 'START VOICE MODE'}</Text>
           </TouchableOpacity>
           <Text style={styles.heroStatus}>{message}</Text>
           {listeningEnabled && (
             <View style={styles.voiceControls}>
-              <TouchableOpacity style={styles.smallControl} onPress={listeningPaused ? resumeListening : pauseListening}>
+              <TouchableOpacity accessibilityRole="button" style={styles.smallControl} onPress={listeningPaused ? resumeListening : pauseListening}>
                 <Text style={styles.smallControlText}>{listeningPaused ? '▶ Resume' : 'Ⅱ Pause'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.smallControl, styles.stopSmallControl]} onPress={stopListening}>
+              <TouchableOpacity accessibilityRole="button" style={[styles.smallControl, styles.stopSmallControl]} onPress={stopListening}>
                 <Text style={styles.smallControlText}>■ Stop</Text>
               </TouchableOpacity>
             </View>
@@ -2582,31 +2582,31 @@ export default function App() {
           <Text style={styles.sectionCount}>01 — 05</Text>
         </View>
         <View style={styles.featureGrid}>
-          <TouchableOpacity style={[styles.featureCard, styles.featureCardPrimary]} onPress={() => { setScreen('form'); setPendingField(null); setFormNotice('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.'); }}>
+          <TouchableOpacity accessibilityRole="button" style={[styles.featureCard, styles.featureCardPrimary]} onPress={() => { setScreen('form'); setPendingField(null); setFormNotice('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.'); }}>
             <Text style={styles.featureIcon}>✦</Text>
             <Text style={styles.featureTitle}>Form Assistant</Text>
             <Text style={styles.featureDescription}>குரலில் சொல்லி படிவம் நிரப்புங்கள்</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.featureCard} onPress={openScanner}>
+          <TouchableOpacity accessibilityRole="button" style={styles.featureCard} onPress={openScanner}>
             <Text style={styles.featureIcon}>▧</Text>
             <Text style={styles.featureTitle}>Smart Scanner</Text>
             <Text style={styles.featureDescription}>படம் எடுத்து எழுத்துகளை வாசிக்கவும்</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.featureCard} onPress={openScanner}>
+          <TouchableOpacity accessibilityRole="button" style={styles.featureCard} onPress={openScanner}>
             <Text style={styles.featureIcon}>▤</Text>
             <Text style={styles.featureTitle}>Document Reader</Text>
             <Text style={styles.featureDescription}>PDF, Word, Excel உரைகளை வாசிக்கவும்</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.featureCard} onPress={openScanner}>
+          <TouchableOpacity accessibilityRole="button" style={styles.featureCard} onPress={openScanner}>
             <Text style={styles.featureIcon}>⇄</Text>
             <Text style={styles.featureTitle}>PDF Workspace</Text>
             <Text style={styles.featureDescription}>PDF split, merge, fill & sign கருவிகள்</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.featureCard} onPress={() => setScreen('crossApp')}>
+          <TouchableOpacity accessibilityRole="button" style={styles.featureCard} onPress={() => setScreen('crossApp')}>
             <Text style={styles.featureIcon}>◎</Text>
             <Text style={styles.featureTitle}>All Apps Assistant</Text>
             <Text style={styles.featureDescription}>Android cross-app setup & permissions</Text>
