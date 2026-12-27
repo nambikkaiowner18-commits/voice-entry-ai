@@ -138,6 +138,51 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       }
       return
     }
+    // Some apps retain input focus without emitting TYPE_VIEW_FOCUSED again
+    // when the user returns. On content-change events, inspect only the active
+    // input node and require the same package + stable view ID before insertion.
+    if (
+      event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED &&
+      pendingInsertValue != null &&
+      event.packageName?.toString() == pendingInsertTarget?.get("appPackage")
+    ) {
+      if (System.currentTimeMillis() - pendingInsertAt > 15_000L) {
+        clearPendingInsert()
+        return
+      }
+      val root = rootInActiveWindow ?: return
+      var focused: AccessibilityNodeInfo? = null
+      try {
+        if (root.packageName?.toString() != pendingInsertTarget?.get("appPackage")) return
+        focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+        val candidate = focused ?: return
+        val expectedViewId = pendingInsertTarget?.get("viewId").orEmpty()
+        if (
+          candidate.isEditable &&
+          !candidate.isPassword &&
+          candidate.isEnabled &&
+          candidate.isVisibleToUser &&
+          expectedViewId.isNotBlank() &&
+          candidate.viewIdResourceName == expectedViewId
+        ) {
+          val value = pendingInsertValue ?: return
+          val args = android.os.Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
+          }
+          val inserted = candidate.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+          Toast.makeText(
+            this,
+            if (inserted) "Voice Entry AI: Text inserted" else "Voice Entry AI: Field could not be filled",
+            Toast.LENGTH_SHORT
+          ).show()
+          clearPendingInsert()
+        }
+      } finally {
+        focused?.recycle()
+        root.recycle()
+      }
+      return
+    }
     if (event.eventType != AccessibilityEvent.TYPE_VIEW_FOCUSED) return
     // Ignore Voice Entry AI's own controls; retain only the last external app field.
     if (event.packageName?.toString() == packageName) return
