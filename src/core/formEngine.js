@@ -67,7 +67,13 @@ const SPOKEN_DIGIT_WORDS = new Map([
 export function normalizeSpokenNumberWords(value = '') {
   const raw = String(value ?? '').trim();
   if (!raw) return raw;
-  const tokens = raw.normalize('NFKC').toLocaleLowerCase().split(/[\s-]+/).filter(Boolean);
+  // Speech recognizers often add commas or sentence punctuation between
+  // digit words. Treat those as separators, but only convert when every
+  // resulting token is a known digit word; decimal strings remain untouched.
+  const tokens = raw.normalize('NFKC').toLocaleLowerCase()
+    .split(/[\\s,;:-]+/)
+    .map((token) => token.replace(/^[.!?]+|[.!?]+$/g, ''))
+    .filter(Boolean);
   if (!tokens.length || tokens.some((token) => !SPOKEN_DIGIT_WORDS.has(token))) return raw;
   return tokens.map((token) => SPOKEN_DIGIT_WORDS.get(token)).join('');
 }
