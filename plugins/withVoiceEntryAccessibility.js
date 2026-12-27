@@ -147,14 +147,11 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null) return
     if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-      // Preserve the confirmed target while Android shows Recents, the launcher,
-      // or another system-owned app switcher surface. A different external
-      // editable-field focus cancels the pending value below; the exact target
-      // package, window, and view ID are still required before insertion.
-      if (pendingInsertValue == null && event.packageName?.toString() != packageName) {
-        lastFocusedFieldInfo = null
-        lastFocusedFieldAt = 0L
-      }
+      // Window-state events can belong to the soft keyboard or another system
+      // surface while the user is still editing the same external field. Do not
+      // discard the field snapshot here; it expires after 60 seconds, and any
+      // subsequent external editable-field focus replaces or invalidates it.
+      // A confirmed insertion still requires the exact app, window, and view ID.
       return
     }
     // Some apps retain input focus without emitting TYPE_VIEW_FOCUSED again
