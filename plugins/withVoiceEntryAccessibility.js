@@ -9,7 +9,10 @@ function withVoiceEntryAccessibility(config) {
     const app = mod.modResults.manifest.application?.[0];
     if (!app) throw new Error('Android application node was not found.');
     app.service = app.service || [];
-    const exists = app.service.some((item) => item.$?.['android:name'] === SERVICE_NAME);
+    const exists = app.service.some((item) => {
+      const name = item.$?.['android:name'];
+      return name === SERVICE_NAME || name === '.VoiceEntryAccessibilityService';
+    });
     if (!exists) {
       app.service.push({
         $: {
