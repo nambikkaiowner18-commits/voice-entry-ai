@@ -21,7 +21,7 @@ import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from 'expo-speech-recognition';
-import { createForm, FIELD_TYPES, validateForm } from './src/core/formEngine';
+import { createForm, FIELD_TYPES, validateForm, validateField, normalizeSpokenDigits } from './src/core/formEngine';
 import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
 import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
 import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, getFocusedAccessibilityFieldInfo, openAccessibilitySettings, requestConfirmedExternalInsert } from './modules/voice-entry-accessibility';
@@ -835,11 +835,19 @@ export default function App() {
 
   const saveDetectedPdfFormFields = async () => {
     if (!scanFile?.uri || !pdfDetectedFields.length) { setScanNotice('முதலில் Detect Form Fields அழுத்துங்கள்.'); return; }
-    const editableTypes = ['text', 'checkbox', 'radio', 'combobox', 'listbox'];
+    const editableTypes = ['text', 'number', 'phone', 'checkbox', 'radio', 'combobox', 'listbox'];
     const editableFields = pdfDetectedFields.filter((field) => !field.readOnly && editableTypes.includes(field.type));
     const values = {};
     for (const field of editableFields) {
-      const value = String(pdfDetectedValues[field.name] ?? '');
+      let value = String(pdfDetectedValues[field.name] ?? '');
+      if (field.type === 'number' || field.type === 'phone') value = normalizeSpokenDigits(value);
+      const validationError = ['number', 'phone'].includes(field.type)
+        ? validateField({ type: field.type, required: false }, value)
+        : null;
+      if (validationError) {
+        setScanNotice(field.name + ': ' + validationError);
+        return;
+      }
       if ((field.type === 'combobox' || field.type === 'listbox') && value && field.options?.length && !field.options.includes(value)) {
         setScanNotice(field.name + ': பட்டியலில் உள்ள option-ஐத் தேர்வு செய்யுங்கள்.');
         return;
@@ -1805,8 +1813,8 @@ export default function App() {
                   <View>
                     <Text style={styles.pdfExtractHint}>{pdfDetectedFields.length} fields found • Values are editable below</Text>
                     {pdfDetectedFields.map((field, index) => {
-                      const supported = ['text', 'checkbox', 'radio', 'combobox', 'listbox'].includes(field.type);
-                      const hint = field.type === 'checkbox' ? 'Enter true or false' : (field.type === 'radio' || field.type === 'combobox' || field.type === 'listbox') ? 'Options: ' + (field.options?.join(', ') || 'No options listed') : 'Enter value';
+                      const supported = ['text', 'number', 'phone', 'checkbox', 'radio', 'combobox', 'listbox'].includes(field.type);
+                      const hint = field.type === 'checkbox' ? 'Enter true or false' : field.type === 'number' ? 'Enter a number' : field.type === 'phone' ? 'Enter 7–15 phone digits' : (field.type === 'radio' || field.type === 'combobox' || field.type === 'listbox') ? 'Options: ' + (field.options?.join(', ') || 'No options listed') : 'Enter value';
                       return (
                         <View key={field.name + '-' + index} style={styles.pdfExtractPanel}>
                           <Text style={styles.pdfExtractTitle}>{field.name}</Text>
