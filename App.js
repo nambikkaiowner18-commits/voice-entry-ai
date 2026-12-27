@@ -59,6 +59,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [signupName, setSignupName] = useState('');
   const [busy, setBusy] = useState(false);
   const [profileName, setProfileName] = useState('');
   const [profileLoading, setProfileLoading] = useState(false);
@@ -337,8 +338,12 @@ export default function App() {
     }
     setBusy(true);
     try {
+      if (authMode === 'signup' && signupName.trim().length > 80) {
+        Alert.alert('பெயரைச் சரிபார்க்கவும்', 'பெயர் 80 எழுத்துகளுக்குள் இருக்க வேண்டும்.');
+        return;
+      }
       const result = authMode === 'signup'
-        ? await createEmailAccount(email.trim(), password)
+        ? await createEmailAccount(email.trim(), password, signupName.trim())
         : await signInWithEmail(email.trim(), password);
       if (result.error) throw result.error;
       if (authMode === 'signup' && !result.data.session) {
@@ -1537,6 +1542,20 @@ export default function App() {
             <Text style={styles.authTitle}>
               {authMode === 'signup' ? 'Create Account' : 'Welcome Back'}
             </Text>
+            {authMode === 'signup' && <>
+              <Text style={styles.authFieldLabel}>Display Name</Text>
+              <TextInput
+                style={styles.authInput}
+                value={signupName}
+                onChangeText={setSignupName}
+                placeholder="உங்கள் பெயர்"
+                placeholderTextColor="#8190A5"
+                autoCapitalize="words"
+                autoCorrect={false}
+                maxLength={80}
+                textContentType="name"
+              />
+            </>}
             <Text style={styles.authFieldLabel}>Email</Text>
             <TextInput
               style={styles.authInput}
@@ -1582,7 +1601,7 @@ export default function App() {
               <Text style={styles.switchText}>
                 {authMode === 'signup' ? 'ஏற்கெனவே account உள்ளதா? ' : 'புதியவரா? '}
               </Text>
-              <TouchableOpacity onPress={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setPassword(''); }}>
+              <TouchableOpacity onPress={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setPassword(''); setSignupName(''); }}>
                 <Text style={styles.linkText}>{authMode === 'signup' ? 'Login' : 'Create Account'}</Text>
               </TouchableOpacity>
             </View>
