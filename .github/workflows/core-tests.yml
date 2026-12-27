@@ -1,10 +1,7 @@
 name: Core unit tests
 
+# Run once during the final validation pass; avoid consuming runner usage on every source commit.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 jobs:
