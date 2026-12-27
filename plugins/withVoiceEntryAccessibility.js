@@ -117,6 +117,10 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
   override fun onServiceConnected() {
     super.onServiceConnected()
     activeService = this
+    // Never reuse a field snapshot or pending insertion from an earlier service session.
+    clearPendingInsert()
+    lastFocusedFieldInfo = null
+    lastFocusedFieldAt = 0L
     serviceInfo = serviceInfo.apply {
       eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
         AccessibilityEvent.TYPE_VIEW_FOCUSED or
@@ -253,11 +257,19 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
   }
 
   override fun onInterrupt() {
-    // Keep the service instance; actions still require a currently focused safe field.
+    // An interrupted service must not carry a confirmed value into a later session.
+    clearPendingInsert()
+    lastFocusedFieldInfo = null
+    lastFocusedFieldAt = 0L
   }
 
   override fun onDestroy() {
-    if (activeService === this) activeService = null
+    if (activeService === this) {
+      activeService = null
+      clearPendingInsert()
+      lastFocusedFieldInfo = null
+      lastFocusedFieldAt = 0L
+    }
     super.onDestroy()
   }
 }
