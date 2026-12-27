@@ -55,6 +55,7 @@ const LANGUAGES = [
 
 export default function App() {
   const [user, setUser] = useState(null);
+  const previousAuthUserIdRef = useRef(null);
   const [authReady, setAuthReady] = useState(false);
   const [authMode, setAuthMode] = useState('login');
   const [email, setEmail] = useState('');
@@ -224,6 +225,60 @@ export default function App() {
     setUser(nextUser);
     setAuthReady(true);
   }), []);
+
+  // Clear transient personal data whenever the authenticated account changes.
+  // Device-stored PDF notes/bookmarks remain separated by account-specific keys.
+  useEffect(() => {
+    const nextUserId = user?.id ?? null;
+    if (previousAuthUserIdRef.current === nextUserId) return;
+    previousAuthUserIdRef.current = nextUserId;
+
+    listeningEnabledRef.current = false;
+    listeningPausedRef.current = false;
+    sessionStartingRef.current = false;
+    if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
+    restartTimerRef.current = null;
+    try { ExpoSpeechRecognitionModule.abort(); } catch (_) {}
+    setListeningEnabled(false);
+    setListeningPaused(false);
+    setRecognizing(false);
+    setTranscript('');
+    finalTranscriptRef.current = '';
+    setMessage('மொழியைத் தேர்ந்தெடுத்து பேசத் தொடங்குங்கள்.');
+
+    setPassword('');
+    setSignupName('');
+    setProfileName('');
+    setProfileNotice('');
+    setPendingExternalValue('');
+    setPendingExternalTarget(null);
+    setPendingExternalError('');
+    setFocusedExternalField(null);
+    setFormValues({});
+    setPendingField(null);
+    setOcrSuggestionQueue([]);
+    setScanImage(null);
+    setScanFile(null);
+    setOcrText('');
+    setDocumentText('');
+    setPdfMergeFile(null);
+    setPdfPassword('');
+    setPdfSearchTerm('');
+    setPdfSearchResults([]);
+    setPdfBookmarks([]);
+    setPdfNotes([]);
+    setPdfNoteText('');
+    setPdfBookmarkTitle('');
+    setPdfFormFields([{ id: 'field-1', label: '', value: '' }]);
+    setPdfDetectedFields([]);
+    setPdfDetectedValues({});
+    setPendingPdfVoiceField(null);
+    setPdfTypedSignature('');
+    setPdfPreviewOpen(false);
+    setPdfTotalPages(0);
+    setPdfCurrentPage(1);
+    setScreen('home');
+  }, [user?.id]);
 
   useEffect(() => {
     if (screen !== 'profile' || !user) return undefined;
