@@ -67,7 +67,11 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       pendingInsertTimeoutHandler.postDelayed({
         if (pendingInsertAt == requestTime) clearPendingInsert()
       }, 15_000L)
-      val returned = service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
+      val returned = try {
+        service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
+      } catch (_: Exception) {
+        false
+      }
       if (!returned) clearPendingInsert()
       return returned
     }
