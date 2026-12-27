@@ -31,8 +31,8 @@ class VoiceEntryAccessibilityModule : Module() {
       VoiceEntryAccessibilityService.getFocusedFieldInfo()
     }
 
-    Function("requestConfirmedInsert") { value: String ->
-      VoiceEntryAccessibilityService.requestConfirmedInsert(value)
+    Function("requestConfirmedInsert") { value: String, appPackage: String, viewId: String, windowId: String ->
+      VoiceEntryAccessibilityService.requestConfirmedInsert(value, appPackage, viewId, windowId)
     }
 
     Function("openSettings") {
