@@ -96,7 +96,14 @@ export default function App() {
       });
     } catch (error) {
       sessionStartingRef.current = false;
-      setMessage('Voice Recognition மீண்டும் தொடங்கவில்லை. Start அழுத்தி முயற்சிக்கவும்.');
+      listeningEnabledRef.current = false;
+      listeningPausedRef.current = false;
+      setListeningEnabled(false);
+      setListeningPaused(false);
+      setRecognizing(false);
+      if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+      setMessage('Voice Recognition தொடங்கவில்லை. Permission அல்லது Speech Service சரிபார்த்து மீண்டும் Start செய்யுங்கள்.');
     }
   };
 
