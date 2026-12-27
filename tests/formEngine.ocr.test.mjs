@@ -333,3 +333,47 @@ test('external email and URL validation reject malformed values', () => {
   assert.equal(validateFocusedFieldValue('url', 'https://example.com').error, null);
   assert.ok(validateFocusedFieldValue('url', 'not a website').error);
 });
+
+test('PDF voice parser accepts explicit set-to commands and bare field prefixes', () => {
+  const setTo = parsePdfFormVoiceCommand(pdfTestFields, 'set Age to 28');
+  assert.equal(setTo.matched, true);
+  assert.equal(setTo.fieldName, 'Age');
+  assert.equal(setTo.value, '28');
+  assert.equal(setTo.valid, true);
+
+  const barePrefix = parsePdfFormVoiceCommand(pdfTestFields, 'Age 29');
+  assert.equal(barePrefix.matched, true);
+  assert.equal(barePrefix.value, '29');
+  assert.equal(barePrefix.valid, true);
+});
+
+test('PDF voice parser refuses duplicate field names instead of choosing the first', () => {
+  const duplicateFields = [
+    { name: 'Name', type: 'text', readOnly: false },
+    { name: 'Name', type: 'text', readOnly: false },
+  ];
+  const result = parsePdfFormVoiceCommand(duplicateFields, 'Name is Arun');
+  assert.equal(result.matched, false);
+  assert.match(result.reason, /ஒன்றுக்கு மேற்பட்ட Fields/);
+});
+
+test('PDF voice parser chooses the most specific matching field label', () => {
+  const fields = [
+    { name: 'Name', type: 'text', readOnly: false },
+    { name: 'Full Name', type: 'text', readOnly: false },
+  ];
+  const result = parsePdfFormVoiceCommand(fields, 'Full Name is Arun Kumar');
+  assert.equal(result.matched, true);
+  assert.equal(result.fieldName, 'Full Name');
+  assert.equal(result.value, 'Arun Kumar');
+});
+
+test('PDF voice parser preserves Unicode field labels and values', () => {
+  const fields = [
+    { name: 'பெயர்', type: 'text', readOnly: false },
+  ];
+  const result = parsePdfFormVoiceCommand(fields, 'பெயர்: அருண் குமார்');
+  assert.equal(result.matched, true);
+  assert.equal(result.fieldName, 'பெயர்');
+  assert.equal(result.value, 'அருண் குமார்');
+});
