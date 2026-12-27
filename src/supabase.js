@@ -97,7 +97,8 @@ export async function saveMyProfile(displayName) {
   if (!user) throw new Error('Please sign in to update your profile.');
   return supabase
     .from('profiles')
-    .upsert({ id: user.id, display_name: normalizedName }, { onConflict: 'id' })
+    .update({ display_name: normalizedName })
+    .eq('id', user.id)
     .select('id, display_name, created_at, updated_at')
     .single();
 }
