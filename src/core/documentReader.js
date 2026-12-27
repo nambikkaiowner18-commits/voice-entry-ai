@@ -2,31 +2,37 @@ export function parseCsvRows(input, maxRows = Number.POSITIVE_INFINITY) {
   if (!(maxRows === Number.POSITIVE_INFINITY || (Number.isInteger(maxRows) && maxRows >= 1))) {
     throw new Error('CSV row limit must be a positive integer.');
   }
+
   const rows = [];
   let row = [];
   let cell = '';
   let quoted = false;
+  let storeRow = true;
   const source = String(input ?? '').replace(/^\uFEFF/, '');
 
   for (let index = 0; index < source.length; index += 1) {
     const character = source[index];
+
     if (character === '"') {
       if (quoted && source[index + 1] === '"') {
-        cell += '"';
+        if (storeRow) cell += '"';
         index += 1;
       } else {
         quoted = !quoted;
       }
     } else if (character === ',' && !quoted) {
-      row.push(cell);
+      if (storeRow) row.push(cell);
       cell = '';
     } else if ((character === '\n' || character === '\r') && !quoted) {
       if (character === '\r' && source[index + 1] === '\n') index += 1;
-      row.push(cell);
-      if (row.some((value) => value.length > 0) && rows.length < maxRows) rows.push(row);
+      if (storeRow) {
+        row.push(cell);
+        if (row.some((value) => value.length > 0)) rows.push(row);
+      }
       row = [];
       cell = '';
-    } else {
+      storeRow = rows.length < maxRows;
+    } else if (storeRow) {
       cell += character;
     }
   }
@@ -35,8 +41,10 @@ export function parseCsvRows(input, maxRows = Number.POSITIVE_INFINITY) {
     throw new Error('CSV contains an unclosed quoted field.');
   }
 
-  row.push(cell);
-  if (row.some((value) => value.length > 0) && rows.length < maxRows) rows.push(row);
+  if (storeRow) {
+    row.push(cell);
+    if (row.some((value) => value.length > 0)) rows.push(row);
+  }
   return rows;
 }
 
