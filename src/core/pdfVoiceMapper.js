@@ -1,4 +1,4 @@
-import { normalizePhrase, normalizeSpokenDigits } from './formEngine';
+import { FIELD_TYPES, normalizePhrase, normalizeSpokenDigits, validateField } from './formEngine';
 
 // Find the exact original-text boundary after a normalized command prefix.
 // This keeps Tamil/Hindi/Unicode text and punctuation from shifting the slice.
@@ -75,15 +75,14 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
       let error = null;
       if (['number', 'phone'].includes(item.field.type)) {
         value = normalizeSpokenDigits(value);
-        if (item.field.type === 'number' && !/^-?\d+(\.\d+)?$/.test(value)) {
-          error = 'இந்த PDF Field-க்கு எண்ணை மட்டும் சொல்லுங்கள்.';
-        }
-        if (item.field.type === 'phone') {
-          const digitCount = value.replace(/\D/g, '').length;
-          if (!/^\+?[0-9\s()-]{7,20}$/.test(value) || digitCount < 7 || digitCount > 15) {
-            error = 'சரியான தொலைபேசி எண்ணைச் சொல்லுங்கள் (7 முதல் 15 இலக்கங்கள்).';
-          }
-        }
+        const sharedField = {
+          id: String(item.field.name),
+          label: String(item.field.name),
+          type: item.field.type === 'number' ? FIELD_TYPES.NUMBER : FIELD_TYPES.PHONE,
+          required: false,
+          options: [],
+        };
+        error = validateField(sharedField, value);
       }
       if (item.field.type === 'checkbox') {
         const word = normalizePhrase(value);
@@ -97,8 +96,19 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
           error = 'இந்த Choice Field-ன் Options விவரம் கிடைக்கவில்லை. பாதுகாப்புக்காக மதிப்பை உறுதிப்படுத்த முடியாது.';
         } else {
           const selected = options.find((option) => normalizePhrase(option) === normalizePhrase(value));
-          if (selected) value = selected;
-          else error = 'இந்த Field-க்கு பட்டியலில் உள்ள Option-ஐ அப்படியே சொல்லுங்கள்.';
+          if (selected) {
+            value = selected;
+            const sharedField = {
+              id: String(item.field.name),
+              label: String(item.field.name),
+              type: FIELD_TYPES.CHOICE,
+              required: false,
+              options,
+            };
+            error = validateField(sharedField, value);
+          } else {
+            error = 'இந்த Field-க்கு பட்டியலில் உள்ள Option-ஐ அப்படியே சொல்லுங்கள்.';
+          }
         }
       }
 
