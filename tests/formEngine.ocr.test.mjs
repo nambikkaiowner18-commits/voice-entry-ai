@@ -307,3 +307,29 @@ test('PDF choice fields preserve canonical options and reject unknown values', (
   assert.equal(invalid.valid, false);
   assert.ok(invalid.error);
 });
+
+import {
+  parseFocusedFieldUtterance,
+  validateFocusedFieldValue,
+} from '../src/core/externalFieldParser.js';
+
+test('external field parser strips only the matching focused-field prefix', () => {
+  assert.equal(parseFocusedFieldUtterance('Name', 'Name is Arun'), 'Arun');
+  assert.equal(parseFocusedFieldUtterance('Name', 'set Name to Arun'), 'Arun');
+  assert.equal(parseFocusedFieldUtterance('Email', 'Name is Arun'), 'Name is Arun');
+  assert.equal(parseFocusedFieldUtterance('Name', 'Arun Kumar'), 'Arun Kumar');
+});
+
+test('external number and phone validation normalize multilingual digits', () => {
+  assert.deepEqual(validateFocusedFieldValue('number', '௨௮'), { value: '28', error: null });
+  assert.deepEqual(validateFocusedFieldValue('phone', '९८७६५४३२१०'), { value: '9876543210', error: null });
+  assert.ok(validateFocusedFieldValue('number', 'twenty eight').error);
+  assert.ok(validateFocusedFieldValue('phone', '123').error);
+});
+
+test('external email and URL validation reject malformed values', () => {
+  assert.equal(validateFocusedFieldValue('email', 'arun@example.com').error, null);
+  assert.ok(validateFocusedFieldValue('email', 'arun@').error);
+  assert.equal(validateFocusedFieldValue('url', 'https://example.com').error, null);
+  assert.ok(validateFocusedFieldValue('url', 'not a website').error);
+});
