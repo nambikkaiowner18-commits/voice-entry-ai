@@ -1,4 +1,4 @@
-import { normalizeSpokenDigits } from './formEngine.js';
+import { normalizeSpokenDigits, normalizeSpokenNumberWords } from './formEngine.js';
 
 // Strip an explicit field-name prefix only when it matches the focused
 // external field's hint. Plain spoken values remain unchanged.
@@ -21,7 +21,7 @@ export function validateFocusedFieldValue(inputKind, rawValue) {
   if (!raw) return { value: '', error: 'குரலில் மதிப்பு கிடைக்கவில்லை.' };
 
   if (inputKind === 'number') {
-    const value = normalizeSpokenDigits(raw);
+    const value = normalizeSpokenDigits(normalizeSpokenNumberWords(raw));
     return /^-?\d+(?:\.\d+)?$/.test(value)
       ? { value, error: null }
       : { value, error: 'இந்த Field எண்ணை மட்டுமே ஏற்கிறது. எண்ணைத் தெளிவாக மீண்டும் சொல்லுங்கள்.' };
