@@ -28,6 +28,10 @@ export function parseCsvRows(input) {
     }
   }
 
+  if (quoted) {
+    throw new Error('CSV contains an unclosed quoted field.');
+  }
+
   row.push(cell);
   if (row.some((value) => value.length > 0)) rows.push(row);
   return rows;
