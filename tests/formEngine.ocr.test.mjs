@@ -232,7 +232,7 @@ test('does not silently choose between repeated inline readings for one field', 
 test('keeps an inline address label eligible for its following continuation line', () => {
   const suggestions = suggestFieldsFromOcr(
     form,
-    'Name: Arun Address: 12 Main Street\\nChennai',
+    'Name: Arun Address: 12 Main Street\nChennai',
   );
   assert.equal(
     suggestions.find((item) => item.fieldId === 'address')?.value,
