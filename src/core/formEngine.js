@@ -87,9 +87,11 @@ export function validateField(field, rawValue) {
     return 'சரியான Email முகவரியை உள்ளிடுங்கள்.';
   }
 
-  if (field.type === FIELD_TYPES.PHONE &&
-      !/^\+?[0-9\s()-]{7,20}$/.test(value)) {
-    return 'சரியான தொலைபேசி எண்ணை உள்ளிடுங்கள்.';
+  if (field.type === FIELD_TYPES.PHONE) {
+    const digitCount = value.replace(/\D/g, '').length;
+    if (!/^\+?[0-9\s()-]{7,20}$/.test(value) || digitCount < 7 || digitCount > 15) {
+      return 'சரியான தொலைபேசி எண்ணை உள்ளிடுங்கள்.';
+    }
   }
 
   if (field.type === FIELD_TYPES.NUMBER && !/^-?\d+(\.\d+)?$/.test(value)) {
