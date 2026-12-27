@@ -1372,6 +1372,24 @@ export default function App() {
 
   const startListening = async () => {
     try {
+      if (screen === 'crossApp') {
+        const latestField = await getFocusedAccessibilityFieldInfo();
+        const sameCheckedField = latestField &&
+          focusedExternalField?.appPackage &&
+          focusedExternalField?.viewId &&
+          focusedExternalField?.windowId &&
+          latestField.appPackage === focusedExternalField.appPackage &&
+          latestField.viewId === focusedExternalField.viewId &&
+          latestField.windowId === focusedExternalField.windowId;
+        if (!sameCheckedField) {
+          setFocusedExternalField(latestField);
+          setPendingExternalValue('');
+          setPendingExternalTarget(null);
+          setPendingExternalError('');
+          setMessage('Field மாறிவிட்டது அல்லது காலாவதியாகிவிட்டது. வெளி App-ல் Field தேர்ந்தெடுத்து மீண்டும் Check செய்யுங்கள்.');
+          return;
+        }
+      }
       setMessage('Microphone permission கேட்கப்படுகிறது...');
       const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
       if (!permission.granted) {
@@ -2021,13 +2039,17 @@ export default function App() {
 
     const handleCheckFocusedField = async () => {
       setFocusedFieldCheckBusy(true);
+      // A new field check invalidates any voice value tied to the previous field.
+      setPendingExternalValue('');
+      setPendingExternalTarget(null);
+      setPendingExternalError('');
       try {
         const fieldInfo = await getFocusedAccessibilityFieldInfo();
         setFocusedExternalField(fieldInfo);
-        if (!fieldInfo) {
-          setPendingExternalValue('');
-          setPendingExternalTarget(null);
-          setPendingExternalError('');
+        if (!fieldInfo?.appPackage || !fieldInfo?.viewId || !fieldInfo?.windowId) {
+          setMessage('இந்த Field-க்கு பாதுகாப்பான நிலையான அடையாளம் கிடைக்கவில்லை. இதை Voice மூலம் நிரப்ப முடியாது.');
+        } else {
+          setMessage('Field அடையாளம் சரிபார்க்கப்பட்டது. இப்போது Voice மூலம் மதிப்பைச் சொல்லலாம்.');
         }
       } finally {
         setFocusedFieldCheckBusy(false);
