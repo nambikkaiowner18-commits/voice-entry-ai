@@ -773,6 +773,11 @@ export default function App() {
       setScanNotice('குறைந்தது 8 எழுத்துகள் கொண்ட password உள்ளிடுங்கள்.');
       return;
     }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfPasswordBusy(true);
     setScanNotice('Password பாதுகாப்புடன் புதிய PDF உருவாக்கப்படுகிறது...');
     try {
@@ -790,6 +795,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('Password பாதுகாப்பு PDF உருவாக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
+      pdfExportLockRef.current = false;
       setPdfPasswordBusy(false);
     }
   };
@@ -808,6 +814,11 @@ export default function App() {
       setScanNotice('Watermark 60 எழுத்துகளுக்குள் இருக்க வேண்டும்.');
       return;
     }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfMarkBusy(true);
     setScanNotice('PDF-ல் Watermark மற்றும் Page Number சேர்க்கப்படுகிறது...');
     try {
@@ -845,6 +856,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('PDF-ல் Watermark சேர்க்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
+      pdfExportLockRef.current = false;
       setPdfMarkBusy(false);
     }
   };
@@ -885,6 +897,11 @@ export default function App() {
       setScanNotice('ஒரே PDF-ஐ இரண்டு முறை இணைக்க முடியாது.');
       return;
     }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfMergeBusy(true);
     setScanNotice('இரண்டு PDF கோப்புகளும் ஒன்றாக இணைக்கப்படுகின்றன...');
     try {
@@ -910,6 +927,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('PDF இணைக்க முடியவில்லை: ' + (error.message || 'கோப்புகள் பாதுகாப்பான PDF-களா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'));
     } finally {
+      pdfExportLockRef.current = false;
       setPdfMergeBusy(false);
     }
   };
@@ -923,6 +941,11 @@ export default function App() {
       setScanNotice('Compression quality-ஐத் தேர்ந்தெடுக்கவும்.');
       return;
     }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfCompressBusy(true);
     setScanNotice('PDF அளவு குறைக்கப்படுகிறது. கோப்பின் அளவைப் பொறுத்து சிறிது நேரம் ஆகலாம்...');
     try {
@@ -948,6 +971,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('PDF அளவைக் குறைக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
+      pdfExportLockRef.current = false;
       setPdfCompressBusy(false);
     }
   };
