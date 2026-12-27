@@ -24,6 +24,7 @@ import {
 import { createForm, FIELD_TYPES, validateForm, validateField, normalizeSpokenDigits, suggestFieldsFromOcr } from './src/core/formEngine';
 import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
 import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
+import { parseFocusedFieldUtterance } from './src/core/externalFieldParser';
 import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, getFocusedAccessibilityFieldInfo, openAccessibilitySettings, requestConfirmedExternalInsert } from './modules/voice-entry-accessibility';
 import {
   isSupabaseConfigured,
@@ -237,7 +238,7 @@ export default function App() {
         finalTranscriptRef.current = (finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText;
         setTranscript(finalTranscriptRef.current);
         if (screen === 'crossApp') {
-          setPendingExternalValue(spokenText.trim());
+          setPendingExternalValue(parseFocusedFieldUtterance(focusedExternalField?.hint, spokenText));
           setMessage('வெளி App field-க்கான மதிப்பு கிடைத்தது. சரிபார்த்து Confirm செய்யுங்கள்.');
         }
         if (screen === 'scan' && pdfDetectedFields.length > 0) {
@@ -2102,7 +2103,7 @@ export default function App() {
           </View>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>NEXT STEP</Text>
-            <Text style={styles.status}>அடுத்த கட்டத்தில் field label-ஐ குரல் கட்டளையுடன் பொருத்தி, user confirmation பெற்ற பிறகே text நிரப்பும் செயல்முறையை இணைப்போம். சில Apps Accessibility தகவலை வழங்காமல் இருக்கலாம்.</Text>
+            <Text style={styles.status}>Field Hint-ஐத் தெளிவாகச் சொல்லி, “Name is Arun” அல்லது “Name: Arun” என்றால் பொருந்தும் பெயர் prefix மட்டும் நீக்கப்படும்; சாதாரணமாகச் சொன்ன மதிப்பு அப்படியே இருக்கும். இறுதி நிரப்புதல் முன் உங்கள் confirmation அவசியம். சில Apps இந்த metadata-ஐ வழங்காமல் இருக்கலாம்.</Text>
           </View>
         </ScrollView>
       </SafeAreaView>
