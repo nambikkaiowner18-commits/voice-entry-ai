@@ -71,7 +71,7 @@ export function normalizeSpokenNumberWords(value = '') {
   // digit words. Treat those as separators, but only convert when every
   // resulting token is a known digit word; decimal strings remain untouched.
   const tokens = raw.normalize('NFKC').toLocaleLowerCase()
-    .split(/[\\s,;:|।॥-]+/)
+    .split(/[\s,;:|।॥-]+/)
     .map((token) => token.replace(/^[.!?]+|[.!?]+$/g, ''))
     .filter(Boolean);
   if (!tokens.length || tokens.some((token) => !SPOKEN_DIGIT_WORDS.has(token))) return raw;
