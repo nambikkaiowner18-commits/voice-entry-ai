@@ -67,3 +67,31 @@ export function subscribeToAuth(callback) {
   });
   return () => subscription.unsubscribe();
 }
+
+export async function fetchMyProfile() {
+  if (!supabase) throw new Error('Supabase configuration is missing.');
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError) throw authError;
+  if (!user) throw new Error('Please sign in to view your profile.');
+  return supabase
+    .from('profiles')
+    .select('id, display_name, created_at, updated_at')
+    .eq('id', user.id)
+    .maybeSingle();
+}
+
+export async function saveMyProfile(displayName) {
+  if (!supabase) throw new Error('Supabase configuration is missing.');
+  const normalizedName = String(displayName ?? '').trim();
+  if (normalizedName.length > 80) {
+    throw new Error('Profile name must be 80 characters or fewer.');
+  }
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError) throw authError;
+  if (!user) throw new Error('Please sign in to update your profile.');
+  return supabase
+    .from('profiles')
+    .upsert({ id: user.id, display_name: normalizedName }, { onConflict: 'id' })
+    .select('id, display_name, created_at, updated_at')
+    .single();
+}
