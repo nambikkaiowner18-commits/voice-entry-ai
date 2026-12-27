@@ -1,4 +1,4 @@
-import { FIELD_TYPES, normalizePhrase, normalizeSpokenDigits, validateField } from './formEngine.js';
+import { FIELD_TYPES, normalizePhrase, normalizeSpokenDigits, normalizeSpokenNumberWords, validateField } from './formEngine.js';
 
 // Find the exact original-text boundary after a normalized command prefix.
 // This keeps Tamil/Hindi/Unicode text and punctuation from shifting the slice.
@@ -52,7 +52,7 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
 
       let error = null;
       if (['number', 'phone'].includes(item.field.type)) {
-        value = normalizeSpokenDigits(value);
+        value = normalizeSpokenDigits(normalizeSpokenNumberWords(value));
         const sharedField = { id: String(item.field.name), label: String(item.field.name), type: item.field.type === 'number' ? FIELD_TYPES.NUMBER : FIELD_TYPES.PHONE, required: false, options: [] };
         error = validateField(sharedField, value);
       }
