@@ -43,7 +43,7 @@ export function normalizeSpokenDigits(value = '') {
     0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x0e50,
     0x0ed0, 0x1040,
   ];
-  return Array.from(String(value ?? ''), (character) => {
+  return Array.from(String(value ?? '').normalize('NFKC'), (character) => {
     const codePoint = character.codePointAt(0);
     const block = digitBlocks.find((start) => codePoint >= start && codePoint <= start + 9);
     return block === undefined ? character : String(codePoint - block);
