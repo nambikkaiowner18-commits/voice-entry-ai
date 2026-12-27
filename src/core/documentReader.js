@@ -37,6 +37,17 @@ export function parseCsvRows(input) {
   return rows;
 }
 
+function decodeXmlCodePoint(rawCode, radix) {
+  const codePoint = Number.parseInt(rawCode, radix);
+  if (
+    !Number.isInteger(codePoint) ||
+    codePoint <= 0 ||
+    codePoint > 0x10FFFF ||
+    (codePoint >= 0xD800 && codePoint <= 0xDFFF)
+  ) return '\uFFFD';
+  return String.fromCodePoint(codePoint);
+}
+
 function decodeXmlEntities(value) {
   return value
     .replace(/&amp;/g, '&')
@@ -44,8 +55,8 @@ function decodeXmlEntities(value) {
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCharCode(parseInt(code, 16)));
+    .replace(/&#(\d+);/g, (_, code) => decodeXmlCodePoint(code, 10))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => decodeXmlCodePoint(code, 16));
 }
 
 export function parseDocxText(arrayBuffer, unzipSync, strFromU8) {
@@ -55,8 +66,13 @@ export function parseDocxText(arrayBuffer, unzipSync, strFromU8) {
   const xml = strFromU8(documentXml);
   const paragraphs = xml.match(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g) || [];
   return paragraphs.map((paragraph) => {
-    const pieces = paragraph.match(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g) || [];
-    return pieces.map((piece) => decodeXmlEntities(piece.replace(/^<w:t(?:\s[^>]*)?>/, '').replace(/<\/w:t>$/, ''))).join('');
+    const tokens = paragraph.match(/<w:t(?:\s[^>]*)?>[\s\S]*?<\/w:t>|<w:tab\s*\/>|<w:br\s*\/>|<w:cr\s*\/>/g) || [];
+    return tokens.map((token) => {
+      if (/^<w:tab\s*\/>$/.test(token)) return '\t';
+      if (/^<w:(?:br|cr)\s*\/>$/.test(token)) return '\n';
+      const text = token.replace(/^<w:t(?:\s[^>]*)?>/, '').replace(/<\/w:t>$/, '');
+      return decodeXmlEntities(text);
+    }).join('');
   }).filter(Boolean).join('\n\n');
 }
 
