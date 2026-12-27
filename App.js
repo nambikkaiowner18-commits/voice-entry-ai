@@ -24,7 +24,7 @@ import {
 import { createForm, FIELD_TYPES, validateForm, validateField, normalizeSpokenDigits, suggestFieldsFromOcr } from './src/core/formEngine';
 import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
 import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
-import { parseFocusedFieldUtterance } from './src/core/externalFieldParser';
+import { parseFocusedFieldUtterance, validateFocusedFieldValue } from './src/core/externalFieldParser';
 import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, getFocusedAccessibilityFieldInfo, openAccessibilitySettings, requestConfirmedExternalInsert } from './modules/voice-entry-accessibility';
 import {
   isSupabaseConfigured,
@@ -137,6 +137,7 @@ export default function App() {
   const [focusedFieldCheckBusy, setFocusedFieldCheckBusy] = useState(false);
   const [pendingExternalValue, setPendingExternalValue] = useState('');
   const [pendingExternalTarget, setPendingExternalTarget] = useState(null);
+  const [pendingExternalError, setPendingExternalError] = useState('');
   const [externalInsertBusy, setExternalInsertBusy] = useState(false);
   const [formValues, setFormValues] = useState({});
   const [pendingField, setPendingField] = useState(null);
@@ -239,7 +240,10 @@ export default function App() {
         finalTranscriptRef.current = (finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText;
         setTranscript(finalTranscriptRef.current);
         if (screen === 'crossApp') {
-          setPendingExternalValue(parseFocusedFieldUtterance(focusedExternalField?.hint, spokenText));
+          const parsedExternalValue = parseFocusedFieldUtterance(focusedExternalField?.hint, spokenText);
+          const checkedExternalValue = validateFocusedFieldValue(focusedExternalField?.inputKind, parsedExternalValue);
+          setPendingExternalValue(checkedExternalValue.value);
+          setPendingExternalError(checkedExternalValue.error || '');
           setPendingExternalTarget(focusedExternalField ? {
             appPackage: focusedExternalField.appPackage,
             viewId: focusedExternalField.viewId,
@@ -2013,6 +2017,7 @@ export default function App() {
         if (!fieldInfo) {
           setPendingExternalValue('');
           setPendingExternalTarget(null);
+          setPendingExternalError('');
         }
       } finally {
         setFocusedFieldCheckBusy(false);
@@ -2022,6 +2027,10 @@ export default function App() {
     const handleConfirmExternalInsert = async () => {
       const value = pendingExternalValue.trim();
       if (!value) return;
+      if (pendingExternalError) {
+        Alert.alert('Field மதிப்பு சரிபார்க்கவும்', pendingExternalError);
+        return;
+      }
       if (!focusedExternalField?.appPackage || !focusedExternalField.viewId || !pendingExternalTarget) {
         Alert.alert('Field உறுதி செய்ய முடியவில்லை', 'இந்த குரல் மதிப்புடன் Field அடையாளம் இணைக்கப்படவில்லை. புதிய Field தேர்ந்தெடுத்து மீண்டும் பேசுங்கள்.');
         return;
@@ -2038,6 +2047,7 @@ export default function App() {
         setFocusedExternalField(latestField);
         setPendingExternalValue('');
         setPendingExternalTarget(null);
+        setPendingExternalError('');
         Alert.alert('Field மாறிவிட்டது', 'பேசிய பிறகு Field அடையாளம் மாறியிருக்கலாம் அல்லது காலாவதியாகியிருக்கலாம். புதிய Field-ஐத் தேர்ந்தெடுத்து மீண்டும் பேசுங்கள்.');
         return;
       }
@@ -2053,6 +2063,7 @@ export default function App() {
             if (accepted) {
               setPendingExternalValue('');
               setPendingExternalTarget(null);
+              setPendingExternalError('');
               setMessage('Recent Apps திறக்கிறது. அதே App-ஐத் தேர்ந்தெடுத்தால், அதே field உறுதிப்படுத்தப்பட்டால் மட்டும் நிரப்பப்படும்.');
             } else {
               Alert.alert('நிரப்ப முடியவில்லை', 'Field அடையாளம் காலாவதியாகியிருக்கலாம் அல்லது Accessibility service இணைக்கப்படவில்லை. மீண்டும் field தேர்ந்தெடுத்து முயற்சிக்கவும்.');
@@ -2118,13 +2129,14 @@ export default function App() {
             <Text style={styles.transcriptTitle}>STEP 3 · VOICE VALUE PREVIEW</Text>
             <Text style={styles.status}>Field வகை (text, email, number, phone போன்றது) கிடைத்தால் காட்டப்படும். ஒவ்வொரு App-மும் வேறுபட்ட metadata தரலாம்; நிலையான View ID இல்லாத field-ஐ பாதுகாப்பாக நிரப்ப முடியாது. உறுதிப்படுத்திய பிறகும் அதே App + அதே Field பொருந்தினால் மட்டுமே நிரப்ப முயற்சிக்கும்.</Text>
             <Text style={styles.transcript}>{pendingExternalValue || 'இன்னும் குரல் மதிப்பு இல்லை'}</Text>
+            {pendingExternalError ? <Text style={styles.status}>{pendingExternalError}</Text> : null}
             <TouchableOpacity style={styles.voiceButton} onPress={listeningEnabled ? stopListening : startListening}>
               <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ Stop Voice Mode' : '🎤 Start Voice Mode'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.primaryButton} onPress={handleConfirmExternalInsert} disabled={!pendingExternalValue.trim() || externalInsertBusy}>
+            <TouchableOpacity style={styles.primaryButton} onPress={handleConfirmExternalInsert} disabled={!pendingExternalValue.trim() || Boolean(pendingExternalError) || externalInsertBusy}>
               <Text style={styles.primaryButtonText}>{externalInsertBusy ? 'Preparing...' : '✓ Confirm & Choose App'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.textButton} onPress={() => { setPendingExternalValue(''); setPendingExternalTarget(null); }}>
+            <TouchableOpacity style={styles.textButton} onPress={() => { setPendingExternalValue(''); setPendingExternalTarget(null); setPendingExternalError(''); }}>
               <Text style={styles.linkText}>Clear spoken value</Text>
             </TouchableOpacity>
           </View>
