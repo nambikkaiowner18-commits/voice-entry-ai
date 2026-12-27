@@ -197,10 +197,17 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
     // Ignore Voice Entry AI's own controls; retain only the last external app field.
     if (event.packageName?.toString() == packageName) return
 
-    val node = event.source ?: return
+    // A new external focus event invalidates the previous field immediately.
+    // Never leave an old editable field available when focus moved to a label,
+    // button, password field, or an event whose source cannot be inspected.
+    lastFocusedFieldInfo = null
+    lastFocusedFieldAt = 0L
+    val node = event.source ?: run {
+      if (pendingInsertValue != null) clearPendingInsert()
+      return
+    }
     try {
-      if (!node.isEditable) return
-      if (node.isPassword || !node.isEnabled || !node.isVisibleToUser) {
+      if (!node.isEditable || node.isPassword || !node.isEnabled || !node.isVisibleToUser) {
         if (pendingInsertValue != null) clearPendingInsert()
         return
       }
