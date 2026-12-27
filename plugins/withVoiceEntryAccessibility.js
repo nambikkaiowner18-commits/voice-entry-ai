@@ -213,7 +213,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       val pendingValue = pendingInsertValue
       val pendingTarget = pendingInsertTarget
       if (pendingValue != null && pendingTarget != null) {
-        if (System.currentTimeMillis() - pendingInsertAt > 15_000L) {
+        if (System.currentTimeMillis() - pendingInsertAt > 30_000L) {
           clearPendingInsert()
         } else if (eventPackage == pendingTarget["appPackage"]) {
           val targetViewId = pendingTarget["viewId"].orEmpty()
