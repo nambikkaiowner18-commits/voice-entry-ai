@@ -42,7 +42,7 @@ export function parsePdfFormVoiceCommand(fields, utterance) {
   }
 
   for (const item of candidates) {
-    const patterns = [item.normalizedLabel, 'set ' + item.normalizedLabel + ' to', item.normalizedLabel + ' is'];
+    const patterns = ['set ' + item.normalizedLabel + ' to', item.normalizedLabel + ' is', item.normalizedLabel];
     for (const normalizedPrefix of patterns) {
       if (normalized !== normalizedPrefix && !normalized.startsWith(normalizedPrefix + ' ')) continue;
       const prefixEnd = findOriginalPrefixEnd(original, normalizedPrefix);
