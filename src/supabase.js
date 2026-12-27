@@ -37,9 +37,15 @@ if (supabase) {
   }
 }
 
-export function createEmailAccount(email, password) {
+export function createEmailAccount(email, password, displayName = '') {
   if (!supabase) throw new Error('Supabase configuration is missing.');
-  return supabase.auth.signUp({ email, password });
+  const normalizedName = String(displayName ?? '').trim();
+  if (normalizedName.length > 80) throw new Error('Display name must be 80 characters or fewer.');
+  return supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { display_name: normalizedName } },
+  });
 }
 
 export function signInWithEmail(email, password) {
