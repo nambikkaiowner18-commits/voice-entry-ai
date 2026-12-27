@@ -1667,9 +1667,9 @@ export default function App() {
               </TouchableOpacity>
             )}
           </View>
-          {!isSupabaseConfigured && (
+          {!isSupabaseConfigured && isSupabaseProjectAllowed && (
             <Text style={styles.setupNote}>
-              Login சேவையை இயக்குவதற்கான பாதுகாப்பான Supabase configuration அடுத்த கட்டத்தில் இணைக்கப்படும்.
+              Voice Entry AI Project சரியாகத் தேர்ந்தெடுக்கப்பட்டுள்ளது. ஆனால் Publishable Key அமைக்கப்படாததால் Login தற்போது கிடைக்கவில்லை.
             </Text>
           )}
         </ScrollView>
