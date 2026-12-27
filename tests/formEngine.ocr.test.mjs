@@ -312,7 +312,8 @@ import {
   parseFocusedFieldUtterance,
   validateFocusedFieldValue,
 } from '../src/core/externalFieldParser.js';
-import { normalizeSpokenNumberWords } from '../src/core/formEngine.js';
+import { normalizeSpokenNumberWords, validateField } from '../src/core/formEngine.js';
+import { parseVoiceFieldCommand } from '../src/core/voiceFormParser.js';
 
 test('external field parser strips only the matching focused-field prefix', () => {
   assert.equal(parseFocusedFieldUtterance('Name', 'Name is Arun'), 'Arun');
@@ -392,4 +393,36 @@ test('spoken digit words are normalized in number and phone validation', () => {
   assert.equal(validateFocusedFieldValue('phone', 'nine eight seven six five four three two one zero').value, '9876543210');
   assert.equal(validateFocusedFieldValue('phone', 'ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று பூஜ்ஜியம்').value, '9876543210');
   assert.equal(validateFocusedFieldValue('phone', 'नौ आठ सात छह पांच चार तीन दो एक शून्य').value, '9876543210');
+});
+
+test('shared number validation accepts spoken digit sequences but not guessed cardinal phrases', () => {
+  const numberField = { type: FIELD_TYPES.NUMBER, required: false, options: [] };
+  assert.equal(validateField(numberField, 'two eight'), null);
+  assert.ok(validateField(numberField, 'twenty eight'));
+});
+
+test('form voice parser converts spoken digit-by-digit values before confirmation', () => {
+  const voiceForm = createForm({
+    id: 'spoken-digits',
+    title: 'Spoken Digits',
+    fields: [
+      { id: 'age', label: 'Age', type: FIELD_TYPES.NUMBER },
+      { id: 'phone', label: 'Phone', type: FIELD_TYPES.PHONE },
+    ],
+  });
+  const age = parseVoiceFieldCommand(voiceForm, 'Age two eight');
+  assert.equal(age.value, '28');
+  assert.equal(age.valid, true);
+  const phone = parseVoiceFieldCommand(voiceForm, 'Phone nine eight seven six five four three two one zero');
+  assert.equal(phone.value, '9876543210');
+  assert.equal(phone.valid, true);
+});
+
+test('PDF voice parser converts spoken digit-by-digit number and phone values', () => {
+  const age = parsePdfFormVoiceCommand(pdfTestFields, 'Age two eight');
+  assert.equal(age.value, '28');
+  assert.equal(age.valid, true);
+  const phone = parsePdfFormVoiceCommand(pdfTestFields, 'Phone nine eight seven six five four three two one zero');
+  assert.equal(phone.value, '9876543210');
+  assert.equal(phone.valid, true);
 });
