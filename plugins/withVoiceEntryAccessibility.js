@@ -82,8 +82,8 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Returns to the previously focused app and inserts only when the same
-     * external package and stable field identifier are focused again.
+     * Opens Android's recent-apps switcher. The user chooses the target app;
+     * insertion occurs only when the same package and stable field ID return.
      */
     fun requestConfirmedInsert(value: String): Boolean {
       val service = activeService ?: return false
@@ -99,8 +99,8 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       pendingInsertTimeoutHandler.removeCallbacksAndMessages(null)
       pendingInsertTimeoutHandler.postDelayed({
         if (pendingInsertAt == requestTime) clearPendingInsert()
-      }, 15_000L)
-      val returned = service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+      }, 30_000L)
+      val returned = service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
       if (!returned) clearPendingInsert()
       return returned
     }
@@ -155,7 +155,7 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       pendingInsertValue != null &&
       event.packageName?.toString() == pendingInsertTarget?.get("appPackage")
     ) {
-      if (System.currentTimeMillis() - pendingInsertAt > 15_000L) {
+      if (System.currentTimeMillis() - pendingInsertAt > 30_000L) {
         clearPendingInsert()
         return
       }
