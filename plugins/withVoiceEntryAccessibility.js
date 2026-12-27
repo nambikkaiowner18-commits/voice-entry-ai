@@ -137,13 +137,22 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null) return
     if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-      // Preserve the last external field while Voice Entry AI comes back to foreground.
-      // Clear it only when the user navigates to a different external window.
-      if (event.packageName?.toString() != packageName) {
-        if (pendingInsertValue == null) {
+      val changedPackage = event.packageName?.toString()
+      // Keep the target snapshot while returning to Voice Entry AI or opening
+      // the confirmed target app. Any other external app cancels the queued text.
+      if (pendingInsertValue != null) {
+        val targetPackage = pendingInsertTarget?.get("appPackage")
+        if (changedPackage != null &&
+          changedPackage != packageName &&
+          changedPackage != targetPackage
+        ) {
+          clearPendingInsert()
           lastFocusedFieldInfo = null
           lastFocusedFieldAt = 0L
         }
+      } else if (changedPackage != packageName) {
+        lastFocusedFieldInfo = null
+        lastFocusedFieldAt = 0L
       }
       return
     }
