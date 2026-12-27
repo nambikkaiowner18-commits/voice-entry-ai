@@ -30,7 +30,7 @@ import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
 import { parseFocusedFieldUtterance, validateFocusedFieldValue } from './src/core/externalFieldParser';
 import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, getFocusedAccessibilityFieldInfo, openAccessibilitySettings, requestConfirmedExternalInsert } from './modules/voice-entry-accessibility';
 import {
-  isSupabaseConfigured,
+  isSupabaseConfigured, isSupabaseProjectAllowed,
   createEmailAccount, signInWithEmail, sendPasswordReset, signOutUser,
   subscribeToAuth, fetchMyProfile, saveMyProfile,
 } from './src/supabase';
@@ -1593,6 +1593,7 @@ export default function App() {
           <Text style={styles.authMainTitle}>Voice Entry AI</Text>
           <Text style={styles.authSubtitle}>உங்கள் Smart Data Entry Assistant</Text>
           <View style={styles.authTrustLine}><Text style={styles.authTrustText}>SPEAK  •  SCAN  •  ENTER  •  CONVERT</Text></View>
+          {!isSupabaseProjectAllowed && <Text style={styles.setupNote}>Voice Entry AI Supabase Project சரியாக அமைக்கப்படவில்லை. வேறு Project-க்கு இணைக்காமல் நிறுத்தப்பட்டுள்ளது.</Text>}
           <View style={styles.authCard}>
             <Text style={styles.authTitle}>
               {authMode === 'signup' ? 'Create Account' : 'Welcome Back'}
