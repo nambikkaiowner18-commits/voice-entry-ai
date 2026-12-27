@@ -117,36 +117,83 @@ export function suggestFieldsFromOcr(form, rawText) {
     .filter(Boolean)
     .slice(0, 500);
 
-  for (const line of lines) {
-    const match = line.match(/^(.{1,80}?)\s*(?::|：|=|\t|\s[-–—]\s)\s*(.+)$/);
-    if (!match) continue;
-    const spokenLabel = normalizePhrase(match[1]);
-    const rawValue = match[2].trim();
-    if (!spokenLabel || !rawValue) continue;
-
-    // OCR libraries may return replacement glyphs or hidden control characters
-    // when recognition is uncertain. This is a safety filter, not a confidence score.
-    if (
-      rawValue.length > 250 ||
-      rawValue.includes('\uFFFD') ||
-      /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(rawValue)
-    ) continue;
-
+  const findExactField = (rawLabel) => {
+    const spokenLabel = normalizePhrase(rawLabel);
+    if (!spokenLabel) return null;
     const matches = form.fields.filter((field) => {
       const labels = [field.label, ...(Array.isArray(field.aliases) ? field.aliases : [])]
         .flatMap((label) => String(label).split(/[\/|]/))
         .map(normalizePhrase);
       return labels.includes(spokenLabel);
     });
-    if (matches.length !== 1) continue;
+    return matches.length === 1 ? matches[0] : null;
+  };
 
-    const field = matches[0];
+  const isSafeOcrValue = (rawValue) => (
+    rawValue.length <= 250 &&
+    !rawValue.includes('\uFFFD') &&
+    !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(rawValue)
+  );
+
+  const addCandidate = (field, rawValue) => {
+    const trimmedValue = String(rawValue ?? '').trim();
+    if (!trimmedValue || !isSafeOcrValue(trimmedValue)) return;
     const value = [FIELD_TYPES.NUMBER, FIELD_TYPES.PHONE].includes(field.type)
-      ? normalizeSpokenDigits(rawValue)
-      : rawValue;
+      ? normalizeSpokenDigits(trimmedValue)
+      : trimmedValue;
     const values = candidatesByField.get(field.id) || new Set();
     values.add(value);
     candidatesByField.set(field.id, values);
+  };
+
+  // Read only clearly delimited tables (pipe or tab separated). At least two
+  // exact, unique form-field headers are required before any row is mapped.
+  // Unknown columns are ignored; malformed rows are not guessed.
+  for (let rowIndex = 0; rowIndex < lines.length - 1; rowIndex += 1) {
+    const headerLine = lines[rowIndex];
+    const delimiter = headerLine.includes('|') ? '|' : headerLine.includes('\t') ? '\t' : null;
+    if (!delimiter) continue;
+
+    const splitCells = (line) => {
+      const cells = line.split(delimiter).map((cell) => cell.trim());
+      if (delimiter === '|' && cells.length > 1) {
+        if (!cells[0]) cells.shift();
+        if (!cells[cells.length - 1]) cells.pop();
+      }
+      return cells;
+    };
+
+    const headers = splitCells(headerLine);
+    if (headers.length < 2) continue;
+    const mappedHeaders = headers.map(findExactField);
+    const mappedFields = mappedHeaders.filter(Boolean);
+    const mappedIds = mappedFields.map((field) => field.id);
+    if (mappedFields.length < 2 || new Set(mappedIds).size !== mappedIds.length) continue;
+
+    let dataRowIndex = rowIndex + 1;
+    if (delimiter === '|' && splitCells(lines[dataRowIndex]).every((cell) => /^:?-{3,}:?$/.test(cell))) {
+      dataRowIndex += 1;
+    }
+
+    for (; dataRowIndex < lines.length; dataRowIndex += 1) {
+      const rowLine = lines[dataRowIndex];
+      if (!rowLine.includes(delimiter)) break;
+      const cells = splitCells(rowLine);
+      if (cells.length !== headers.length) break;
+      for (let columnIndex = 0; columnIndex < mappedHeaders.length; columnIndex += 1) {
+        const field = mappedHeaders[columnIndex];
+        if (field) addCandidate(field, cells[columnIndex]);
+      }
+    }
+  }
+
+  for (const line of lines) {
+    // A delimited table row is handled only by the strict header-based parser.
+    if (line.includes('|') || line.includes('\t')) continue;
+    const match = line.match(/^(.{1,80}?)\s*(?::|：|=|\t|\s[-–—]\s)\s*(.+)$/);
+    if (!match) continue;
+    const field = findExactField(match[1]);
+    if (field) addCandidate(field, match[2]);
   }
 
   const suggestions = [];
