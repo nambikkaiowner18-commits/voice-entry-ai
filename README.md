@@ -17,6 +17,10 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 - Reviewed document text can be shared as plain text or exported as a `.txt` file through the device share sheet. The TXT export contains the current editable preview only (including any preview limits), not the complete original source when a document was truncated.
 - On-device ML Kit printed-text OCR for images and on-device PDF page OCR using PDFium/ML Kit on Android and PDFKit/Vision on iOS; OCR output is editable and must be reviewed. The Form Assistant can suggest values from clearly labelled OCR or document-text lines (for example, `Name: Arun` or `Age: 28`) when labels match exactly; each suggestion is reviewed and confirmed individually. If multiple different readings point to the same field, that field is omitted for manual entry rather than selecting one reading. Unmatched/ambiguous labels are left untouched.
 
+## Core unit tests
+
+- Run `npm run test:core` to execute platform-independent OCR/form-mapping tests with Node.js. The GitHub Actions `Core unit tests` workflow runs these checks on pushes and pull requests without generating an Android APK.
+
 ## Android accessibility foundation
 
 - An Expo config plugin registers an Android AccessibilityService and generates its service XML during prebuild.
