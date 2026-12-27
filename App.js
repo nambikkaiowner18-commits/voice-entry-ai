@@ -332,6 +332,10 @@ export default function App() {
 
   const acceptSuggestedField = () => {
     if (!pendingField) return;
+    if (pendingField.valid === false) {
+      setFormNotice(pendingField.error || 'இந்த மதிப்பைச் சரிபார்த்து திருத்துங்கள்.');
+      return;
+    }
     setFormValues((current) => ({ ...current, [pendingField.fieldId]: pendingField.value }));
     setFormNotice(pendingField.fieldLabel + ' சேமிக்கப்பட்டது. அடுத்த Field-ஐ சொல்லலாம்.');
     setPendingField(null);
@@ -2098,7 +2102,8 @@ export default function App() {
               <View style={styles.confirmCard}>
                 <Text style={styles.confirmTitle}>சரிபார்க்கவும்</Text>
                 <Text style={styles.transcript}>{pendingField.fieldLabel}: {pendingField.value}</Text>
-                <TouchableOpacity style={styles.primaryButton} onPress={acceptSuggestedField}>
+                {pendingField.error ? <Text style={styles.status}>{pendingField.error}</Text> : null}
+                <TouchableOpacity disabled={pendingField.valid === false} style={[styles.primaryButton, pendingField.valid === false && styles.disabledButton]} onPress={acceptSuggestedField}>
                   <Text style={styles.primaryButtonText}>✓ Confirm this value</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.textButton} onPress={() => { setPendingField(null); setFormNotice('நிராகரிக்கப்பட்டது. மீண்டும் சொல்லுங்கள்.'); }}>
