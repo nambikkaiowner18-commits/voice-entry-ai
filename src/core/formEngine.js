@@ -112,16 +112,16 @@ export function suggestFieldsFromOcr(form, rawText) {
   if (!form || !Array.isArray(form.fields)) return [];
   const suggestions = [];
   const seen = new Set();
-  const lines = String(rawText ?? '').split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
+  const lines = String(rawText ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   for (const line of lines) {
-    const match = line.match(/^(.{1,80}?)\\s*(?::|：|=|\\t|\\s[-–—]\\s)\\s*(.+)$/);
+    const match = line.match(/^(.{1,80}?)\s*(?::|：|=|\t|\s[-–—]\s)\s*(.+)$/);
     if (!match) continue;
     const spokenLabel = normalizePhrase(match[1]);
     const rawValue = match[2].trim();
     if (!spokenLabel || !rawValue) continue;
     const matches = form.fields.filter((field) => {
       const labels = [field.label, ...(Array.isArray(field.aliases) ? field.aliases : [])]
-        .flatMap((label) => String(label).split(/[\\/|]/))
+        .flatMap((label) => String(label).split(/[\/|]/))
         .map(normalizePhrase);
       return labels.includes(spokenLabel);
     });
