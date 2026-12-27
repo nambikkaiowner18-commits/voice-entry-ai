@@ -326,6 +326,8 @@ export default function App() {
     }
   });
   useSpeechRecognitionEvent('result', (event) => {
+    // Ignore late native events after Stop/Pause so stale speech cannot create a pending field value.
+    if (!listeningEnabledRef.current || listeningPausedRef.current) return;
     const speechResult = event.results?.[0];
     const spokenText = speechResult?.transcript ?? '';
     const isFinalResult = speechResult?.isFinal === true;
