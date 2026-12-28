@@ -373,6 +373,15 @@ const TEXT = {
   "Focused Field விவரங்களைப் பெற முடியவில்லை. Accessibility permission மற்றும் service connection-ஐச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.": { ta: "Focused Field விவரங்களைப் பெற முடியவில்லை. Accessibility permission மற்றும் service connection-ஐச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.", en: "Could not get focused field details. Check Accessibility permission and service connection, then try again.", hi: "फ़ोकस किए गए फ़ील्ड की जानकारी नहीं मिल सकी। Accessibility अनुमति और सेवा कनेक्शन जाँचकर फिर कोशिश करें।" },
   "இந்த OCR suggestion நிராகரிக்கப்பட்டது. அடுத்த suggestion-ஐச் சரிபார்க்கவும்.": { ta: "இந்த OCR suggestion நிராகரிக்கப்பட்டது. அடுத்த suggestion-ஐச் சரிபார்க்கவும்.", en: "This OCR suggestion was rejected. Review the next suggestion.", hi: "यह OCR सुझाव अस्वीकार कर दिया गया। अगले सुझाव की जाँच करें।" },
   "Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.": { ta: "Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.", en: "Speak the field name and its value.", hi: "फ़ील्ड का नाम और उसका मान बोलें।" },
+  "பக்க எண்கள் 1 முதல்": { ta: "பக்க எண்கள் 1 முதல்", en: "Page numbers must be from 1 to", hi: "पृष्ठ संख्या 1 से" },
+  "தேர்ந்தெடுத்த பக்கங்கள் 90° clockwise சுழற்றப்படுகின்றன...": { ta: "தேர்ந்தெடுத்த பக்கங்கள் 90° clockwise சுழற்றப்படுகின்றன...", en: "Rotating the selected pages 90° clockwise...", hi: "चुने गए पृष्ठों को 90° clockwise घुमाया जा रहा है..." },
+  "தேர்ந்தெடுத்த பக்கங்கள் நீக்கப்பட்டு புதிய PDF உருவாக்கப்படுகிறது...": { ta: "தேர்ந்தெடுத்த பக்கங்கள் நீக்கப்பட்டு புதிய PDF உருவாக்கப்படுகிறது...", en: "Removing the selected pages and creating a new PDF...", hi: "चुने गए पृष्ठ हटाकर नई PDF बनाई जा रही है..." },
+  "எல்லா பக்க எண்களையும் ஒருமுறை மட்டும் சரியான வரிசையில் உள்ளிடுங்கள். உதா: 3,1,2 (மொத்தம்": { ta: "எல்லா பக்க எண்களையும் ஒருமுறை மட்டும் சரியான வரிசையில் உள்ளிடுங்கள். உதா: 3,1,2 (மொத்தம்", en: "Enter every page number exactly once in the correct order. Example: 3,1,2 (total", hi: "सभी पृष्ठ संख्याएँ सही क्रम में केवल एक बार दर्ज करें। उदाहरण: 3,1,2 (कुल" },
+  "PDF பக்க வரிசையை மாற்ற முடியவில்லை:": { ta: "PDF பக்க வரிசையை மாற்ற முடியவில்லை:", en: "Could not reorder PDF pages:", hi: "PDF पृष्ठों का क्रम नहीं बदल सके:" },
+  "PDF-ல் Watermark சேர்க்க முடியவில்லை:": { ta: "PDF-ல் Watermark சேர்க்க முடியவில்லை:", en: "Could not add a watermark to the PDF:", hi: "PDF में वॉटरमार्क नहीं जोड़ सके:" },
+  "PDF பிரிக்க முடியவில்லை:": { ta: "PDF பிரிக்க முடியவில்லை:", en: "Could not split the PDF:", hi: "PDF विभाजित नहीं कर सके:" },
+  "PDF பக்கங்களைச் சுழற்ற முடியவில்லை:": { ta: "PDF பக்கங்களைச் சுழற்ற முடியவில்லை:", en: "Could not rotate PDF pages:", hi: "PDF पृष्ठ नहीं घुमा सके:" },
+  "PDF பக்கங்களை நீக்க முடியவில்லை:": { ta: "PDF பக்கங்களை நீக்க முடியவில்லை:", en: "Could not delete PDF pages:", hi: "PDF पृष्ठ नहीं हटा सके:" },
 };
 
 export function translateAppText(value, language = 'ta') {
