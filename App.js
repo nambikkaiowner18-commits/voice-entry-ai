@@ -808,6 +808,7 @@ export default function App() {
     setPdfExportBusy(true);
     setScanNotice('PDF பக்க வரிசை மாற்றப்படுகிறது...');
     try {
+      if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
       const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
       const outputName = baseName + '-reordered.pdf';
