@@ -995,7 +995,7 @@ export default function App() {
         .replace(/^-+|-+$/g, '')
         .slice(0, 38) || 'voice-entry-document';
       const outputName = baseName + '-merged.pdf';
-      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + outputName;
+      const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
       const pdfLibrary = getPdfLibrary();
       const mergedPath = await pdfLibrary.mergePDFs([firstPath, secondPath], outputPath);
       await PdfFiles.saveToDownloads(mergedPath || outputPath, outputName);
