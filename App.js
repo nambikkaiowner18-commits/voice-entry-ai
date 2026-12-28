@@ -315,7 +315,7 @@ export default function App() {
       return true;
     });
     return () => subscription.remove();
-  }, [screen, user?.id]);
+  }, [screen, user?.id, appLanguage]);
 
   // Clear transient personal data whenever the authenticated account changes.
   // Device-stored PDF notes/bookmarks remain separated by account-specific keys.
@@ -1914,7 +1914,7 @@ export default function App() {
             <TouchableOpacity accessibilityRole="button" style={styles.scanAction} onPress={chooseDocument}>
               <Text style={styles.scanIcon}>📄</Text>
               <Text style={styles.scanActionTitle}>{t('Choose File')}</Text>
-              <Text style={styles.scanActionHint}>PDF / Word / Excel</Text>
+              <Text style={styles.scanActionHint}>{t('PDF / Word / Excel')}</Text>
             </TouchableOpacity>
           </View>
           {scanImage?.uri ? (
@@ -2377,7 +2377,7 @@ export default function App() {
                 placeholderTextColor="#8190A5"
               />
               <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={useDocumentTextInForm}>
-                <Text style={styles.primaryButtonText}>Use Text in Form Assistant</Text>
+                <Text style={styles.primaryButtonText}>{t('Use Text in Form Assistant')}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={shareDocumentText}>
                 <Text style={styles.documentReadButtonText}>↗ Share Reviewed Text</Text>
@@ -2418,11 +2418,11 @@ export default function App() {
                 onChangeText={setOcrText}
                 multiline
                 textAlignVertical="top"
-                placeholder="Detected text"
+                placeholder={t('Detected text')}
                 placeholderTextColor="#8190A5"
               />
               <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={useOcrTextInForm}>
-                <Text style={styles.primaryButtonText}>Use Text in Form Assistant</Text>
+                <Text style={styles.primaryButtonText}>{t('Use Text in Form Assistant')}</Text>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -2544,10 +2544,10 @@ export default function App() {
             <Text style={styles.sectionTitle}>{t('All Apps Assistant')}</Text>
           </View>
           {renderAppLanguageSelector()}
-          <Text style={styles.title}>எந்த App-லிருந்தாலும் உதவி</Text>
-          <Text style={styles.subtitle}>Android Accessibility அனுமதி மூலம் ஆதரிக்கப்படும் Apps-ல் form fields-ஐ கண்டறிய அடித்தளம்.</Text>
+          <Text style={styles.title}>{t('எந்த App-லிருந்தாலும் உதவி')}</Text>
+          <Text style={styles.subtitle}>{t('Android Accessibility அனுமதி மூலம் ஆதரிக்கப்படும் Apps-ல் form fields-ஐ கண்டறிய அடித்தளம்.')}</Text>
           <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>STEP 1 · ACCESSIBILITY PERMISSION</Text>
+            <Text style={styles.transcriptTitle}>{t('STEP 1 · ACCESSIBILITY PERMISSION')}</Text>
             <Text style={styles.status}>Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.</Text>
             <Text style={styles.status}>{accessibilityCheckBusy ? 'Permission status சரிபார்க்கப்படுகிறது...' : accessibilityEnabled ? '✓ Accessibility அனுமதி Enable செய்யப்பட்டுள்ளது.' : 'Accessibility அனுமதி இன்னும் Enable செய்யப்படவில்லை.'}</Text>
             <Text style={styles.status}>{accessibilityConnected ? '✓ Accessibility service தற்போது இயங்குகிறது.' : accessibilityEnabled ? 'Permission ON. Service connection இன்னும் உறுதியாகவில்லை.' : 'Service connect ஆகவில்லை; முதலில் permission Enable செய்யுங்கள்.'}</Text>
@@ -2561,18 +2561,18 @@ export default function App() {
               setAccessibilityConnected(connected);
               setAccessibilityCheckBusy(false);
             }}>
-              <Text style={styles.documentReadButtonText}>↻ Check Permission & Service</Text>
+              <Text style={styles.documentReadButtonText}>{t('Check Permission & Service')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={handleOpenAccessibilitySettings}>
-              <Text style={styles.primaryButtonText}>Open Android Accessibility Settings</Text>
+              <Text style={styles.primaryButtonText}>{t('Open Android Accessibility Settings')}</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>STEP 2 · FOCUSED FIELD CHECK</Text>
+            <Text style={styles.transcriptTitle}>{t('STEP 2 · FOCUSED FIELD CHECK')}</Text>
             <Text style={styles.status}>வேறு App-ல் ஒரு சாதாரண text field-ஐத் தேர்ந்தெடுத்து Voice Entry AI-க்கு திரும்பி கீழே Check அழுத்துங்கள். சமீபத்திய field-ன் label metadata மட்டும் காட்டப்படும்; உள்ளே உள்ள text/value படிக்கப்படாது.</Text>
             <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={handleCheckFocusedField} disabled={focusedFieldCheckBusy}>
-              <Text style={styles.documentReadButtonText}>{focusedFieldCheckBusy ? 'Checking...' : '⌕ Check Last Focused Field'}</Text>
+              <Text style={styles.documentReadButtonText}>{focusedFieldCheckBusy ? 'Checking...' : '⌕ ' + t('Check Last Focused Field')}</Text>
             </TouchableOpacity>
             {focusedExternalField ? (
               <View style={styles.transcriptCard}>
@@ -2589,27 +2589,27 @@ export default function App() {
             )}
           </View>
           <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>STEP 3 · VOICE VALUE PREVIEW</Text>
+            <Text style={styles.transcriptTitle}>{t('STEP 3 · VOICE VALUE PREVIEW')}</Text>
             <Text style={styles.status}>Field வகை (text, email, number, phone போன்றது) கிடைத்தால் காட்டப்படும். ஒவ்வொரு App-மும் வேறுபட்ட metadata தரலாம்; நிலையான View ID இல்லாத field-ஐ பாதுகாப்பாக நிரப்ப முடியாது. உறுதிப்படுத்திய பிறகும் அதே App + அதே Field பொருந்தினால் மட்டுமே நிரப்ப முயற்சிக்கும்.</Text>
             <Text style={styles.status}>பயன்படுத்தும் முறை: வெளி App-ல் field தேர்வு → இங்கே திரும்பி Check → இங்கேயே Voice மூலம் மதிப்பு சொல்லுங்கள் → Confirm → Recent Apps-ல் அதே App-ஐத் தேர்வு செய்யுங்கள். வேறு App-க்கு மாறியபின் Voice Mode தொடர்ந்து கேட்கும் என்று உறுதி இல்லை; Android சில நேரங்களில் background speech recognition-ஐ நிறுத்தலாம்.</Text>
             <Text style={styles.transcript}>{pendingExternalValue || 'இன்னும் குரல் மதிப்பு இல்லை'}</Text>
             {pendingExternalError ? <Text style={styles.status}>{pendingExternalError}</Text> : null}
             <TouchableOpacity accessibilityRole="button" style={styles.voiceButton} onPress={listeningEnabled ? stopListening : startListening}>
-              <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ Stop Voice Mode' : '🎤 Start Voice Mode'}</Text>
+              <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ ' + t('Stop Voice Mode') : '🎤 ' + t('Start Voice Mode')}</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={handleConfirmExternalInsert} disabled={!pendingExternalValue.trim() || Boolean(pendingExternalError) || externalInsertBusy}>
-              <Text style={styles.primaryButtonText}>{externalInsertBusy ? 'Preparing...' : '✓ Confirm & Choose App'}</Text>
+              <Text style={styles.primaryButtonText}>{externalInsertBusy ? 'Preparing...' : '✓ ' + t('Confirm & Choose App')}</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={styles.textButton} onPress={() => { setPendingExternalValue(''); setPendingExternalTarget(null); setPendingExternalError(''); }}>
-              <Text style={styles.linkText}>Clear spoken value</Text>
+              <Text style={styles.linkText}>{t('Clear spoken value')}</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>STEP 4 · SAFETY</Text>
-            <Text style={styles.status}>Password fields நிரப்பப்படாது. App package + exact View ID பொருந்தினால் மட்டுமே முயற்சி செய்யப்படும். View ID இல்லாவிட்டால் text நிரப்பப்படாது. Confirm செய்தாலும் form தானாக submit ஆகாது. OTP, banking/payment மற்றும் secure screens ஆதரவு உறுதி இல்லை.</Text>
+            <Text style={styles.transcriptTitle}>{t('STEP 4 · SAFETY')}</Text>
+            <Text style={styles.status}>{t('Password fields நிரப்பப்படாது. App package + exact View ID பொருந்தினால் மட்டுமே முயற்சி செய்யப்படும். View ID இல்லாவிட்டால் text நிரப்பப்படாது. Confirm செய்தாலும் form தானாக submit ஆகாது. OTP, banking/payment மற்றும் secure screens ஆதரவு உறுதி இல்லை.')}</Text>
           </View>
           <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>NEXT STEP</Text>
+            <Text style={styles.transcriptTitle}>{t('NEXT STEP')}</Text>
             <Text style={styles.status}>Field Hint-ஐத் தெளிவாகச் சொல்லி, “Name is Arun” அல்லது “Name: Arun” என்றால் பொருந்தும் பெயர் prefix மட்டும் நீக்கப்படும்; சாதாரணமாகச் சொன்ன மதிப்பு அப்படியே இருக்கும். இறுதி நிரப்புதல் முன் உங்கள் confirmation அவசியம். சில Apps இந்த metadata-ஐ வழங்காமல் இருக்கலாம்.</Text>
           </View>
         </ScrollView>
@@ -2633,7 +2633,7 @@ export default function App() {
           <Text style={styles.subtitle}>{t('குரல் அல்லது Keyboard மூலம் விவரங்களை நிரப்புங்கள்')}</Text>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>{t('Voice command')}</Text>
-            <Text style={styles.transcript}>{transcript || 'உதா: பெயர் அருண் / Name Arun'}</Text>
+            <Text style={styles.transcript}>{transcript || t('உதா: பெயர் அருண் / Name Arun')}</Text>
             <Text style={styles.status}>{formNotice}</Text>
             {pendingField && (
               <View style={styles.confirmCard}>
