@@ -1819,7 +1819,7 @@ export default function App() {
                 style={styles.authInput}
                 value={signupName}
                 onChangeText={setSignupName}
-                placeholder="உங்கள் பெயர்"
+                placeholder={t('உங்கள் பெயர்')}
                 placeholderTextColor="#8190A5"
                 autoCapitalize="words"
                 autoCorrect={false}
@@ -2658,7 +2658,7 @@ export default function App() {
             )}
           </View>
           <TouchableOpacity accessibilityRole="button" style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={listeningEnabled ? stopListening : startListening}>
-            <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ ' + t('Stop Voice Mode') : t('🎤 Start Continuous Voice')}</Text>
+            <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ ' + t('STOP VOICE MODE') : t('🎤 ' + t('🎤 Start Continuous Voice'))}</Text>
           </TouchableOpacity>
           {PERSONAL_FORM.fields.map((field) => (
             <View key={field.id} style={styles.formField}>
@@ -2688,7 +2688,7 @@ export default function App() {
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.homeContainer} keyboardShouldPersistTaps="handled">
           <View style={styles.homeHeader}>
-            <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('home')} style={styles.profileButton} accessibilityLabel="Back to home">
+            <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('home')} style={styles.profileButton} accessibilityLabel={t('⌂ Menu')}>
               <Text style={styles.profileButtonText}>‹</Text>
             </TouchableOpacity>
             <View style={styles.homeHeaderText}>
@@ -2706,7 +2706,7 @@ export default function App() {
               style={styles.authInput}
               value={profileName}
               onChangeText={setProfileName}
-              placeholder="உங்கள் பெயர்"
+              placeholder={t('உங்கள் பெயர்')}
               placeholderTextColor="#8190A5"
               maxLength={80}
               autoCapitalize="words"
@@ -2771,7 +2771,7 @@ export default function App() {
           {listeningEnabled && (
             <View style={styles.voiceControls}>
               <TouchableOpacity accessibilityRole="button" style={styles.smallControl} onPress={listeningPaused ? resumeListening : pauseListening}>
-                <Text style={styles.smallControlText}>{listeningPaused ? '▶ Resume' : 'Ⅱ Pause'}</Text>
+                <Text style={styles.smallControlText}>{listeningPaused ? t('▶ Resume') : t('Ⅱ Pause')}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" style={[styles.smallControl, styles.stopSmallControl]} onPress={stopListening}>
                 <Text style={styles.smallControlText}>{t('■ Stop')}</Text>
