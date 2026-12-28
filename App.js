@@ -1450,7 +1450,7 @@ export default function App() {
         setScanNotice(t('Document scan ரத்து செய்யப்பட்டது.'));
         return;
       }
-      setScanNotice('Document Scanner திறக்க முடியவில்லை. Google Play Services update செய்து மீண்டும் முயற்சிக்கவும். ' + message);
+      setScanNotice(t('Document Scanner கிடைக்கவில்லை') + '. ' + t('Google Play Services உள்ளதா, update செய்யப்பட்டுள்ளதா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.') + ' ' + message);
       Alert.alert(t('Document Scanner கிடைக்கவில்லை'), t('Google Play Services உள்ளதா, update செய்யப்பட்டுள்ளதா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'));
     }
   };
