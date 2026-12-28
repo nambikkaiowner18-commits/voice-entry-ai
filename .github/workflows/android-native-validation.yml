@@ -37,7 +37,15 @@ jobs:
 
       - name: Compile standalone Android app with embedded JavaScript
         working-directory: android
-        run: ./gradlew :app:assembleRelease --no-daemon
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://ofzzzzyzcwlycofdesnl.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "Missing GitHub Actions secret: EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+            exit 1
+          fi
+          ./gradlew :app:assembleRelease --no-daemon
 
       - name: Verify embedded JavaScript bundle
         working-directory: android
