@@ -5,6 +5,7 @@ const path = require('path');
 const SERVICE_NAME = 'com.nambikkai.voiceentryai.VoiceEntryAccessibilityService';
 
 function withVoiceEntryAccessibility(config) {
+  const packageName = config.android?.package;
   config = withAndroidManifest(config, (mod) => {
     const app = mod.modResults.manifest.application?.[0];
     if (!app) throw new Error('Android application node was not found.');
