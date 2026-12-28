@@ -2092,7 +2092,7 @@ export default function App() {
                   placeholderTextColor="#8190A5"
                   keyboardType="numbers-and-punctuation"
                   editable={!pdfExportBusy}
-                  accessibilityLabel="PDF page numbers to save"
+                  accessibilityLabel={t('PDF page numbers to save')}
                 />
                 <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
@@ -2181,7 +2181,7 @@ export default function App() {
                   placeholderTextColor="#8190A5"
                   keyboardType="numbers-and-punctuation"
                   editable={!pdfExportBusy}
-                  accessibilityLabel="New PDF page order"
+                  accessibilityLabel={t('New PDF page order')}
                 />
                 <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
@@ -2203,7 +2203,7 @@ export default function App() {
                   secureTextEntry
                   autoCapitalize="none"
                   editable={!pdfPasswordBusy && Platform.OS === 'ios'}
-                  accessibilityLabel="New PDF password"
+                  accessibilityLabel={t('New PDF password')}
                 />
                 <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfPasswordBusy || !pdfTotalPages || Platform.OS !== 'ios') && styles.pdfPageButtonDisabled]}
@@ -2224,7 +2224,7 @@ export default function App() {
                   placeholderTextColor="#8190A5"
                   maxLength={60}
                   editable={!pdfMarkBusy}
-                  accessibilityLabel="PDF watermark text"
+                  accessibilityLabel={t('PDF watermark text')}
                 />
                 <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfPageButton, pdfAddPageNumbers && styles.pdfSaveButton]}
@@ -2260,7 +2260,7 @@ export default function App() {
                 </TouchableOpacity>
                 {pdfSearchResults.slice(0, 30).map((result, index) => (
                   <TouchableOpacity accessibilityRole="button" key={'pdf-search-' + index} style={styles.pdfPageButton} onPress={() => goToPdfPage(result.page + 1)}>
-                    <Text style={styles.pdfPageButtonText}>Page {result.page + 1}: {String(result.text || '').slice(0, 140)}</Text>
+                    <Text style={styles.pdfPageButtonText}>{t('Page')} {result.page + 1}: {String(result.text || '').slice(0, 140)}</Text>
                   </TouchableOpacity>
                 ))}
                 {pdfSearchResults.length ? (
@@ -2283,15 +2283,15 @@ export default function App() {
                   editable={!!pdfTotalPages}
                 />
                 <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, !pdfTotalPages && styles.pdfPageButtonDisabled]} onPress={addCurrentPdfBookmark} disabled={!pdfTotalPages}>
-                  <Text style={styles.pdfPageButtonText}>＋ Bookmark Current Page ({pdfCurrentPage})</Text>
+                  <Text style={styles.pdfPageButtonText}>{t('＋ Bookmark Current Page')} ({pdfCurrentPage})</Text>
                 </TouchableOpacity>
                 {pdfBookmarks.map((bookmark) => (
                   <View key={'pdf-bookmark-' + bookmark.page} style={styles.pdfPageControls}>
                     <TouchableOpacity accessibilityRole="button" style={[styles.pdfPageButton, { flex: 1 }]} onPress={() => goToPdfPage(bookmark.page)}>
-                      <Text style={styles.pdfPageButtonText}>🔖 {bookmark.title} · Page {bookmark.page}</Text>
+                      <Text style={styles.pdfPageButtonText}>🔖 {bookmark.title} · {t('Page')} {bookmark.page}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={() => removePdfBookmark(bookmark.page)}>
-                      <Text style={styles.pdfPageButtonText}>Remove</Text>
+                      <Text style={styles.pdfPageButtonText}>{t('Remove')}</Text>
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -2316,16 +2316,16 @@ export default function App() {
                           <Text style={styles.pdfPageButtonText}>{t(listeningPaused ? '▶ Resume' : 'Ⅱ Pause')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={stopListening} disabled={pdfFieldsBusy}>
-                          <Text style={styles.pdfPageButtonText}>■ Stop</Text>
+                          <Text style={styles.pdfPageButtonText}>{t('■ Stop')}</Text>
                         </TouchableOpacity>
                       </View>
                     )}
-                    {listeningEnabled && <Text style={styles.pdfExtractHint}>{listeningPaused ? 'Voice Mode paused' : 'Listening is active • Field name + value சொல்லுங்கள்.'}</Text>}
+                    {listeningEnabled && <Text style={styles.pdfExtractHint}>{t(listeningPaused ? 'Voice Mode paused' : 'Listening is active • Field name + value சொல்லுங்கள்.')}</Text>}
                     {pendingPdfVoiceField?.matched && (
                       <View style={styles.pdfExtractPanel}>
                         <Text style={styles.pdfExtractTitle}>{t("REVIEW VOICE VALUE")}</Text>
-                        <Text style={styles.pdfExtractHint}>Field: {pendingPdfVoiceField.fieldName}</Text>
-                        <Text style={styles.pdfExtractHint}>Recognized value: {pendingPdfVoiceField.value}</Text>
+                        <Text style={styles.pdfExtractHint}>{t('Field:')} {pendingPdfVoiceField.fieldName}</Text>
+                        <Text style={styles.pdfExtractHint}>{t('Recognized value:')} {pendingPdfVoiceField.value}</Text>
                         {pendingPdfVoiceField.error ? <Text style={styles.pdfExtractHint}>{pendingPdfVoiceField.error}</Text> : null}
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                           <TouchableOpacity accessibilityRole="button" disabled={pendingPdfVoiceField.valid === false} style={[styles.pdfSaveButton, pendingPdfVoiceField.valid === false && styles.pdfPageButtonDisabled]} onPress={confirmPdfVoiceSuggestion}>
@@ -2341,15 +2341,15 @@ export default function App() {
                 )}
                 {pdfDetectedFields.length > 0 && (
                   <View>
-                    <Text style={styles.pdfExtractHint}>{pdfDetectedFields.length} fields found • Values are editable below</Text>
+                    <Text style={styles.pdfExtractHint}>{pdfDetectedFields.length} {t('fields found • Values are editable below')}</Text>
                     {pdfDetectedFields.map((field, index) => {
                       const supported = ['text', 'number', 'phone', 'checkbox', 'radio', 'combobox', 'listbox'].includes(field.type);
                       const hint = field.type === 'checkbox' ? 'Enter true or false' : field.type === 'number' ? 'Enter a number' : field.type === 'phone' ? 'Enter 7–15 phone digits' : (field.type === 'radio' || field.type === 'combobox' || field.type === 'listbox') ? 'Options: ' + (field.options?.join(', ') || 'No options listed') : 'Enter value';
                       return (
                         <View key={field.name + '-' + index} style={styles.pdfExtractPanel}>
                           <Text style={styles.pdfExtractTitle}>{field.name}</Text>
-                          <Text style={styles.pdfExtractHint}>Type: {field.type} • Page: {field.page + 1}{field.readOnly ? ' • Read-only' : ''}</Text>
-                          <TextInput accessibilityLabel={"PDF field value"} style={styles.pdfPageInput} value={String(pdfDetectedValues[field.name] ?? '')} onChangeText={(value) => updateDetectedPdfFieldValue(field.name, value)} placeholder={hint} placeholderTextColor="#8190A5" editable={!pdfFieldsBusy && !field.readOnly && supported} />
+                          <Text style={styles.pdfExtractHint}>{t('Type:')} {t(field.type)} • {t('Page:')} {field.page + 1}{field.readOnly ? ' • ' + t('Read-only') : ''}</Text>
+                          <TextInput accessibilityLabel={t('PDF field value')} style={styles.pdfPageInput} value={String(pdfDetectedValues[field.name] ?? '')} onChangeText={(value) => updateDetectedPdfFieldValue(field.name, value)} placeholder={hint} placeholderTextColor="#8190A5" editable={!pdfFieldsBusy && !field.readOnly && supported} />
                           {!supported && <Text style={styles.pdfExtractHint}>{t("இந்த field type-ஐ இந்த editor மூலம் மாற்ற முடியாது.")}</Text>}
                         </View>
                       );
@@ -2366,8 +2366,8 @@ export default function App() {
                 <Text style={styles.pdfExtractHint}>{t("தற்போதைய பக்கத்தில் பல தகவல்களைச் சேர்த்து புதிய PDF உருவாக்கலாம். ஒவ்வொரு field-க்கும் Label மற்றும் Value கொடுங்கள்.")}</Text>
                 {pdfFormFields.map((field, index) => (
                   <View key={field.id} style={styles.pdfExtractPanel}>
-                    <Text style={styles.pdfExtractTitle}>FIELD {index + 1}</Text>
-                    <TextInput accessibilityLabel={"PDF form field label"}
+                    <Text style={styles.pdfExtractTitle}>{t('FIELD')} {index + 1}</Text>
+                    <TextInput accessibilityLabel={t('PDF form field label')}
                       style={styles.pdfPageInput}
                       value={field.label}
                       onChangeText={(value) => updatePdfFormField(field.id, 'label', value)}
@@ -2376,7 +2376,7 @@ export default function App() {
                       maxLength={60}
                       editable={!pdfFillBusy}
                     />
-                    <TextInput accessibilityLabel={"PDF form field value"}
+                    <TextInput accessibilityLabel={t('PDF form field value')}
                       style={styles.pdfPageInput}
                       value={field.value}
                       onChangeText={(value) => updatePdfFormField(field.id, 'value', value)}
@@ -2421,12 +2421,12 @@ export default function App() {
                   editable={!!pdfTotalPages}
                 />
                 <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, !pdfTotalPages && styles.pdfPageButtonDisabled]} onPress={saveCurrentPdfNote} disabled={!pdfTotalPages}>
-                  <Text style={styles.pdfPageButtonText}>＋ Save Note for Page {pdfCurrentPage}</Text>
+                  <Text style={styles.pdfPageButtonText}>{t('＋ Save Note for Page')} {pdfCurrentPage}</Text>
                 </TouchableOpacity>
                 {pdfNotes.map((note) => (
                   <View key={'pdf-note-' + note.id} style={styles.pdfExtractPanel}>
                     <TouchableOpacity accessibilityRole="button" onPress={() => goToPdfPage(note.page)}>
-                      <Text style={styles.pdfPageButtonText}>Page {note.page} · {new Date(note.createdAt).toLocaleDateString()}</Text>
+                      <Text style={styles.pdfPageButtonText}>{t('Page')} {note.page} · {new Date(note.createdAt).toLocaleDateString()}</Text>
                       <Text style={styles.pdfExtractHint}>{note.text}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={() => removePdfNote(note.id)}>
@@ -2452,7 +2452,7 @@ export default function App() {
           {documentText ? (
             <View style={styles.transcriptCard}>
               <Text style={styles.transcriptTitle}>{t("DOCUMENT CONTENT · REVIEW REQUIRED")}</Text>
-              <TextInput accessibilityLabel={"Document text"}
+              <TextInput accessibilityLabel={t('Document text')}
                 style={[styles.input, styles.ocrTextInput]}
                 value={documentText}
                 onChangeText={setDocumentText}
@@ -2497,7 +2497,7 @@ export default function App() {
           {ocrText ? (
             <View style={styles.transcriptCard}>
               <Text style={styles.transcriptTitle}>{t("OCR Result · Review Required")}</Text>
-              <TextInput accessibilityLabel={"Detected text"}
+              <TextInput accessibilityLabel={t('Detected text')}
                 style={[styles.input, styles.ocrTextInput]}
                 value={ocrText}
                 onChangeText={setOcrText}
@@ -2782,7 +2782,7 @@ export default function App() {
             <Text style={styles.authFieldLabel}>{t('Signed-in Email')}</Text>
             <Text style={styles.profileReadOnly}>{user?.email || t('Email unavailable')}</Text>
             <Text style={styles.authFieldLabel}>{t('Display Name')}</Text>
-            <TextInput accessibilityLabel={"Display name"}
+            <TextInput accessibilityLabel={t('Display name')}
               style={styles.authInput}
               value={profileName}
               onChangeText={setProfileName}
