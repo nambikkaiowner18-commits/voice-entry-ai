@@ -2850,7 +2850,7 @@ export default function App() {
             <Text style={[styles.languageLabel, { marginTop: 14 }]}>{t('VOICE_LANGUAGE')}</Text>
             <View style={styles.languageRow}>
               {LANGUAGES.map((item) => (
-                <TouchableOpacity accessibilityRole="button" key={item.code} style={[styles.languageButton, language === item.code && styles.languageSelected]} onPress={() => setLanguage(item.code)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('VOICE_LANGUAGE') + ': ' + item.label} key={item.code} style={[styles.languageButton, language === item.code && styles.languageSelected]} onPress={() => setLanguage(item.code)}>
                   <Text style={[styles.languageText, language === item.code && styles.languageTextSelected]}>{item.label}</Text>
                 </TouchableOpacity>
               ))}
