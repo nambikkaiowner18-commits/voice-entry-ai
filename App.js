@@ -608,10 +608,10 @@ export default function App() {
     const result = validateForm(PERSONAL_FORM, formValues);
     if (!result.valid) {
       const missing = PERSONAL_FORM.fields.filter((field) => result.errors[field.id]).map((field) => field.label).join(', ');
-      Alert.alert('சில விவரங்கள் தேவை', 'சரிபார்க்க வேண்டியவை: ' + missing);
+      Alert.alert(t('சில விவரங்கள் தேவை'), t('சரிபார்க்க வேண்டியவை:') + ' ' + missing);
       return;
     }
-    Alert.alert('Form Review', 'விவரங்கள் சரிபார்க்கப்பட்டன. இது local preview மட்டுமே; எந்த website-க்கும் submit செய்யப்படவில்லை.');
+    Alert.alert(t('Form Review'), t('விவரங்கள் சரிபார்க்கப்பட்டன. இது local preview மட்டுமே; எந்த website-க்கும் submit செய்யப்படவில்லை.'));
   };
 
 
@@ -1550,7 +1550,7 @@ export default function App() {
         setScanNotice(t('படம் தயார். Printed text-ஐ வாசிக்க OCR அழுத்துங்கள்.'));
       }
     } catch (error) {
-      Alert.alert('Gallery திறக்கவில்லை', error.message || 'மீண்டும் முயற்சிக்கவும்.');
+      Alert.alert(t('Gallery திறக்கவில்லை'), error.message || t('மீண்டும் முயற்சிக்கவும்.'));
     }
   };
 
@@ -1590,7 +1590,7 @@ export default function App() {
         setScanNotice(t('கோப்பு தேர்ந்தெடுக்கப்பட்டது. Read Document அழுத்தி ஆதரிக்கப்படும் format-களின் உள்ளடக்கத்தை வாசிக்கவும்.'));
       }
     } catch (error) {
-      Alert.alert('கோப்பைத் திறக்க முடியவில்லை', error.message || 'மீண்டும் முயற்சிக்கவும்.');
+      Alert.alert(t('கோப்பைத் திறக்க முடியவில்லை'), error.message || t('மீண்டும் முயற்சிக்கவும்.'));
     }
   };
 
@@ -1881,7 +1881,7 @@ export default function App() {
 
   if (!authReady) {
     return <SafeAreaView style={styles.safeArea}><View style={styles.loading}>
-      <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" size="large" color="#A99BFF" />
+      <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} size="large" color="#A99BFF" />
       <Text style={styles.status}>{t('தயாராகிறது...')}</Text>
     </View></SafeAreaView>;
   }
@@ -1908,7 +1908,7 @@ export default function App() {
             </Text>
             {authMode === 'signup' && <>
               <Text style={styles.authFieldLabel}>{t('Display Name')}</Text>
-              <TextInput accessibilityLabel={"உங்கள் பெயர்"}
+              <TextInput accessibilityLabel={t('உங்கள் பெயர்')}
                 style={styles.authInput}
                 value={signupName}
                 onChangeText={setSignupName}
@@ -1951,7 +1951,7 @@ export default function App() {
               onPress={authMode === 'reset' ? handleReset : handleAuth}
               disabled={busy}
             >
-              {busy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> :
+              {busy ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> :
                 <Text style={styles.primaryButtonText}>
                   {t(authMode === 'signup' ? 'Create Account' : authMode === 'reset' ? 'Send Reset Link' : 'Login')}
                 </Text>}
@@ -2028,7 +2028,7 @@ export default function App() {
                 <Text style={styles.scanFileName}>{scanFile.name}</Text>
                 <Text style={styles.scanActionHint}>{scanFile.mimeType || 'Document'} · {scanFile.size ? Math.round(scanFile.size / 1024) + ' KB' : t('Size unavailable')}</Text>
                 <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={readTextDocument} disabled={documentBusy}>
-                  {documentBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.documentReadButtonText}>{t('Read Document')}</Text>}
+                  {documentBusy ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> : <Text style={styles.documentReadButtonText}>{t('Read Document')}</Text>}
                 </TouchableOpacity>
                 {String(scanFile.name || '').toLowerCase().endsWith('.pdf') ? (
                   <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={openPdfPreview}>
@@ -2113,7 +2113,7 @@ export default function App() {
                   disabled={pdfExportBusy || !pdfTotalPages}
                 >
                   {pdfExportBusy
-                    ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" />
+                    ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" />
                     : <Text style={styles.pdfPageButtonText}>{t("⇄ Split PDF and Save Both Files")}</Text>}
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button"
@@ -2122,7 +2122,7 @@ export default function App() {
                   disabled={pdfExportBusy || !pdfTotalPages}
                 >
                   {pdfExportBusy
-                    ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" />
+                    ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" />
                     : <Text style={styles.pdfPageButtonText}>{t("↻ Rotate Selected Pages 90°")}</Text>}
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button"
@@ -2131,7 +2131,7 @@ export default function App() {
                   disabled={pdfExportBusy || !pdfTotalPages}
                 >
                   {pdfExportBusy
-                    ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" />
+                    ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" />
                     : <Text style={styles.pdfPageButtonText}>{t("− Delete Selected Pages and Save")}</Text>}
                 </TouchableOpacity>
               </View>
@@ -2152,7 +2152,7 @@ export default function App() {
                   disabled={!pdfMergeFile || pdfMergeBusy || !pdfTotalPages}
                 >
                   {pdfMergeBusy
-                    ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" />
+                    ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" />
                     : <Text style={styles.pdfPageButtonText}>{t("＋ Merge PDFs and Save")}</Text>}
                 </TouchableOpacity>
               </View>
@@ -2178,7 +2178,7 @@ export default function App() {
                   disabled={pdfCompressBusy || !pdfTotalPages}
                 >
                   {pdfCompressBusy
-                    ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" />
+                    ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" />
                     : <Text style={styles.pdfPageButtonText}>{t("↓ Compress PDF and Save")}</Text>}
                 </TouchableOpacity>
                 <Text style={styles.pdfCompressHint}>{t("குறிப்பு: Compression-ல் பக்கங்கள் image-ஆக மாற்றப்படலாம்; text select/search செய்ய முடியாமல் போகலாம். சேமிப்பதற்கு முன் தரத்தைச் சரிபார்க்கவும்." )}</Text>
@@ -2201,7 +2201,7 @@ export default function App() {
                   onPress={reorderPdfPages}
                   disabled={pdfExportBusy || !pdfTotalPages}
                 >
-                  {pdfExportBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("↕ Reorder Pages and Save")}</Text>}
+                  {pdfExportBusy ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("↕ Reorder Pages and Save")}</Text>}
                 </TouchableOpacity>
               </View>
               <View style={styles.pdfExtractPanel}>
@@ -2223,7 +2223,7 @@ export default function App() {
                   onPress={protectPdfWithPassword}
                   disabled={pdfPasswordBusy || !pdfTotalPages || Platform.OS !== 'ios'}
                 >
-                  {pdfPasswordBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("🔒 Protect PDF and Save")}</Text>}
+                  {pdfPasswordBusy ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("🔒 Protect PDF and Save")}</Text>}
                 </TouchableOpacity>
               </View>
               <View style={styles.pdfExtractPanel}>
@@ -2251,7 +2251,7 @@ export default function App() {
                   onPress={addPdfWatermarkAndPageNumbers}
                   disabled={pdfMarkBusy || !pdfTotalPages}
                 >
-                  {pdfMarkBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✦ Add Watermark / Page Numbers and Save")}</Text>}
+                  {pdfMarkBusy ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✦ Add Watermark / Page Numbers and Save")}</Text>}
                 </TouchableOpacity>
                 <Text style={styles.pdfExtractHint}>{t("குறிப்பு: இவை PDF annotations ஆகச் சேர்க்கப்படும்; எல்லா PDF readers-லும் ஒரே மாதிரி காட்டப்படும் என்று உறுதி இல்லை." )}</Text>
               </View>
@@ -2269,7 +2269,7 @@ export default function App() {
                   accessibilityLabel={t('Search text inside PDF')}
                 />
                 <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, (pdfSearchBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={searchPdfText} disabled={pdfSearchBusy || !pdfTotalPages}>
-                  {pdfSearchBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("⌕ Search PDF")}</Text>}
+                  {pdfSearchBusy ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("⌕ Search PDF")}</Text>}
                 </TouchableOpacity>
                 {pdfSearchResults.slice(0, 30).map((result, index) => (
                   <TouchableOpacity accessibilityRole="button" key={'pdf-search-' + index} style={styles.pdfPageButton} onPress={() => goToPdfPage(result.page + 1)}>
@@ -2278,7 +2278,7 @@ export default function App() {
                 ))}
                 {pdfSearchResults.length ? (
                   <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, pdfAnnotationBusy && styles.pdfPageButtonDisabled]} onPress={highlightPdfSearchResults} disabled={pdfAnnotationBusy}>
-                    {pdfAnnotationBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✎ Highlight All Search Matches and Save PDF")}</Text>}
+                    {pdfAnnotationBusy ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✎ Highlight All Search Matches and Save PDF")}</Text>}
                   </TouchableOpacity>
                 ) : null}
                 {pdfSearchResults.length > 30 ? <Text style={styles.pdfExtractHint}>{t("முதல் 30 தேடல் முடிவுகள் மட்டும் காட்டப்படுகின்றன." )}</Text> : null}
@@ -2286,7 +2286,7 @@ export default function App() {
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("MY BOOKMARKS")}</Text>
                 <Text style={styles.pdfExtractHint}>{t("தற்போதைய பக்கத்தை bookmark ஆகச் சேமிக்கலாம்.")}</Text>
-                <TextInput accessibilityLabel={"Text input"}
+                <TextInput accessibilityLabel={t('Text input')}
                   style={styles.pdfPageInput}
                   value={pdfBookmarkTitle}
                   onChangeText={setPdfBookmarkTitle}
@@ -2313,7 +2313,7 @@ export default function App() {
                 <Text style={styles.pdfExtractTitle}>{t("AUTO-DETECT PDF FORM FIELDS")}</Text>
                 <Text style={styles.pdfExtractHint}>{t("PDF-ல் ஏற்கெனவே உள்ள fillable fields-ஐ கண்டறிந்து, பெயர் / வகை / தற்போதைய மதிப்பைக் காட்டும். Values சரிபார்த்து புதிய PDF ஆகச் சேமிக்கலாம்." )}</Text>
                 <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={scanExistingPdfFormFields} disabled={pdfFieldsBusy || !scanFile?.uri}>
-                  {pdfFieldsBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("⌕ Detect Existing Form Fields")}</Text>}
+                  {pdfFieldsBusy ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("⌕ Detect Existing Form Fields")}</Text>}
                 </TouchableOpacity>
                 {pdfDetectedFields.length > 0 && (
                   <View style={styles.pdfExtractPanel}>
@@ -2369,7 +2369,7 @@ export default function App() {
                     })}
                     <Text style={styles.pdfExtractHint}>{t("Checkbox: true/false. Radio மற்றும் list fields: காட்டப்பட்ட option-ஐ அப்படியே உள்ளிடுங்கள். Save செய்வதற்கு முன் values சரிபார்க்கவும்." )}</Text>
                     <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={saveDetectedPdfFormFields} disabled={pdfFieldsBusy}>
-                      {pdfFieldsBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✓ Apply Reviewed Values & Save New PDF")}</Text>}
+                      {pdfFieldsBusy ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✓ Apply Reviewed Values & Save New PDF")}</Text>}
                     </TouchableOpacity>
                   </View>
                 )}
@@ -2417,7 +2417,7 @@ export default function App() {
                 />
                 <Text style={styles.pdfExtractHint}>{t("இது typed signature annotation மட்டுமே; certificate-based cryptographic அல்லது சட்டப்பூர்வ e-signature அல்ல. Text fields பக்கத்தின் மேல் பகுதியில் வரிசையாக சேர்க்கப்படும்; PDF form boxes-ஐ தானாகக் கண்டறியாது." )}</Text>
                 <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, (pdfFillBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={addPdfFormTextAndSignature} disabled={pdfFillBusy || !pdfTotalPages}>
-                  {pdfFillBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("＋ Add Fields to Current Page & Save New PDF")}</Text>}
+                  {pdfFillBusy ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("＋ Add Fields to Current Page & Save New PDF")}</Text>}
                 </TouchableOpacity>
               </View>
               <View style={styles.pdfExtractPanel}>
@@ -2504,7 +2504,7 @@ export default function App() {
           </View>
           {scanImage?.uri ? (
             <TouchableOpacity accessibilityRole="button" style={[styles.primaryButton, ocrBusy && styles.disabledButton]} onPress={runImageOcr} disabled={ocrBusy}>
-              {ocrBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>{t('✨ Read Printed Text (OCR)')}</Text>}
+              {ocrBusy ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>{t('✨ Read Printed Text (OCR)')}</Text>}
             </TouchableOpacity>
           ) : null}
           {ocrText ? (
@@ -2805,14 +2805,14 @@ export default function App() {
               autoCapitalize="words"
               editable={!profileLoading && !profileSaving}
             />
-            {profileLoading ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#A99AFF" /> : null}
+            {profileLoading ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#A99AFF" /> : null}
             {!!profileNotice && <Text style={styles.setupNote}>{profileNotice}</Text>}
             <TouchableOpacity accessibilityRole="button"
               style={[styles.primaryButton, (profileSaving || profileLoading) && styles.disabledButton]}
               onPress={handleSaveProfile}
               disabled={profileSaving || profileLoading}
             >
-              {profileSaving ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>{t('Save Profile')}</Text>}
+              {profileSaving ? <ActivityIndicator accessible accessibilityLabel={t('செயல்படுகிறது')} color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>{t('Save Profile')}</Text>}
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" onPress={handleSignOut} style={styles.textButton}>
               <Text style={styles.linkText}>{t('Logout')}</Text>
