@@ -203,6 +203,8 @@ const TEXT = {
   "Document Scanner கிடைக்கவில்லை": { ta: "Document Scanner கிடைக்கவில்லை", en: "Document scanner unavailable", hi: "दस्तावेज़ स्कैनर उपलब्ध नहीं है" },
   "Google Play Services உள்ளதா, update செய்யப்பட்டுள்ளதா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.": { ta: "Google Play Services உள்ளதா, update செய்யப்பட்டுள்ளதா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.", en: "Check that Google Play Services is installed and updated, then try again.", hi: "जाँचें कि Google Play Services इंस्टॉल और अपडेट है, फिर कोशिश करें।" },
   "படம் தயார். Printed text-ஐ வாசிக்க OCR அழுத்துங்கள்.": { ta: "படம் தயார். Printed text-ஐ வாசிக்க OCR அழுத்துங்கள்.", en: "Image ready. Tap OCR to read the printed text.", hi: "तस्वीर तैयार है। छपा हुआ टेक्स्ट पढ़ने के लिए OCR दबाएँ।" },
+  "பல பக்கங்கள் scan செய்யப்பட்டன. PDF தயார். Read Document அழுத்தி எல்லா பக்கங்களையும் வாசிக்கவும்.": { ta: "பல பக்கங்கள் scan செய்யப்பட்டன. PDF தயார். Read Document அழுத்தி எல்லா பக்கங்களையும் வாசிக்கவும்.", en: "Multiple pages scanned. PDF is ready. Tap Read Document to read all pages.", hi: "कई पेज स्कैन हो गए। PDF तैयार है। सभी पेज पढ़ने के लिए Read Document दबाएँ।" },
+  "Scan செய்யப்பட்ட PDF தயார். Read Document அழுத்தி வாசிக்கவும்.": { ta: "Scan செய்யப்பட்ட PDF தயார். Read Document அழுத்தி வாசிக்கவும்.", en: "Scanned PDF is ready. Tap Read Document to read it.", hi: "स्कैन किया गया PDF तैयार है। पढ़ने के लिए Read Document दबाएँ।" },
 };
 
 export function translateAppText(value, language = 'ta') {
