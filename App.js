@@ -2168,7 +2168,7 @@ export default function App() {
                     ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" />
                     : <Text style={styles.pdfPageButtonText}>{t("↓ Compress PDF and Save")}</Text>}
                 </TouchableOpacity>
-                <Text style={styles.pdfCompressHint}>குறிப்பு: Compression-ல் பக்கங்கள் image-ஆக மாற்றப்படலாம்; text select/search செய்ய முடியாமல் போகலாம். சேமிப்பதற்கு முன் தரத்தைச் சரிபார்க்கவும்.</Text>
+                <Text style={styles.pdfCompressHint}>{t("குறிப்பு: Compression-ல் பக்கங்கள் image-ஆக மாற்றப்படலாம்; text select/search செய்ய முடியாமல் போகலாம். சேமிப்பதற்கு முன் தரத்தைச் சரிபார்க்கவும்." )}</Text>
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("REORDER PDF PAGES")}</Text>
@@ -2198,7 +2198,7 @@ export default function App() {
                   style={styles.pdfPageInput}
                   value={pdfPassword}
                   onChangeText={setPdfPassword}
-                  placeholder="Enter a strong password"
+                  placeholder={t("Enter a strong password")}
                   placeholderTextColor="#8190A5"
                   secureTextEntry
                   autoCapitalize="none"
@@ -2220,7 +2220,7 @@ export default function App() {
                   style={styles.pdfPageInput}
                   value={pdfWatermarkText}
                   onChangeText={setPdfWatermarkText}
-                  placeholder="CONFIDENTIAL"
+                  placeholder={t("CONFIDENTIAL")}
                   placeholderTextColor="#8190A5"
                   maxLength={60}
                   editable={!pdfMarkBusy}
@@ -2240,7 +2240,7 @@ export default function App() {
                 >
                   {pdfMarkBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✦ Add Watermark / Page Numbers and Save")}</Text>}
                 </TouchableOpacity>
-                <Text style={styles.pdfExtractHint}>குறிப்பு: இவை PDF annotations ஆகச் சேர்க்கப்படும்; எல்லா PDF readers-லும் ஒரே மாதிரி காட்டப்படும் என்று உறுதி இல்லை.</Text>
+                <Text style={styles.pdfExtractHint}>{t("குறிப்பு: இவை PDF annotations ஆகச் சேர்க்கப்படும்; எல்லா PDF readers-லும் ஒரே மாதிரி காட்டப்படும் என்று உறுதி இல்லை." )}</Text>
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("SEARCH PDF TEXT")}</Text>
@@ -2248,7 +2248,7 @@ export default function App() {
                   style={styles.pdfPageInput}
                   value={pdfSearchTerm}
                   onChangeText={setPdfSearchTerm}
-                  placeholder="Search words in this PDF"
+                  placeholder={t("Search words in this PDF")}
                   placeholderTextColor="#8190A5"
                   returnKeyType="search"
                   onSubmitEditing={searchPdfText}
@@ -2268,7 +2268,7 @@ export default function App() {
                     {pdfAnnotationBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✎ Highlight All Search Matches and Save PDF")}</Text>}
                   </TouchableOpacity>
                 ) : null}
-                {pdfSearchResults.length > 30 ? <Text style={styles.pdfExtractHint}>முதல் 30 தேடல் முடிவுகள் மட்டும் காட்டப்படுகின்றன.</Text> : null}
+                {pdfSearchResults.length > 30 ? <Text style={styles.pdfExtractHint}>{t("முதல் 30 தேடல் முடிவுகள் மட்டும் காட்டப்படுகின்றன." )}</Text> : null}
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("MY BOOKMARKS")}</Text>
@@ -2298,14 +2298,14 @@ export default function App() {
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("AUTO-DETECT PDF FORM FIELDS")}</Text>
-                <Text style={styles.pdfExtractHint}>PDF-ல் ஏற்கெனவே உள்ள fillable fields-ஐ கண்டறிந்து, பெயர் / வகை / தற்போதைய மதிப்பைக் காட்டும். Values சரிபார்த்து புதிய PDF ஆகச் சேமிக்கலாம்.</Text>
+                <Text style={styles.pdfExtractHint}>{t("PDF-ல் ஏற்கெனவே உள்ள fillable fields-ஐ கண்டறிந்து, பெயர் / வகை / தற்போதைய மதிப்பைக் காட்டும். Values சரிபார்த்து புதிய PDF ஆகச் சேமிக்கலாம்." )}</Text>
                 <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={scanExistingPdfFormFields} disabled={pdfFieldsBusy || !scanFile?.uri}>
                   {pdfFieldsBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("⌕ Detect Existing Form Fields")}</Text>}
                 </TouchableOpacity>
                 {pdfDetectedFields.length > 0 && (
                   <View style={styles.pdfExtractPanel}>
                     <Text style={styles.pdfExtractTitle}>{t("VOICE FIELD ENTRY")}</Text>
-                    <Text style={styles.pdfExtractHint}>Voice Mode-ஐ தொடங்கி, “Name is Arun” அல்லது “Phone 9876543210” என்று சொல்லுங்கள். ஒவ்வொரு குரல் மதிப்பும் Confirm செய்த பிறகே சேர்க்கப்படும்.</Text>
+                    <Text style={styles.pdfExtractHint}>{t("Voice Mode-ஐ தொடங்கி, “Name is Arun” அல்லது “Phone 9876543210” என்று சொல்லுங்கள். ஒவ்வொரு குரல் மதிப்பும் Confirm செய்த பிறகே சேர்க்கப்படும்." )}</Text>
                     {!listeningEnabled ? (
                       <TouchableOpacity accessibilityRole="button" style={styles.pdfSaveButton} onPress={startListening} disabled={pdfFieldsBusy}>
                         <Text style={styles.pdfPageButtonText}>{t("🎙 Start Voice Mode")}</Text>
@@ -2354,7 +2354,7 @@ export default function App() {
                         </View>
                       );
                     })}
-                    <Text style={styles.pdfExtractHint}>Checkbox: true/false. Radio மற்றும் list fields: காட்டப்பட்ட option-ஐ அப்படியே உள்ளிடுங்கள். Save செய்வதற்கு முன் values சரிபார்க்கவும்.</Text>
+                    <Text style={styles.pdfExtractHint}>{t("Checkbox: true/false. Radio மற்றும் list fields: காட்டப்பட்ட option-ஐ அப்படியே உள்ளிடுங்கள். Save செய்வதற்கு முன் values சரிபார்க்கவும்." )}</Text>
                     <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={saveDetectedPdfFormFields} disabled={pdfFieldsBusy}>
                       {pdfFieldsBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✓ Apply Reviewed Values & Save New PDF")}</Text>}
                     </TouchableOpacity>
@@ -2371,7 +2371,7 @@ export default function App() {
                       style={styles.pdfPageInput}
                       value={field.label}
                       onChangeText={(value) => updatePdfFormField(field.id, 'label', value)}
-                      placeholder="Field label (e.g. Name)"
+                      placeholder={t("Field label (e.g. Name)")}
                       placeholderTextColor="#8190A5"
                       maxLength={60}
                       editable={!pdfFillBusy}
@@ -2380,7 +2380,7 @@ export default function App() {
                       style={styles.pdfPageInput}
                       value={field.value}
                       onChangeText={(value) => updatePdfFormField(field.id, 'value', value)}
-                      placeholder="Field value"
+                      placeholder={t("Field value")}
                       placeholderTextColor="#8190A5"
                       maxLength={300}
                       editable={!pdfFillBusy}
@@ -2397,12 +2397,12 @@ export default function App() {
                   style={styles.pdfPageInput}
                   value={pdfTypedSignature}
                   onChangeText={setPdfTypedSignature}
-                  placeholder="Type your name as signature (optional)"
+                  placeholder={t("Type your name as signature (optional)")}
                   placeholderTextColor="#8190A5"
                   maxLength={100}
                   editable={!pdfFillBusy}
                 />
-                <Text style={styles.pdfExtractHint}>இது typed signature annotation மட்டுமே; certificate-based cryptographic அல்லது சட்டப்பூர்வ e-signature அல்ல. Text fields பக்கத்தின் மேல் பகுதியில் வரிசையாக சேர்க்கப்படும்; PDF form boxes-ஐ தானாகக் கண்டறியாது.</Text>
+                <Text style={styles.pdfExtractHint}>{t("இது typed signature annotation மட்டுமே; certificate-based cryptographic அல்லது சட்டப்பூர்வ e-signature அல்ல. Text fields பக்கத்தின் மேல் பகுதியில் வரிசையாக சேர்க்கப்படும்; PDF form boxes-ஐ தானாகக் கண்டறியாது." )}</Text>
                 <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, (pdfFillBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={addPdfFormTextAndSignature} disabled={pdfFillBusy || !pdfTotalPages}>
                   {pdfFillBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("＋ Add Fields to Current Page & Save New PDF")}</Text>}
                 </TouchableOpacity>
@@ -2414,7 +2414,7 @@ export default function App() {
                   style={[styles.pdfPageInput, { minHeight: 90, textAlignVertical: 'top' }]}
                   value={pdfNoteText}
                   onChangeText={setPdfNoteText}
-                  placeholder="இந்தப் பக்கத்தைப் பற்றிய குறிப்பு..."
+                  placeholder={t("இந்தப் பக்கத்தைப் பற்றிய குறிப்பு...")}
                   placeholderTextColor="#8190A5"
                   multiline
                   maxLength={1000}
@@ -2458,7 +2458,7 @@ export default function App() {
                 onChangeText={setDocumentText}
                 multiline
                 textAlignVertical="top"
-                placeholder="Document text"
+                placeholder={t("Document text")}
                 placeholderTextColor="#8190A5"
               />
               <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={useDocumentTextInForm}>
