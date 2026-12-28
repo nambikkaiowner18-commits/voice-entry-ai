@@ -450,7 +450,7 @@ export default function App() {
           const parsed = parseVoiceFieldCommand(PERSONAL_FORM, spokenText);
           setOcrSuggestionQueue([]);
           setPendingField(parsed.matched ? parsed : null);
-          setFormNotice(parsed.matched ? 'மதிப்பைச் சரிபார்த்து Confirm அழுத்துங்கள்.' : parsed.reason);
+          setFormNotice(parsed.matched ? t('மதிப்பைச் சரிபார்த்து Confirm அழுத்துங்கள்.') : parsed.reason);
         }
       } else {
         setTranscript((finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText);
@@ -581,7 +581,7 @@ export default function App() {
       return;
     }
     if (pendingField.valid === false) {
-      setFormNotice(pendingField.error || 'இந்த மதிப்பைச் சரிபார்த்து திருத்துங்கள்.');
+      setFormNotice(pendingField.error || t('இந்த மதிப்பைச் சரிபார்த்து திருத்துங்கள்.'));
       return;
     }
     if (!currentValue) {
@@ -1847,14 +1847,14 @@ export default function App() {
           setPendingExternalValue('');
           setPendingExternalTarget(null);
           setPendingExternalError('');
-          setMessage('Field மாறிவிட்டது அல்லது காலாவதியாகிவிட்டது. வெளி App-ல் Field தேர்ந்தெடுத்து மீண்டும் Check செய்யுங்கள்.');
+          setMessage(t('Field மாறிவிட்டது அல்லது காலாவதியாகிவிட்டது. வெளி App-ல் Field தேர்ந்தெடுத்து மீண்டும் Check செய்யுங்கள்.'));
           return;
         }
       }
-      setMessage('Microphone permission கேட்கப்படுகிறது...');
+      setMessage(t('Microphone permission கேட்கப்படுகிறது...'));
       const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
       if (!permission.granted) {
-        setMessage('Microphone மற்றும் Speech Recognition permission தேவை.');
+        setMessage(t('Microphone மற்றும் Speech Recognition permission தேவை.'));
         return;
       }
       setTranscript('');
@@ -1863,7 +1863,7 @@ export default function App() {
       listeningPausedRef.current = false;
       setListeningEnabled(true);
       setListeningPaused(false);
-      setMessage('🎙️ Voice Mode தொடங்குகிறது...');
+      setMessage(t('🎙️ Voice Mode தொடங்குகிறது...'));
       startRecognitionSession();
     } catch (error) {
       listeningEnabledRef.current = false;
@@ -2556,13 +2556,13 @@ export default function App() {
         const fieldInfo = await getFocusedAccessibilityFieldInfo();
         setFocusedExternalField(fieldInfo);
         if (!fieldInfo?.appPackage || !fieldInfo?.viewId || !fieldInfo?.windowId) {
-          setMessage('இந்த Field-க்கு பாதுகாப்பான நிலையான அடையாளம் கிடைக்கவில்லை. இதை Voice மூலம் நிரப்ப முடியாது.');
+          setMessage(t('இந்த Field-க்கு பாதுகாப்பான நிலையான அடையாளம் கிடைக்கவில்லை. இதை Voice மூலம் நிரப்ப முடியாது.'));
         } else {
-          setMessage('Field அடையாளம் சரிபார்க்கப்பட்டது. இப்போது Voice மூலம் மதிப்பைச் சொல்லலாம்.');
+          setMessage(t('Field அடையாளம் சரிபார்க்கப்பட்டது. இப்போது Voice மூலம் மதிப்பைச் சொல்லலாம்.'));
         }
       } catch (_) {
         setFocusedExternalField(null);
-        setMessage('Focused Field விவரங்களைப் பெற முடியவில்லை. Accessibility permission மற்றும் service connection-ஐச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
+        setMessage(t('Focused Field விவரங்களைப் பெற முடியவில்லை. Accessibility permission மற்றும் service connection-ஐச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'));
       } finally {
         setFocusedFieldCheckBusy(false);
       }
@@ -2744,7 +2744,7 @@ export default function App() {
                 <TouchableOpacity accessibilityRole="button" disabled={pendingField.valid === false || pendingField.conflict === true} style={[styles.primaryButton, (pendingField.valid === false || pendingField.conflict === true) && styles.disabledButton]} onPress={acceptSuggestedField}>
                   <Text style={styles.primaryButtonText}>{t('✓ Confirm this value')}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity accessibilityRole="button" style={styles.textButton} onPress={() => { if (ocrSuggestionQueue.length) { setPendingField(ocrSuggestionQueue[0]); setOcrSuggestionQueue(ocrSuggestionQueue.slice(1)); } else { setPendingField(null); } setFormNotice('இந்த OCR suggestion நிராகரிக்கப்பட்டது. அடுத்த suggestion-ஐச் சரிபார்க்கவும்.'); }}>
+                <TouchableOpacity accessibilityRole="button" style={styles.textButton} onPress={() => { if (ocrSuggestionQueue.length) { setPendingField(ocrSuggestionQueue[0]); setOcrSuggestionQueue(ocrSuggestionQueue.slice(1)); } else { setPendingField(null); } setFormNotice(t('இந்த OCR suggestion நிராகரிக்கப்பட்டது. அடுத்த suggestion-ஐச் சரிபார்க்கவும்.')); }}>
                   <Text style={styles.linkText}>{t(pendingField.conflict ? 'Keep Existing & Continue' : 'Reject')}</Text>
                 </TouchableOpacity>
               </View>
@@ -2880,7 +2880,7 @@ export default function App() {
           <Text style={styles.sectionCount}>01 — 05</Text>
         </View>
         <View style={styles.featureGrid}>
-          <TouchableOpacity accessibilityRole="button" style={[styles.featureCard, styles.featureCardPrimary]} onPress={() => { setScreen('form'); setPendingField(null); setFormNotice('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.'); }}>
+          <TouchableOpacity accessibilityRole="button" style={[styles.featureCard, styles.featureCardPrimary]} onPress={() => { setScreen('form'); setPendingField(null); setFormNotice(t('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.')); }}>
             <Text style={styles.featureIcon}>✦</Text>
             <Text style={styles.featureTitle}>{t('Form Assistant')}</Text>
             <Text style={styles.featureDescription}>{t('குரலில் சொல்லி படிவம் நிரப்புங்கள்')}</Text>
