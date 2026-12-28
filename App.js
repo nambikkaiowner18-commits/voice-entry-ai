@@ -19,6 +19,7 @@ import { PdfFiles } from 'react-native-pdf-jsi';
 import { decode as decodeBase64 } from 'base64-arraybuffer';
 import TextRecognition, { TextRecognitionScript } from '@react-native-ml-kit/text-recognition';
 import { OCR_SCRIPT_OPTIONS, OCR_UNSUPPORTED_SCRIPTS } from './src/core/ocrScripts';
+import { APP_LANGUAGES, translateAppText } from './src/core/appTranslations';
 import { buildPdfOcrSummary } from './src/core/pdfOcrSummary';
 import {
   ExpoSpeechRecognitionModule,
@@ -67,6 +68,12 @@ export default function App() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileNotice, setProfileNotice] = useState('');
   const [language, setLanguage] = useState('ta-IN');
+  const [appLanguage, setAppLanguage] = useState('ta');
+  const t = (value) => translateAppText(value, appLanguage);
+  const changeAppLanguage = (code) => {
+    setAppLanguage(code);
+    AsyncStorage.setItem('voice-entry-ai-app-language-v1', code).catch(() => {});
+  };
   const [recognizing, setRecognizing] = useState(false);
   const [listeningEnabled, setListeningEnabled] = useState(false);
   const [listeningPaused, setListeningPaused] = useState(false);
@@ -77,6 +84,13 @@ export default function App() {
   const languageRef = useRef(language);
 
   useEffect(() => { languageRef.current = language; }, [language]);
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem('voice-entry-ai-app-language-v1')
+      .then((saved) => { if (active && ['ta', 'en', 'hi'].includes(saved)) setAppLanguage(saved); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
   useEffect(() => () => {
     listeningEnabledRef.current = false;
     if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
@@ -1759,12 +1773,18 @@ export default function App() {
           <Text style={styles.authSubtitle}>உங்கள் Smart Data Entry Assistant</Text>
           <View style={styles.authTrustLine}><Text style={styles.authTrustText}>SPEAK  •  SCAN  •  ENTER  •  CONVERT</Text></View>
           {!isSupabaseProjectAllowed && <Text style={styles.setupNote}>Supabase URL அமைக்கப்படவில்லை அல்லது அது உறுதிப்படுத்திய Voice Entry AI Project அல்ல. பாதுகாப்புக்காக இணைப்பு நிறுத்தப்பட்டுள்ளது.</Text>}
+          <View style={styles.languagePanel}>
+            <Text style={styles.languageLabel}>{t('APP_LANGUAGE')}</Text>
+            <View style={styles.languageRow}>
+              {APP_LANGUAGES.map((item) => <TouchableOpacity accessibilityRole="button" key={item.code} style={[styles.languageButton, appLanguage === item.code && styles.languageSelected]} onPress={() => changeAppLanguage(item.code)}><Text style={[styles.languageText, appLanguage === item.code && styles.languageTextSelected]}>{item.label}</Text></TouchableOpacity>)}
+            </View>
+          </View>
           <View style={styles.authCard}>
             <Text style={styles.authTitle}>
-              {authMode === 'signup' ? 'Create Account' : 'Welcome Back'}
+              {t(authMode === 'signup' ? 'Create Account' : 'Welcome Back')}
             </Text>
             {authMode === 'signup' && <>
-              <Text style={styles.authFieldLabel}>Display Name</Text>
+              <Text style={styles.authFieldLabel}>{t('Display Name')}</Text>
               <TextInput accessibilityLabel={"உங்கள் பெயர்"}
                 style={styles.authInput}
                 value={signupName}
@@ -1777,7 +1797,7 @@ export default function App() {
                 textContentType="name"
               />
             </>}
-            <Text style={styles.authFieldLabel}>Email</Text>
+            <Text style={styles.authFieldLabel}>{t('Email')}</Text>
             <TextInput accessibilityLabel={"உங்கள் email"}
               style={styles.authInput}
               value={email}
@@ -1790,7 +1810,7 @@ export default function App() {
               textContentType="emailAddress"
             />
             {authMode !== 'reset' && <>
-              <Text style={styles.authFieldLabel}>Password</Text>
+              <Text style={styles.authFieldLabel}>{t('Password')}</Text>
               <TextInput accessibilityLabel={"குறைந்தது 6 எழுத்துகள்"}
                 style={styles.authInput}
                 value={password}
@@ -1810,12 +1830,12 @@ export default function App() {
             >
               {busy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> :
                 <Text style={styles.primaryButtonText}>
-                  {authMode === 'signup' ? 'Create Account' : authMode === 'reset' ? 'Send Reset Link' : 'Login'}
+                  {t(authMode === 'signup' ? 'Create Account' : authMode === 'reset' ? 'Send Reset Link' : 'Login')}
                 </Text>}
             </TouchableOpacity>
             {authMode === 'login' && (
               <TouchableOpacity accessibilityRole="button" onPress={() => setAuthMode('reset')} style={styles.textButton}>
-                <Text style={styles.linkText}>Forgot Password?</Text>
+                <Text style={styles.linkText}>{t('Forgot Password?')}</Text>
               </TouchableOpacity>
             )}
             <View style={styles.switchRow}>
@@ -1823,12 +1843,12 @@ export default function App() {
                 {authMode === 'signup' ? 'ஏற்கெனவே account உள்ளதா? ' : 'புதியவரா? '}
               </Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setPassword(''); setSignupName(''); }}>
-                <Text style={styles.linkText}>{authMode === 'signup' ? 'Login' : 'Create Account'}</Text>
+                <Text style={styles.linkText}>{t(authMode === 'signup' ? 'Login' : 'Create Account')}</Text>
               </TouchableOpacity>
             </View>
             {authMode === 'reset' && (
               <TouchableOpacity accessibilityRole="button" onPress={() => setAuthMode('login')} style={styles.textButton}>
-                <Text style={styles.linkText}>Back to Login</Text>
+                <Text style={styles.linkText}>{t('Back to Login')}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -1848,26 +1868,26 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.topRow}>
             <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('home')}>
-              <Text style={styles.linkText}>← Home</Text>
+              <Text style={styles.linkText}>{t('← Home')}</Text>
             </TouchableOpacity>
-            <Text style={styles.sectionTitle}>Smart Scanner</Text>
+            <Text style={styles.sectionTitle}>{t('Smart Scanner')}</Text>
           </View>
-          <Text style={styles.title}>Scan & Read</Text>
-          <Text style={styles.subtitle}>படிவம், ரசீது, ஆவணங்களை எளிதாக வாசிக்கவும்</Text>
+          <Text style={styles.title}>{t('Scan & Read')}</Text>
+          <Text style={styles.subtitle}>{t('படிவம், ரசீது, ஆவணங்களை எளிதாக வாசிக்கவும்')}</Text>
           <View style={styles.scanActionGrid}>
             <TouchableOpacity accessibilityRole="button" style={styles.scanAction} onPress={captureScanPhoto}>
               <Text style={styles.scanIcon}>📷</Text>
-              <Text style={styles.scanActionTitle}>Take Photo</Text>
-              <Text style={styles.scanActionHint}>Camera மூலம் scan</Text>
+              <Text style={styles.scanActionTitle}>{t('Take Photo')}</Text>
+              <Text style={styles.scanActionHint}>{t('Camera மூலம் scan')}</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={styles.scanAction} onPress={chooseScanImage}>
               <Text style={styles.scanIcon}>🖼️</Text>
-              <Text style={styles.scanActionTitle}>Gallery</Text>
-              <Text style={styles.scanActionHint}>படத்தைத் தேர்வு</Text>
+              <Text style={styles.scanActionTitle}>{t('Gallery')}</Text>
+              <Text style={styles.scanActionHint}>{t('படத்தைத் தேர்வு')}</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={styles.scanAction} onPress={chooseDocument}>
               <Text style={styles.scanIcon}>📄</Text>
-              <Text style={styles.scanActionTitle}>Choose File</Text>
+              <Text style={styles.scanActionTitle}>{t('Choose File')}</Text>
               <Text style={styles.scanActionHint}>PDF / Word / Excel</Text>
             </TouchableOpacity>
           </View>
@@ -2182,7 +2202,7 @@ export default function App() {
                     ) : (
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                         <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={listeningPaused ? resumeListening : pauseListening} disabled={pdfFieldsBusy}>
-                          <Text style={styles.pdfPageButtonText}>{listeningPaused ? '▶ Resume' : 'Ⅱ Pause'}</Text>
+                          <Text style={styles.pdfPageButtonText}>{t(listeningPaused ? '▶ Resume' : 'Ⅱ Pause')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={stopListening} disabled={pdfFieldsBusy}>
                           <Text style={styles.pdfPageButtonText}>■ Stop</Text>
@@ -2342,8 +2362,8 @@ export default function App() {
             </View>
           ) : null}
           <View style={styles.ocrScriptCard}>
-            <Text style={styles.scanFileName}>Photo Text Language / எழுத்துமுறை</Text>
-            <Text style={styles.scanActionHint}>Photo எடுப்பதற்கு முன்பே படத்தில் உள்ள எழுத்தின் மொழியைத் தேர்வு செய்யலாம்.</Text>
+            <Text style={styles.scanFileName}>{t('Photo Text Language / எழுத்துமுறை')}</Text>
+            <Text style={styles.scanActionHint}>{t('Photo எடுப்பதற்கு முன்பே படத்தில் உள்ள எழுத்தின் மொழியைத் தேர்வு செய்யலாம்.')}</Text>
             <View style={styles.ocrScriptOptions}>
               {OCR_SCRIPT_OPTIONS.map((option) => (
                 <TouchableOpacity accessibilityRole="button"
@@ -2360,7 +2380,7 @@ export default function App() {
           </View>
           {scanImage?.uri ? (
             <TouchableOpacity accessibilityRole="button" style={[styles.primaryButton, ocrBusy && styles.disabledButton]} onPress={runImageOcr} disabled={ocrBusy}>
-              {ocrBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>✨ Read Printed Text (OCR)</Text>}
+              {ocrBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>{t('✨ Read Printed Text (OCR)')}</Text>}
             </TouchableOpacity>
           ) : null}
           {ocrText ? (
@@ -2684,7 +2704,7 @@ export default function App() {
           <View style={styles.brandMark}><Text style={styles.brandMarkText}>V</Text></View>
           <View style={styles.homeHeaderText}>
             <Text style={styles.brandEyebrow}>YOUR PERSONAL AI ASSISTANT</Text>
-            <Text style={styles.homeGreeting}>வணக்கம்!</Text>
+            <Text style={styles.homeGreeting}>{t('வணக்கம்!')}</Text>
           </View>
           <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('profile')} style={styles.profileButton} accessibilityLabel="My Profile">
             <Text style={styles.profileButtonText}>●</Text>
@@ -2693,10 +2713,14 @@ export default function App() {
         <View style={styles.heroCard}>
           <View style={styles.heroGlow} />
           <Text style={styles.heroEyebrow}>VOICE ENTRY AI</Text>
-          <Text style={styles.heroTitle}>சொல்லுங்கள்.{"\n"}நாங்கள் நிரப்புகிறோம்.</Text>
-          <Text style={styles.heroSubtitle}>Speak naturally. Fill forms smarter.</Text>
+          <Text style={styles.heroTitle}>{t('சொல்லுங்கள்.\nநாங்கள் நிரப்புகிறோம்.')}</Text>
+          <Text style={styles.heroSubtitle}>{t('Speak naturally. Fill forms smarter.')}</Text>
           <View style={styles.languagePanel}>
-            <Text style={styles.languageLabel}>VOICE LANGUAGE</Text>
+            <Text style={styles.languageLabel}>{t('APP_LANGUAGE')}</Text>
+            <View style={styles.languageRow}>
+              {APP_LANGUAGES.map((item) => <TouchableOpacity accessibilityRole="button" key={item.code} style={[styles.languageButton, appLanguage === item.code && styles.languageSelected]} onPress={() => changeAppLanguage(item.code)}><Text style={[styles.languageText, appLanguage === item.code && styles.languageTextSelected]}>{item.label}</Text></TouchableOpacity>)}
+            </View>
+            <Text style={[styles.languageLabel, { marginTop: 14 }]}>{t('VOICE_LANGUAGE')}</Text>
             <View style={styles.languageRow}>
               {LANGUAGES.map((item) => (
                 <TouchableOpacity accessibilityRole="button" key={item.code} style={[styles.languageButton, language === item.code && styles.languageSelected]} onPress={() => setLanguage(item.code)}>
@@ -2707,7 +2731,7 @@ export default function App() {
           </View>
           <TouchableOpacity accessibilityRole="button" style={[styles.heroMicButton, listeningEnabled && styles.heroMicActive]} onPress={listeningEnabled ? stopListening : startListening}>
             <Text style={styles.heroMicIcon}>{listeningEnabled ? '■' : '🎙️'}</Text>
-            <Text style={styles.heroMicText}>{listeningEnabled ? 'STOP VOICE MODE' : 'START VOICE MODE'}</Text>
+            <Text style={styles.heroMicText}>{t(listeningEnabled ? 'STOP VOICE MODE' : 'START VOICE MODE')}</Text>
           </TouchableOpacity>
           <Text style={styles.heroStatus}>{message}</Text>
           {listeningEnabled && (
@@ -2716,59 +2740,59 @@ export default function App() {
                 <Text style={styles.smallControlText}>{listeningPaused ? '▶ Resume' : 'Ⅱ Pause'}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" style={[styles.smallControl, styles.stopSmallControl]} onPress={stopListening}>
-                <Text style={styles.smallControlText}>■ Stop</Text>
+                <Text style={styles.smallControlText}>{t('■ Stop')}</Text>
               </TouchableOpacity>
             </View>
           )}
         </View>
         <View style={styles.sectionHeader}>
           <View>
-            <Text style={styles.sectionEyebrow}>GET THINGS DONE</Text>
-            <Text style={styles.homeSectionTitle}>என்ன செய்ய வேண்டும்?</Text>
+            <Text style={styles.sectionEyebrow}>{t('GET THINGS DONE')}</Text>
+            <Text style={styles.homeSectionTitle}>{t('என்ன செய்ய வேண்டும்?')}</Text>
           </View>
           <Text style={styles.sectionCount}>01 — 05</Text>
         </View>
         <View style={styles.featureGrid}>
           <TouchableOpacity accessibilityRole="button" style={[styles.featureCard, styles.featureCardPrimary]} onPress={() => { setScreen('form'); setPendingField(null); setFormNotice('Field பெயருடன் மதிப்பையும் சொல்லுங்கள்.'); }}>
             <Text style={styles.featureIcon}>✦</Text>
-            <Text style={styles.featureTitle}>Form Assistant</Text>
-            <Text style={styles.featureDescription}>குரலில் சொல்லி படிவம் நிரப்புங்கள்</Text>
+            <Text style={styles.featureTitle}>{t('Form Assistant')}</Text>
+            <Text style={styles.featureDescription}>{t('குரலில் சொல்லி படிவம் நிரப்புங்கள்')}</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" style={styles.featureCard} onPress={openScanner}>
             <Text style={styles.featureIcon}>▧</Text>
-            <Text style={styles.featureTitle}>Smart Scanner</Text>
-            <Text style={styles.featureDescription}>படம் எடுத்து எழுத்துகளை வாசிக்கவும்</Text>
+            <Text style={styles.featureTitle}>{t('Smart Scanner')}</Text>
+            <Text style={styles.featureDescription}>{t('படம் எடுத்து எழுத்துகளை வாசிக்கவும்')}</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" style={styles.featureCard} onPress={openScanner}>
             <Text style={styles.featureIcon}>▤</Text>
-            <Text style={styles.featureTitle}>Document Reader</Text>
-            <Text style={styles.featureDescription}>PDF, Word, Excel உரைகளை வாசிக்கவும்</Text>
+            <Text style={styles.featureTitle}>{t('Document Reader')}</Text>
+            <Text style={styles.featureDescription}>{t('PDF, Word, Excel உரைகளை வாசிக்கவும்')}</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" style={styles.featureCard} onPress={openScanner}>
             <Text style={styles.featureIcon}>⇄</Text>
-            <Text style={styles.featureTitle}>PDF Workspace</Text>
-            <Text style={styles.featureDescription}>PDF split, merge, fill & sign கருவிகள்</Text>
+            <Text style={styles.featureTitle}>{t('PDF Workspace')}</Text>
+            <Text style={styles.featureDescription}>{t('PDF split, merge, fill & sign கருவிகள்')}</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" style={styles.featureCard} onPress={() => setScreen('crossApp')}>
             <Text style={styles.featureIcon}>◎</Text>
-            <Text style={styles.featureTitle}>All Apps Assistant</Text>
-            <Text style={styles.featureDescription}>Android cross-app setup & permissions</Text>
+            <Text style={styles.featureTitle}>{t('All Apps Assistant')}</Text>
+            <Text style={styles.featureDescription}>{t('Android cross-app setup & permissions')}</Text>
             <Text style={styles.featureArrow}>↗</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.transcriptCard}>
           <View style={styles.transcriptHeader}>
-            <Text style={styles.transcriptTitle}>LIVE TRANSCRIPT</Text>
+            <Text style={styles.transcriptTitle}>{t('LIVE TRANSCRIPT')}</Text>
             <View style={styles.liveIndicator}>
               <View style={[styles.liveDot, listeningEnabled && styles.liveDotActive]} />
-              <Text style={styles.liveLabel}>{listeningEnabled ? 'LISTENING' : 'READY'}</Text>
+              <Text style={styles.liveLabel}>{t(listeningEnabled ? 'LISTENING' : 'READY')}</Text>
             </View>
           </View>
-          <Text style={styles.transcript}>{transcript || 'நீங்கள் பேசும் வார்த்தைகள் இங்கே தோன்றும்...'}</Text>
+          <Text style={styles.transcript}>{transcript || t('நீங்கள் பேசும் வார்த்தைகள் இங்கே தோன்றும்...')}</Text>
         </View>
         <Text style={styles.homeFooter}>MADE TO MAKE EVERYDAY TASKS EASIER</Text>
       </ScrollView>
