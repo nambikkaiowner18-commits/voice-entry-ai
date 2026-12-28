@@ -1070,7 +1070,14 @@ export default function App() {
       const raw = await AsyncStorage.getItem(getPdfNotesStorageKey());
       const parsed = raw ? JSON.parse(raw) : [];
       setPdfNotes(Array.isArray(parsed)
-        ? parsed.filter((note) => note && typeof note === 'object' && Number.isInteger(Number(note.page)) && Number(note.page) > 0 && typeof note.text === 'string')
+        ? parsed
+            .filter((note) => note && typeof note === 'object' && Number.isInteger(Number(note.page)) && Number(note.page) > 0 && typeof note.text === 'string' && String(note.text).trim())
+            .map((note) => ({
+              ...note,
+              id: String(note.id || Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
+              page: Number(note.page),
+              text: String(note.text).trim().slice(0, 1000),
+            }))
         : []);
     } catch (error) {
       setPdfNotes([]);
@@ -1360,7 +1367,13 @@ export default function App() {
       const raw = await AsyncStorage.getItem(getPdfBookmarkStorageKey());
       const parsed = raw ? JSON.parse(raw) : [];
       setPdfBookmarks(Array.isArray(parsed)
-        ? parsed.filter((item) => item && typeof item === 'object' && Number.isInteger(Number(item.page)) && Number(item.page) > 0 && typeof item.title === 'string')
+        ? parsed
+            .filter((item) => item && typeof item === 'object' && Number.isInteger(Number(item.page)) && Number(item.page) > 0 && typeof item.title === 'string' && String(item.title).trim())
+            .map((item) => ({
+              ...item,
+              page: Number(item.page),
+              title: String(item.title).trim().slice(0, 60),
+            }))
         : []);
     } catch (error) {
       setPdfBookmarks([]);
