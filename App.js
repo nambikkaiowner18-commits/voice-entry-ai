@@ -1768,7 +1768,7 @@ export default function App() {
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.authContainer} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.authBrandMark}><Text style={styles.authBrandIcon}>V</Text></View>
-          <Text style={styles.authEyebrow}>YOUR PERSONAL AI ASSISTANT</Text>
+          <Text style={styles.authEyebrow}>{t('YOUR PERSONAL AI ASSISTANT')}</Text>
           <Text style={styles.authMainTitle}>Voice Entry AI</Text>
           <Text style={styles.authSubtitle}>உங்கள் Smart Data Entry Assistant</Text>
           <View style={styles.authTrustLine}><Text style={styles.authTrustText}>SPEAK  •  SCAN  •  ENTER  •  CONVERT</Text></View>
@@ -1894,7 +1894,7 @@ export default function App() {
           {scanImage?.uri ? (
             <View style={styles.scanPreviewCard}>
               <Image source={{ uri: scanImage.uri }} style={styles.scanPreviewImage} resizeMode="contain" />
-              <Text style={styles.scanFileName}>{scanImage.fileName || 'Scanned image'}</Text>
+              <Text style={styles.scanFileName}>{scanImage.fileName || t('Scanned image')}</Text>
             </View>
           ) : null}
           {scanFile ? (
@@ -1902,13 +1902,13 @@ export default function App() {
               <Text style={styles.scanIcon}>📎</Text>
               <View style={{ flex: 1 }}>
                 <Text style={styles.scanFileName}>{scanFile.name}</Text>
-                <Text style={styles.scanActionHint}>{scanFile.mimeType || 'Document'} · {scanFile.size ? Math.round(scanFile.size / 1024) + ' KB' : 'Size unavailable'}</Text>
+                <Text style={styles.scanActionHint}>{scanFile.mimeType || 'Document'} · {scanFile.size ? Math.round(scanFile.size / 1024) + ' KB' : t('Size unavailable')}</Text>
                 <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={readTextDocument} disabled={documentBusy}>
-                  {documentBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.documentReadButtonText}>Read Document</Text>}
+                  {documentBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.documentReadButtonText}>{t('Read Document')}</Text>}
                 </TouchableOpacity>
                 {String(scanFile.name || '').toLowerCase().endsWith('.pdf') ? (
                   <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={openPdfPreview}>
-                    <Text style={styles.documentReadButtonText}>▣ Open PDF Preview</Text>
+                    <Text style={styles.documentReadButtonText}>{t('▣ Open PDF Preview')}</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -1922,7 +1922,7 @@ export default function App() {
                   <Text style={styles.pdfPreviewMeta}>{pdfTotalPages ? 'Page ' + pdfCurrentPage + ' of ' + pdfTotalPages : 'Loading document...'}</Text>
                 </View>
                 <TouchableOpacity accessibilityRole="button" style={styles.pdfCloseButton} onPress={() => setPdfPreviewOpen(false)}>
-                  <Text style={styles.pdfCloseText}>Close</Text>
+                  <Text style={styles.pdfCloseText}>{t('Close')}</Text>
                 </TouchableOpacity>
               </View>
               {pdfPreviewError ? (
@@ -1958,14 +1958,14 @@ export default function App() {
                     onPress={() => goToPdfPage(pdfCurrentPage - 1)}
                     disabled={!pdfTotalPages || pdfCurrentPage <= 1}
                   >
-                    <Text style={styles.pdfPageButtonText}>← Previous</Text>
+                    <Text style={styles.pdfPageButtonText}>{t('← Previous')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button"
                     style={[styles.pdfPageButton, (!pdfTotalPages || pdfCurrentPage >= pdfTotalPages) && styles.pdfPageButtonDisabled]}
                     onPress={() => goToPdfPage(pdfCurrentPage + 1)}
                     disabled={!pdfTotalPages || pdfCurrentPage >= pdfTotalPages}
                   >
-                    <Text style={styles.pdfPageButtonText}>Next →</Text>
+                    <Text style={styles.pdfPageButtonText}>{t('Next →')}</Text>
                   </TouchableOpacity>
                 </View>
               ) : null}
@@ -2601,25 +2601,25 @@ export default function App() {
             </TouchableOpacity>
             <Text style={styles.sectionTitle}>Form Assistant</Text>
           </View>
-          <Text style={styles.title}>{PERSONAL_FORM.title}</Text>
-          <Text style={styles.subtitle}>குரல் அல்லது Keyboard மூலம் விவரங்களை நிரப்புங்கள்</Text>
+          <Text style={styles.title}>{t('Form Assistant')}</Text>
+          <Text style={styles.subtitle}>{t('குரல் அல்லது Keyboard மூலம் விவரங்களை நிரப்புங்கள்')}</Text>
           <View style={styles.transcriptCard}>
-            <Text style={styles.transcriptTitle}>Voice command</Text>
+            <Text style={styles.transcriptTitle}>{t('Voice command')}</Text>
             <Text style={styles.transcript}>{transcript || 'உதா: பெயர் அருண் / Name Arun'}</Text>
             <Text style={styles.status}>{formNotice}</Text>
             {pendingField && (
               <View style={styles.confirmCard}>
-                <Text style={styles.confirmTitle}>சரிபார்க்கவும்</Text>
+                <Text style={styles.confirmTitle}>{t('சரிபார்க்கவும்')}</Text>
                 <Text style={styles.transcript}>{pendingField.fieldLabel}: {pendingField.value}</Text>
                 {pendingField.conflict ? (
                   <Text style={styles.status}>ஏற்கெனவே உள்ள மதிப்பு: {pendingField.existingValue}. இது மாற்றப்படாது. OCR மதிப்பு: {pendingField.value}</Text>
                 ) : null}
                 {pendingField.error ? <Text style={styles.status}>{pendingField.error}</Text> : null}
                 <TouchableOpacity accessibilityRole="button" disabled={pendingField.valid === false || pendingField.conflict === true} style={[styles.primaryButton, (pendingField.valid === false || pendingField.conflict === true) && styles.disabledButton]} onPress={acceptSuggestedField}>
-                  <Text style={styles.primaryButtonText}>✓ Confirm this value</Text>
+                  <Text style={styles.primaryButtonText}>{t('✓ Confirm this value')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button" style={styles.textButton} onPress={() => { if (ocrSuggestionQueue.length) { setPendingField(ocrSuggestionQueue[0]); setOcrSuggestionQueue(ocrSuggestionQueue.slice(1)); } else { setPendingField(null); } setFormNotice('இந்த OCR suggestion நிராகரிக்கப்பட்டது. அடுத்த suggestion-ஐச் சரிபார்க்கவும்.'); }}>
-                  <Text style={styles.linkText}>{pendingField.conflict ? 'Keep Existing & Continue' : 'Reject'}</Text>
+                  <Text style={styles.linkText}>{t(pendingField.conflict ? 'Keep Existing & Continue' : 'Reject')}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -2634,7 +2634,7 @@ export default function App() {
                 style={styles.input}
                 value={formValues[field.id] || ''}
                 onChangeText={(value) => updateManualField(field.id, value)}
-                placeholder="இங்கே உள்ளிடுங்கள்"
+                placeholder={t('இங்கே உள்ளிடுங்கள்')}
                 placeholderTextColor="#8190A5"
                 keyboardType={field.type === FIELD_TYPES.PHONE || field.type === FIELD_TYPES.NUMBER ? 'numeric' : field.type === FIELD_TYPES.EMAIL ? 'email-address' : 'default'}
                 autoCapitalize={field.type === FIELD_TYPES.EMAIL ? 'none' : 'sentences'}
@@ -2642,9 +2642,9 @@ export default function App() {
             </View>
           ))}
           <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={reviewForm}>
-            <Text style={styles.primaryButtonText}>Review Form</Text>
+            <Text style={styles.primaryButtonText}>{t('Review Form')}</Text>
           </TouchableOpacity>
-          <Text style={styles.setupNote}>உங்கள் உறுதிப்படுத்தல் இல்லாமல் எந்த Form-மும் Submit செய்யப்படாது.</Text>
+          <Text style={styles.setupNote}>{t('உங்கள் உறுதிப்படுத்தல் இல்லாமல் எந்த Form-மும் Submit செய்யப்படாது.')}</Text>
         </ScrollView>
       </SafeAreaView>
     );
@@ -2659,15 +2659,15 @@ export default function App() {
               <Text style={styles.profileButtonText}>‹</Text>
             </TouchableOpacity>
             <View style={styles.homeHeaderText}>
-              <Text style={styles.brandEyebrow}>YOUR ACCOUNT</Text>
-              <Text style={styles.homeGreeting}>My Profile</Text>
+              <Text style={styles.brandEyebrow}>{t('YOUR ACCOUNT')}</Text>
+              <Text style={styles.homeGreeting}>{t('My Profile')}</Text>
             </View>
           </View>
           <View style={styles.authCard}>
-            <Text style={styles.authTitle}>Account Details</Text>
-            <Text style={styles.authFieldLabel}>Signed-in Email</Text>
-            <Text style={styles.profileReadOnly}>{user?.email || 'Email unavailable'}</Text>
-            <Text style={styles.authFieldLabel}>Display Name</Text>
+            <Text style={styles.authTitle}>{t('Account Details')}</Text>
+            <Text style={styles.authFieldLabel}>{t('Signed-in Email')}</Text>
+            <Text style={styles.profileReadOnly}>{user?.email || t('Email unavailable')}</Text>
+            <Text style={styles.authFieldLabel}>{t('Display Name')}</Text>
             <TextInput accessibilityLabel={"Display name"}
               style={styles.authInput}
               value={profileName}
@@ -2685,10 +2685,10 @@ export default function App() {
               onPress={handleSaveProfile}
               disabled={profileSaving || profileLoading}
             >
-              {profileSaving ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>Save Profile</Text>}
+              {profileSaving ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>{t('Save Profile')}</Text>}
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" onPress={handleSignOut} style={styles.textButton}>
-              <Text style={styles.linkText}>Logout</Text>
+              <Text style={styles.linkText}>{t('Logout')}</Text>
             </TouchableOpacity>
           </View>
           <Text style={styles.setupNote}>உங்கள் Profile விவரங்களை உங்கள் Login account மட்டுமே பார்க்கவும் மாற்றவும் முடியும். இதற்கான Supabase RLS migration-ஐ Project-ல் Apply செய்ய வேண்டும்.</Text>
@@ -2703,7 +2703,7 @@ export default function App() {
         <View style={styles.homeHeader}>
           <View style={styles.brandMark}><Text style={styles.brandMarkText}>V</Text></View>
           <View style={styles.homeHeaderText}>
-            <Text style={styles.brandEyebrow}>YOUR PERSONAL AI ASSISTANT</Text>
+            <Text style={styles.brandEyebrow}>{t('YOUR PERSONAL AI ASSISTANT')}</Text>
             <Text style={styles.homeGreeting}>{t('வணக்கம்!')}</Text>
           </View>
           <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('profile')} style={styles.profileButton} accessibilityLabel="My Profile">
@@ -2794,7 +2794,7 @@ export default function App() {
           </View>
           <Text style={styles.transcript}>{transcript || t('நீங்கள் பேசும் வார்த்தைகள் இங்கே தோன்றும்...')}</Text>
         </View>
-        <Text style={styles.homeFooter}>MADE TO MAKE EVERYDAY TASKS EASIER</Text>
+        <Text style={styles.homeFooter}>{t('MADE TO MAKE EVERYDAY TASKS EASIER')}</Text>
       </ScrollView>
     </SafeAreaView>
   );
