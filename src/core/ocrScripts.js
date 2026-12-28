@@ -1,7 +1,7 @@
 // Script identifiers supported by @react-native-ml-kit/text-recognition v2.
 // Tamil is intentionally listed separately as unsupported by this engine.
 export const OCR_SCRIPT_OPTIONS = Object.freeze([
-  { key: 'LATIN', label: 'Latin', script: 'Latin' },
+  { key: 'LATIN', label: 'English / Latin', script: 'Latin' },
   { key: 'DEVANAGARI', label: 'Hindi / Devanagari', script: 'Devanagari' },
   { key: 'CHINESE', label: 'Chinese', script: 'Chinese' },
   { key: 'JAPANESE', label: 'Japanese', script: 'Japanese' },
