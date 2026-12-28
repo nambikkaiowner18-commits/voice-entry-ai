@@ -1484,7 +1484,9 @@ export default function App() {
           fileName: 'voice-entry-scanned-document.jpg',
           mimeType: 'image/jpeg',
         });
-        setScanNotice(t('Document crop செய்து தயார். Preview சரிபார்த்து OCR அழுத்துங்கள்.'));
+        setScanNotice(!isAndroid && result.pages.length > 1
+          ? t('இந்த சாதனத்தில் முதல் scan பக்கம் மட்டும் சேமிக்கப்பட்டது. மற்ற பக்கங்கள் சேர்க்கப்படவில்லை.')
+          : t('Document crop செய்து தயார். Preview சரிபார்த்து OCR அழுத்துங்கள்.'));
       }
     } catch (error) {
       const message = String(error?.message || error || '');
