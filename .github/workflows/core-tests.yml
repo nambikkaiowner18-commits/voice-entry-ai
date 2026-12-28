@@ -1,6 +1,12 @@
 name: Core unit tests
 
 on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -14,9 +20,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-
-      - name: Install JavaScript dependencies
-        run: npm install --no-audit --no-fund
 
       - name: Run platform-independent core tests
         run: npm run test:core
