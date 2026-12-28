@@ -1423,7 +1423,7 @@ export default function App() {
 
   const captureScanPhoto = async () => {
     try {
-      setScanNotice('Document Scanner திறக்கப்படுகிறது...');
+      setScanNotice(t('Document Scanner திறக்கப்படுகிறது...'));
       const result = await scanDocument({
         maxNumDocuments: 1,
         scannerMode: 'full',
@@ -1433,7 +1433,7 @@ export default function App() {
       });
       const firstPage = result?.pages?.[0];
       if (!firstPage?.uri) {
-        setScanNotice('Scan முடிக்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்.');
+        setScanNotice(t('Scan முடிக்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்.'));
         return;
       }
       setScanImage({
@@ -1443,15 +1443,15 @@ export default function App() {
       });
       setScanFile(null);
       setOcrText('');
-      setScanNotice('Document crop செய்து தயார். Preview சரிபார்த்து OCR அழுத்துங்கள்.');
+      setScanNotice(t('Document crop செய்து தயார். Preview சரிபார்த்து OCR அழுத்துங்கள்.'));
     } catch (error) {
       const message = String(error?.message || error || '');
       if (/cancel/i.test(message)) {
-        setScanNotice('Document scan ரத்து செய்யப்பட்டது.');
+        setScanNotice(t('Document scan ரத்து செய்யப்பட்டது.'));
         return;
       }
       setScanNotice('Document Scanner திறக்க முடியவில்லை. Google Play Services update செய்து மீண்டும் முயற்சிக்கவும். ' + message);
-      Alert.alert('Document Scanner கிடைக்கவில்லை', 'Google Play Services உள்ளதா, update செய்யப்பட்டுள்ளதா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
+      Alert.alert(t('Document Scanner கிடைக்கவில்லை'), t('Google Play Services உள்ளதா, update செய்யப்பட்டுள்ளதா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'));
     }
   };
 
@@ -1466,7 +1466,7 @@ export default function App() {
         setScanImage(result.assets[0]);
         setScanFile(null);
         setOcrText('');
-        setScanNotice('படம் தயார். Printed text-ஐ வாசிக்க OCR அழுத்துங்கள்.');
+        setScanNotice(t('படம் தயார். Printed text-ஐ வாசிக்க OCR அழுத்துங்கள்.'));
       }
     } catch (error) {
       Alert.alert('Gallery திறக்கவில்லை', error.message || 'மீண்டும் முயற்சிக்கவும்.');
