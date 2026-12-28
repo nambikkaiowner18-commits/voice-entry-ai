@@ -86,7 +86,7 @@ export default function App() {
       <Text style={styles.languageLabel}>{t('APP_LANGUAGE')}</Text>
       <View style={styles.languageRow}>
         {APP_LANGUAGES.map((item) => (
-          <TouchableOpacity accessibilityRole="button" key={item.code} style={[styles.languageButton, appLanguage === item.code && styles.languageSelected]} onPress={() => changeAppLanguage(item.code)}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('APP_LANGUAGE') + ': ' + item.label} key={item.code} style={[styles.languageButton, appLanguage === item.code && styles.languageSelected]} onPress={() => changeAppLanguage(item.code)}>
             <Text style={[styles.languageText, appLanguage === item.code && styles.languageTextSelected]}>{item.label}</Text>
           </TouchableOpacity>
         ))}
@@ -1899,7 +1899,7 @@ export default function App() {
           <View style={styles.languagePanel}>
             <Text style={styles.languageLabel}>{t('APP_LANGUAGE')}</Text>
             <View style={styles.languageRow}>
-              {APP_LANGUAGES.map((item) => <TouchableOpacity accessibilityRole="button" key={item.code} style={[styles.languageButton, appLanguage === item.code && styles.languageSelected]} onPress={() => changeAppLanguage(item.code)}><Text style={[styles.languageText, appLanguage === item.code && styles.languageTextSelected]}>{item.label}</Text></TouchableOpacity>)}
+              {APP_LANGUAGES.map((item) => <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('APP_LANGUAGE') + ': ' + item.label} key={item.code} style={[styles.languageButton, appLanguage === item.code && styles.languageSelected]} onPress={() => changeAppLanguage(item.code)}><Text style={[styles.languageText, appLanguage === item.code && styles.languageTextSelected]}>{item.label}</Text></TouchableOpacity>)}
             </View>
           </View>
           <View style={styles.authCard}>
@@ -2043,7 +2043,7 @@ export default function App() {
               <View style={styles.pdfPreviewHeader}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.pdfPreviewTitle}>{t("PDF PREVIEW")}</Text>
-                  <Text style={styles.pdfPreviewMeta}>{pdfTotalPages ? 'Page ' + pdfCurrentPage + ' of ' + pdfTotalPages : 'Loading document...'}</Text>
+                  <Text style={styles.pdfPreviewMeta}>{pdfTotalPages ? t('Page') + ' ' + pdfCurrentPage + ' ' + t('of') + ' ' + pdfTotalPages : t('Loading document...')}</Text>
                 </View>
                 <TouchableOpacity accessibilityRole="button" style={styles.pdfCloseButton} onPress={() => setPdfPreviewOpen(false)}>
                   <Text style={styles.pdfCloseText}>{t('Close')}</Text>
@@ -2670,7 +2670,7 @@ export default function App() {
             <Text style={styles.transcriptTitle}>{t('STEP 2 · FOCUSED FIELD CHECK')}</Text>
             <Text style={styles.status}>{t('வேறு App-ல் ஒரு சாதாரண text field-ஐத் தேர்ந்தெடுத்து Voice Entry AI-க்கு திரும்பி கீழே Check அழுத்துங்கள். சமீபத்திய field-ன் label metadata மட்டும் காட்டப்படும்; உள்ளே உள்ள text/value படிக்கப்படாது.')}</Text>
             <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={handleCheckFocusedField} disabled={focusedFieldCheckBusy}>
-              <Text style={styles.documentReadButtonText}>{focusedFieldCheckBusy ? 'Checking...' : '⌕ ' + t('Check Last Focused Field')}</Text>
+              <Text style={styles.documentReadButtonText}>{focusedFieldCheckBusy ? t('Checking...') : '⌕ ' + t('Check Last Focused Field')}</Text>
             </TouchableOpacity>
             {focusedExternalField ? (
               <View style={styles.transcriptCard}>
