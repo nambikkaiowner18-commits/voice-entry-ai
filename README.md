@@ -10,7 +10,7 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 - Tamil, English, and Hindi speech-recognition UI.
 - Supabase email/password sign-up and sign-in integration.
 - Password reset and logout integration.
-- PDF bookmarks and notes stored locally on the device are namespaced by the signed-in Supabase user ID, so accounts on the same device do not share those annotations. This is local-device separation, not cloud backup or server-side RLS.
+- PDF bookmarks and notes stored locally on the device are namespaced by the signed-in Supabase user ID and a fingerprint of the selected PDF, so accounts and different PDFs on the same device do not share those annotations. This is local-device separation, not cloud backup or server-side RLS.
 - When the signed-in account changes or logs out, transient personal content in the current session (form values, OCR/document previews, pending cross-app text, PDF password/signature inputs, and in-memory annotations) is cleared; account-keyed PDF notes and bookmarks remain stored separately on the device.
 - Persistent Supabase auth session using React Native AsyncStorage, with automatic token refresh paused in the background and resumed when the app becomes active.
 - Shared form validation and safe file-policy helpers in `src/core/`; the document picker accepts supported PDF, DOC/DOCX, XLS/XLSX, CSV, and TXT MIME types, applies a 20 MB client-side size limit when the picker provides size metadata, and PDF merge selection is restricted to PDF files. These client-side checks are convenience safeguards, not server-side security validation.
@@ -22,7 +22,7 @@ A cross-platform Expo / React Native app for voice-assisted data entry, paper-fo
 
 ## Core unit tests
 
-- Run `npm run test:core` to execute platform-independent OCR/form-mapping tests with Node.js. The GitHub Actions `Core unit tests` workflow is manual-only and should be run once during final validation. It does not generate an Android APK.
+- Run `npm run test:core` to execute platform-independent OCR/form-mapping tests with Node.js. GitHub Actions automatically runs the core test workflow on pushes to `main` and pull requests, and it can also be started manually. It does not generate an Android APK.
 
 ## Android accessibility foundation
 
@@ -96,7 +96,7 @@ Email/password auth uses Supabase Auth. Depending on the project's Email confirm
 - PDF watermark text and page numbering can be added to every page using native PDF free-text annotations. The output is a separate PDF; the original remains unchanged. These are PDF annotations, not flattened page artwork, so visibility and printing can vary by PDF reader.
 
 
-- PDF text search scans searchable PDF text and shows page-linked matches. Image-only/scanned PDFs may not return search results until OCR text is available. Users can save named page bookmarks locally on the device; saved bookmarks are keyed by the selected PDF filename. Existing PDF document outlines/bookmarks are displayed when present. Creating embedded PDF outline entries is not supported by the current native library API.
+- PDF text search scans searchable PDF text and shows page-linked matches. Image-only/scanned PDFs may not return search results until OCR text is available. Users can save named page bookmarks locally on the device; saved bookmarks are keyed by the signed-in account and a fingerprint of the selected PDF. Existing PDF document outlines/bookmarks are displayed when present. Creating embedded PDF outline entries is not supported by the current native library API.
 
 - PDF Highlight: searchable text matches can be added as highlight annotations to a separate output PDF (up to 100 matches per action); the original stays unchanged. PDF Notes: up to 200 page-linked notes are stored locally in app storage and are not embedded into the PDF. Highlight/annotation appearance may vary by PDF reader.
 
