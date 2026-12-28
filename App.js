@@ -716,13 +716,13 @@ export default function App() {
     const pages = new Set();
     const parts = String(pdfPageSelection || '').split(',').map((part) => part.trim()).filter(Boolean);
     if (!parts.length) {
-      setScanNotice('பக்க எண்களை உள்ளிடுங்கள். உதா: 1,3-5');
+      setScanNotice(t('பக்க எண்களை உள்ளிடுங்கள். உதா: 1,3-5'));
       return;
     }
     for (const part of parts) {
       const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
       if (!match) {
-        setScanNotice('பக்க எண் வடிவம் சரியில்லை. உதா: 1,3-5');
+        setScanNotice(t('பக்க எண் வடிவம் சரியில்லை. உதா: 1,3-5'));
         return;
       }
       const first = Number(match[1]);
@@ -845,7 +845,7 @@ export default function App() {
       return;
     }
     if (!scanFile?.uri || !pdfTotalPages) {
-      setScanNotice('PDF Preview முழுமையாக load ஆன பிறகு password அமைக்கவும்.');
+      setScanNotice(t('PDF Preview முழுமையாக load ஆன பிறகு password அமைக்கவும்.'));
       return;
     }
     if (String(pdfPassword || '').length < 8) {
@@ -1206,14 +1206,14 @@ export default function App() {
       }
       values[field.name] = value;
     }
-    if (!Object.keys(values).length) { setScanNotice('நிரப்பக்கூடிய editable fields இல்லை.'); return; }
+    if (!Object.keys(values).length) { setScanNotice(t('நிரப்பக்கூடிய editable fields இல்லை.')); return; }
     if (pdfExportLockRef.current) {
       setScanNotice(t('மற்றொரு PDF operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.'));
       return;
     }
     pdfExportLockRef.current = true;
     setPdfFieldsBusy(true);
-    setScanNotice('சரிபார்த்த Form Field values PDF-ல் சேர்க்கப்படுகின்றன...');
+    setScanNotice(t('சரிபார்த்த Form Field values PDF-ல் சேர்க்கப்படுகின்றன...'));
     try {
       if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
@@ -1240,7 +1240,7 @@ export default function App() {
 
   const addPdfFormFieldRow = () => {
     if (pdfFormFields.length >= 12) {
-      setScanNotice('ஒரு பக்கத்திற்கு அதிகபட்சம் 12 fields சேர்க்கலாம்.');
+      setScanNotice(t('ஒரு பக்கத்திற்கு அதிகபட்சம் 12 fields சேர்க்கலாம்.'));
       return;
     }
     setPdfFormFields((current) => [...current, { id: 'field-' + Date.now(), label: '', value: '' }]);
@@ -1257,15 +1257,15 @@ export default function App() {
     const hasIncomplete = pdfFormFields.some((field) => Boolean(String(field.label || '').trim()) !== Boolean(String(field.value || '').trim()));
     const signature = String(pdfTypedSignature || '').trim();
     if (!scanFile?.uri || !pdfTotalPages) {
-      setScanNotice('PDF Preview load ஆன பிறகு தொடருங்கள்.');
+      setScanNotice(t('PDF Preview load ஆன பிறகு தொடருங்கள்.'));
       return;
     }
     if (hasIncomplete) {
-      setScanNotice('ஒவ்வொரு field-க்கும் Label மற்றும் Value இரண்டையும் நிரப்புங்கள்.');
+      setScanNotice(t('ஒவ்வொரு field-க்கும் Label மற்றும் Value இரண்டையும் நிரப்புங்கள்.'));
       return;
     }
     if (!fields.length && !signature) {
-      setScanNotice('குறைந்தது ஒரு Form Field அல்லது typed signature உள்ளிடுங்கள்.');
+      setScanNotice(t('குறைந்தது ஒரு Form Field அல்லது typed signature உள்ளிடுங்கள்.'));
       return;
     }
     if (fields.some((field) => field.label.length > 60 || field.value.length > 300) || signature.length > 100) {
@@ -1278,7 +1278,7 @@ export default function App() {
     }
     pdfExportLockRef.current = true;
     setPdfFillBusy(true);
-    setScanNotice('தற்போதைய PDF பக்கத்தில் தகவல்கள் சேர்க்கப்படுகின்றன...');
+    setScanNotice(t('தற்போதைய PDF பக்கத்தில் தகவல்கள் சேர்க்கப்படுகின்றன...'));
     try {
       if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
@@ -1335,7 +1335,7 @@ export default function App() {
 
   const highlightPdfSearchResults = async () => {
     if (!scanFile?.uri || !pdfSearchResults.length || !pdfTotalPages) {
-      setScanNotice('முதலில் PDF-ல் தேடி முடிவுகளைப் பெறுங்கள்.');
+      setScanNotice(t('முதலில் PDF-ல் தேடி முடிவுகளைப் பெறுங்கள்.'));
       return;
     }
     if (pdfExportLockRef.current) {
@@ -1344,7 +1344,7 @@ export default function App() {
     }
     pdfExportLockRef.current = true;
     setPdfAnnotationBusy(true);
-    setScanNotice('தேடல் முடிவுகள் PDF-ல் highlight செய்யப்படுகின்றன...');
+    setScanNotice(t('தேடல் முடிவுகள் PDF-ல் highlight செய்யப்படுகின்றன...'));
     try {
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
       const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
@@ -1400,7 +1400,7 @@ export default function App() {
       return;
     }
     if (!scanFile?.uri || !pdfTotalPages) {
-      setScanNotice('PDF Preview load ஆன பிறகு தேடுங்கள்.');
+      setScanNotice(t('PDF Preview load ஆன பிறகு தேடுங்கள்.'));
       return;
     }
     if (pdfExportLockRef.current) {
@@ -1757,7 +1757,7 @@ export default function App() {
   const exportDocumentTextAsTxt = async () => {
     const content = String(documentText || '').trim();
     if (!content) {
-      setScanNotice('TXT ஆக சேமிக்க உரை இல்லை. முதலில் Document வாசிக்கவும்.');
+      setScanNotice(t('TXT ஆக சேமிக்க உரை இல்லை. முதலில் Document வாசிக்கவும்.'));
       return;
     }
     try {
@@ -1774,7 +1774,7 @@ export default function App() {
         encoding: FileSystem.EncodingType.UTF8,
       });
       if (!(await Sharing.isAvailableAsync())) {
-        setScanNotice('TXT கோப்பு app cache-ல் உருவாக்கப்பட்டது; இந்த சாதனத்தில் Share வசதி கிடைக்கவில்லை.');
+        setScanNotice(t('TXT கோப்பு app cache-ல் உருவாக்கப்பட்டது; இந்த சாதனத்தில் Share வசதி கிடைக்கவில்லை.'));
         return;
       }
       await Sharing.shareAsync(fileUri, {
@@ -1782,7 +1782,7 @@ export default function App() {
         dialogTitle: 'Share reviewed TXT file',
         UTI: 'public.plain-text',
       });
-      setScanNotice('சரிபார்த்த உரைக்கான TXT கோப்பு தயார். Share menu-ல் சேமிக்க அல்லது அனுப்பலாம்.');
+      setScanNotice(t('சரிபார்த்த உரைக்கான TXT கோப்பு தயார். Share menu-ல் சேமிக்க அல்லது அனுப்பலாம்.'));
     } catch (error) {
       setScanNotice('TXT கோப்பை உருவாக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     }
@@ -1791,7 +1791,7 @@ export default function App() {
   const shareDocumentText = async () => {
     const content = String(documentText || '').trim();
     if (!content) {
-      setScanNotice('பகிர்வதற்கு உரை இல்லை. முதலில் Document வாசிக்கவும்.');
+      setScanNotice(t('பகிர்வதற்கு உரை இல்லை. முதலில் Document வாசிக்கவும்.'));
       return;
     }
     try {
@@ -2493,7 +2493,7 @@ export default function App() {
                 <TouchableOpacity accessibilityRole="button"
                   key={option.key}
                   style={[styles.ocrScriptOption, ocrScriptKey === option.key && styles.ocrScriptOptionSelected]}
-                  onPress={() => { setOcrScriptKey(option.key); setOcrText(''); setScanNotice(option.key === 'TAMIL' ? 'தமிழ் OCR விருப்பம் தேர்ந்தெடுக்கப்பட்டது. இந்த build-ல் Tamil OCR engine இன்னும் சேர்க்கப்படவில்லை.' : option.label + ' OCR தேர்ந்தெடுக்கப்பட்டது. படம் எடுத்த பிறகு Read OCR அழுத்துங்கள்.'); }}
+                  onPress={() => { setOcrScriptKey(option.key); setOcrText(''); setScanNotice(option.key === 'TAMIL' ? t('தமிழ் OCR விருப்பம் தேர்ந்தெடுக்கப்பட்டது. இந்த build-ல் Tamil OCR engine இன்னும் சேர்க்கப்படவில்லை.') : option.label + ' OCR தேர்ந்தெடுக்கப்பட்டது. படம் எடுத்த பிறகு Read OCR அழுத்துங்கள்.'); }}
                   disabled={ocrBusy}
                 >
                   <Text style={[styles.ocrScriptOptionText, ocrScriptKey === option.key && styles.ocrScriptOptionTextSelected]}>{option.label}</Text>
