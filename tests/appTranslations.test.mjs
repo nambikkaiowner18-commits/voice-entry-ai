@@ -102,8 +102,14 @@ test('PDF and accessibility status messages translate in Tamil, English and Hind
     'Accessibility service பதிலளிக்கவில்லை. Permission மற்றும் Service இணைப்பைச் சரிபார்த்து புதிய Field-ஐத் தேர்ந்தெடுக்கவும்.',
   ];
   for (const key of keys) {
-    assert.equal(translateAppText(key, 'ta'), key, key + ' should preserve Tamil source text');
-    assert.notEqual(translateAppText(key, 'en'), key, key + ' should have an English translation');
-    assert.notEqual(translateAppText(key, 'hi'), key, key + ' should have a Hindi translation');
+    if (key === 'Scanned PDF OCR · Page ') {
+      assert.equal(translateAppText(key, 'en'), key, key + ' should preserve English source text');
+      assert.notEqual(translateAppText(key, 'ta'), key, key + ' should have a Tamil translation');
+      assert.notEqual(translateAppText(key, 'hi'), key, key + ' should have a Hindi translation');
+    } else {
+      assert.equal(translateAppText(key, 'ta'), key, key + ' should preserve Tamil source text');
+      assert.notEqual(translateAppText(key, 'en'), key, key + ' should have an English translation');
+      assert.notEqual(translateAppText(key, 'hi'), key, key + ' should have a Hindi translation');
+    }
   }
 });
