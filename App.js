@@ -137,7 +137,7 @@ export default function App() {
       setRecognizing(false);
       if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
       restartTimerRef.current = null;
-      setMessage('Voice Recognition தொடங்கவில்லை. Permission அல்லது Speech Service சரிபார்த்து மீண்டும் Start செய்யுங்கள்.');
+      setMessage(t('Voice Recognition தொடங்கவில்லை. Permission அல்லது Speech Service சரிபார்த்து மீண்டும் Start செய்யுங்கள்.'));
     }
   };
 
@@ -158,7 +158,7 @@ export default function App() {
     if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
     restartTimerRef.current = null;
     try { ExpoSpeechRecognitionModule.stop(); } catch (_) {}
-    setMessage('Voice Mode நிறுத்தப்பட்டது.');
+    setMessage(t('Voice Mode நிறுத்தப்பட்டது.'));
   };
 
   const pauseListening = () => {
@@ -167,13 +167,13 @@ export default function App() {
     if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
     restartTimerRef.current = null;
     try { ExpoSpeechRecognitionModule.stop(); } catch (_) {}
-    setMessage('Voice Mode Pause செய்யப்பட்டது.');
+    setMessage(t('Voice Mode Pause செய்யப்பட்டது.'));
   };
 
   const resumeListening = () => {
     listeningPausedRef.current = false;
     setListeningPaused(false);
-    setMessage('மீண்டும் கேட்கத் தொடங்குகிறது...');
+    setMessage(t('மீண்டும் கேட்கத் தொடங்குகிறது...'));
     startRecognitionSession();
   };
   const [transcript, setTranscript] = useState('');
@@ -341,7 +341,7 @@ export default function App() {
     setRecognizing(false);
     setTranscript('');
     finalTranscriptRef.current = '';
-    setMessage('மொழியைத் தேர்ந்தெடுத்து பேசத் தொடங்குங்கள்.');
+    setMessage(t('மொழியைத் தேர்ந்தெடுத்து பேசத் தொடங்குங்கள்.'));
 
     setPassword('');
     setSignupName('');
@@ -403,13 +403,13 @@ export default function App() {
   useSpeechRecognitionEvent('start', () => {
     sessionStartingRef.current = false;
     setRecognizing(true);
-    setMessage('🎙️ தொடர்ந்து கேட்கிறது... நீங்கள் பேசலாம்.');
+    setMessage(t('🎙️ தொடர்ந்து கேட்கிறது... நீங்கள் பேசலாம்.'));
   });
   useSpeechRecognitionEvent('end', () => {
     sessionStartingRef.current = false;
     setRecognizing(false);
     if (listeningEnabledRef.current && !listeningPausedRef.current) {
-      setMessage('குரல் இணைப்பு மீண்டும் தொடங்குகிறது...');
+      setMessage(t('குரல் இணைப்பு மீண்டும் தொடங்குகிறது...'));
       scheduleRecognitionRestart();
     } else if (!listeningPausedRef.current) {
       setMessage('Voice Mode நிறுத்தப்பட்டது.');
@@ -435,13 +435,13 @@ export default function App() {
             viewId: focusedExternalField.viewId,
             windowId: focusedExternalField.windowId,
           } : null);
-          setMessage('வெளி App field-க்கான மதிப்பு கிடைத்தது. சரிபார்த்து Confirm செய்யுங்கள்.');
+          setMessage(t('வெளி App field-க்கான மதிப்பு கிடைத்தது. சரிபார்த்து Confirm செய்யுங்கள்.'));
         }
         if (screen === 'scan' && pdfDetectedFields.length > 0) {
           const parsedPdf = parsePdfFormVoiceCommand(pdfDetectedFields, spokenText);
           if (parsedPdf.matched) {
             setPendingPdfVoiceField(parsedPdf);
-            setScanNotice('குரலில் சொன்ன மதிப்பு கண்டறியப்பட்டது. Confirm செய்வதற்கு முன் சரிபார்க்கவும்.');
+            setScanNotice(t('குரலில் சொன்ன மதிப்பு கண்டறியப்பட்டது. Confirm செய்வதற்கு முன் சரிபார்க்கவும்.'));
           } else {
             setScanNotice(parsedPdf.reason);
           }
@@ -543,7 +543,7 @@ export default function App() {
     try {
       const { error } = await saveMyProfile(profileName);
       if (error) throw error;
-      setProfileNotice('Profile பெயர் பாதுகாப்பாகச் சேமிக்கப்பட்டது.');
+      setProfileNotice(t('Profile பெயர் பாதுகாப்பாகச் சேமிக்கப்பட்டது.'));
     } catch (error) {
       setProfileNotice(
         /profiles|schema cache|does not exist/i.test(String(error?.message || ''))
@@ -567,7 +567,7 @@ export default function App() {
   const acceptSuggestedField = () => {
     if (!pendingField) return;
     if (pendingField.conflict) {
-      setFormNotice('ஏற்கெனவே உள்ள மதிப்பு பாதுகாக்கப்பட்டுள்ளது. பழைய மதிப்பை வைத்திருக்க Reject / Keep Existing தேர்வு செய்யுங்கள்.');
+      setFormNotice(t('ஏற்கெனவே உள்ள மதிப்பு பாதுகாக்கப்பட்டுள்ளது. பழைய மதிப்பை வைத்திருக்க Reject / Keep Existing தேர்வு செய்யுங்கள்.'));
       return;
     }
     const rawCurrentValue = String(formValues[pendingField.fieldId] ?? '').trim();
@@ -577,7 +577,7 @@ export default function App() {
     const suggestedValue = numericField ? normalizeSpokenDigits(rawSuggestedValue) : rawSuggestedValue;
     if (currentValue && currentValue !== suggestedValue) {
       setPendingField({ ...pendingField, conflict: true, existingValue: currentValue });
-      setFormNotice('இந்த Field-ல் புதிய மதிப்பு ஏற்கெனவே உள்ளது. OCR மதிப்பு தானாக மாற்றப்படாது.');
+      setFormNotice(t('இந்த Field-ல் புதிய மதிப்பு ஏற்கெனவே உள்ளது. OCR மதிப்பு தானாக மாற்றப்படாது.'));
       return;
     }
     if (pendingField.valid === false) {
@@ -591,10 +591,10 @@ export default function App() {
     if (ocrSuggestionQueue.length) {
       setPendingField(ocrSuggestionQueue[0]);
       setOcrSuggestionQueue(ocrSuggestionQueue.slice(1));
-      setFormNotice('OCR-ல் கண்டறிந்த அடுத்த Field-ஐச் சரிபார்க்கவும்.');
+      setFormNotice(t('OCR-ல் கண்டறிந்த அடுத்த Field-ஐச் சரிபார்க்கவும்.'));
     } else {
       setPendingField(null);
-      setFormNotice('OCR suggestions அனைத்தும் சரிபார்க்கப்பட்டன. Form-ஐ முழுமையாகப் பாருங்கள்.');
+      setFormNotice(t('OCR suggestions அனைத்தும் சரிபார்க்கப்பட்டன. Form-ஐ முழுமையாகப் பாருங்கள்.'));
     }
   };
 
