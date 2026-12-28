@@ -5,6 +5,12 @@ export const APP_LANGUAGES = Object.freeze([
 ]);
 
 const TEXT = {
+  'Checking...': { ta: 'சரிபார்க்கப்படுகிறது...', en: 'Checking...', hi: 'जाँच हो रही है...' },
+  'Loading document...': { ta: 'ஆவணம் ஏற்றப்படுகிறது...', en: 'Loading document...', hi: 'दस्तावेज़ लोड हो रहा है...' },
+  'of': { ta: ' / ', en: 'of', hi: 'में से' },
+  'Page': { ta: 'பக்கம்', en: 'Page', hi: 'पृष्ठ' },
+  'குறைந்தது 6 எழுத்துகள்': { ta: 'குறைந்தது 6 எழுத்துகள் கொண்ட கடவுச்சொல்', en: 'Password with at least 6 characters', hi: 'कम से कम 6 अक्षरों वाला पासवर्ड' },
+  'உங்கள் email': { ta: 'உங்கள் மின்னஞ்சல் முகவரி', en: 'Your email address', hi: 'आपका ईमेल पता' },
   'உதா: பெயர் அருண் / Name Arun': { ta: 'உதா: பெயர் அருண் / Name Arun', en: 'Example: Name Arun', hi: 'उदाहरण: नाम अरुण' },
   'APP_LANGUAGE': { ta: 'APP மொழி', en: 'APP LANGUAGE', hi: 'ऐप की भाषा' },
   'VOICE_LANGUAGE': { ta: 'குரல் மொழி', en: 'VOICE LANGUAGE', hi: 'बोलने की भाषा' },
