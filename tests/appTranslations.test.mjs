@@ -61,3 +61,21 @@ test('authentication prompts and input hints translate in all supported language
     }
   }
 });
+
+test('remaining authentication, PDF loading and accessibility labels translate in all supported languages', () => {
+  const keys = [
+    'உங்கள் email',
+    'குறைந்தது 6 எழுத்துகள்',
+    'Page',
+    'of',
+    'Loading document...',
+    'Checking...',
+  ];
+  for (const language of ['ta', 'en', 'hi']) {
+    for (const key of keys) {
+      assert.notEqual(translateAppText(key, language), key, key + ' should have a ' + language + ' translation');
+    }
+  }
+  assert.equal(translateAppText('Page', 'en'), 'Page');
+  assert.equal(translateAppText('Loading document...', 'ta'), 'ஆவணம் ஏற்றப்படுகிறது...');
+});
