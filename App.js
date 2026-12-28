@@ -2083,7 +2083,7 @@ export default function App() {
 
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("SAVE SELECTED PAGES")}</Text>
-                <Text style={styles.pdfExtractHint}>பக்க எண்களை comma அல்லது range மூலம் உள்ளிடுங்கள். உதா: 1,3-5</Text>
+                <Text style={styles.pdfExtractHint}>{t("பக்க எண்களை comma அல்லது range மூலம் உள்ளிடுங்கள். உதா: 1,3-5")}</Text>
                 <TextInput
                   style={styles.pdfPageInput}
                   value={pdfPageSelection}
@@ -2125,7 +2125,7 @@ export default function App() {
 
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("MERGE PDF FILES")}</Text>
-                <Text style={styles.pdfExtractHint}>இந்த PDF-உடன் இணைக்க இன்னொரு PDF கோப்பைத் தேர்ந்தெடுக்கவும்.</Text>
+                <Text style={styles.pdfExtractHint}>{t("இந்த PDF-உடன் இணைக்க இன்னொரு PDF கோப்பைத் தேர்ந்தெடுக்கவும்.")}</Text>
                 <TouchableOpacity accessibilityRole="button"
                   style={styles.pdfMergeSelectButton}
                   onPress={choosePdfToMerge}
@@ -2145,7 +2145,7 @@ export default function App() {
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("COMPRESS PDF")}</Text>
-                <Text style={styles.pdfExtractHint}>கோப்பின் அளவைக் குறைத்து புதிய PDF-ஆக சேமிக்கவும். Original கோப்பு பாதுகாப்பாக இருக்கும்.</Text>
+                <Text style={styles.pdfExtractHint}>{t("கோப்பின் அளவைக் குறைத்து புதிய PDF-ஆக சேமிக்கவும். Original கோப்பு பாதுகாப்பாக இருக்கும்.")}</Text>
                 <View style={styles.pdfCompressOptions}>
                   {[{ level: 3, label: 'Light', hint: 'Quality first' }, { level: 6, label: 'Balanced', hint: 'Recommended' }, { level: 9, label: 'Maximum', hint: 'Smaller file' }].map((option) => (
                     <TouchableOpacity accessibilityRole="button"
@@ -2172,7 +2172,7 @@ export default function App() {
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("REORDER PDF PAGES")}</Text>
-                <Text style={styles.pdfExtractHint}>புதிய வரிசையில் எல்லா பக்க எண்களையும் கமாவால் பிரித்து எழுதுங்கள். உதா: 3,1,2.</Text>
+                <Text style={styles.pdfExtractHint}>{t("புதிய வரிசையில் எல்லா பக்க எண்களையும் கமாவால் பிரித்து எழுதுங்கள். உதா: 3,1,2.")}</Text>
                 <TextInput
                   style={styles.pdfPageInput}
                   value={pdfPageOrder}
@@ -2215,7 +2215,7 @@ export default function App() {
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("PDF WATERMARK & PAGE NUMBERS")}</Text>
-                <Text style={styles.pdfExtractHint}>ஒவ்வொரு பக்கத்திலும் சேர்க்க வேண்டிய Watermark text (விருப்பம்).</Text>
+                <Text style={styles.pdfExtractHint}>{t("ஒவ்வொரு பக்கத்திலும் சேர்க்க வேண்டிய Watermark text (விருப்பம்).")}</Text>
                 <TextInput
                   style={styles.pdfPageInput}
                   value={pdfWatermarkText}
@@ -2272,7 +2272,7 @@ export default function App() {
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("MY BOOKMARKS")}</Text>
-                <Text style={styles.pdfExtractHint}>தற்போதைய பக்கத்தை bookmark ஆகச் சேமிக்கலாம்.</Text>
+                <Text style={styles.pdfExtractHint}>{t("தற்போதைய பக்கத்தை bookmark ஆகச் சேமிக்கலாம்.")}</Text>
                 <TextInput accessibilityLabel={"Text input"}
                   style={styles.pdfPageInput}
                   value={pdfBookmarkTitle}
@@ -2350,7 +2350,7 @@ export default function App() {
                           <Text style={styles.pdfExtractTitle}>{field.name}</Text>
                           <Text style={styles.pdfExtractHint}>Type: {field.type} • Page: {field.page + 1}{field.readOnly ? ' • Read-only' : ''}</Text>
                           <TextInput accessibilityLabel={"PDF field value"} style={styles.pdfPageInput} value={String(pdfDetectedValues[field.name] ?? '')} onChangeText={(value) => updateDetectedPdfFieldValue(field.name, value)} placeholder={hint} placeholderTextColor="#8190A5" editable={!pdfFieldsBusy && !field.readOnly && supported} />
-                          {!supported && <Text style={styles.pdfExtractHint}>இந்த field type-ஐ இந்த editor மூலம் மாற்ற முடியாது.</Text>}
+                          {!supported && <Text style={styles.pdfExtractHint}>{t("இந்த field type-ஐ இந்த editor மூலம் மாற்ற முடியாது.")}</Text>}
                         </View>
                       );
                     })}
@@ -2363,7 +2363,7 @@ export default function App() {
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("PDF FORM FILL & SIGN")}</Text>
-                <Text style={styles.pdfExtractHint}>தற்போதைய பக்கத்தில் பல தகவல்களைச் சேர்த்து புதிய PDF உருவாக்கலாம். ஒவ்வொரு field-க்கும் Label மற்றும் Value கொடுங்கள்.</Text>
+                <Text style={styles.pdfExtractHint}>{t("தற்போதைய பக்கத்தில் பல தகவல்களைச் சேர்த்து புதிய PDF உருவாக்கலாம். ஒவ்வொரு field-க்கும் Label மற்றும் Value கொடுங்கள்.")}</Text>
                 {pdfFormFields.map((field, index) => (
                   <View key={field.id} style={styles.pdfExtractPanel}>
                     <Text style={styles.pdfExtractTitle}>FIELD {index + 1}</Text>
@@ -2409,7 +2409,7 @@ export default function App() {
               </View>
               <View style={styles.pdfExtractPanel}>
                 <Text style={styles.pdfExtractTitle}>{t("PDF NOTES")}</Text>
-                <Text style={styles.pdfExtractHint}>இந்த PDF-க்கான தனிப்பட்ட குறிப்பை தற்போதைய பக்கத்துடன் சேமிக்கலாம். Notes app-ல் மட்டும் இருக்கும்; PDF-க்குள் சேராது.</Text>
+                <Text style={styles.pdfExtractHint}>{t("இந்த PDF-க்கான தனிப்பட்ட குறிப்பை தற்போதைய பக்கத்துடன் சேமிக்கலாம். Notes app-ல் மட்டும் இருக்கும்; PDF-க்குள் சேராது.")}</Text>
                 <TextInput accessibilityLabel={"இந்தப் பக்கத்தைப் பற்றிய குறிப்பு..."}
                   style={[styles.pdfPageInput, { minHeight: 90, textAlignVertical: 'top' }]}
                   value={pdfNoteText}
@@ -2445,7 +2445,7 @@ export default function App() {
                     ))}
                   </>
                 ) : null}
-              <Text style={styles.pdfPreviewHint}>Swipe to move between pages. Pinch or double-tap to zoom.</Text>
+              <Text style={styles.pdfPreviewHint}>{t("Swipe to move between pages. Pinch or double-tap to zoom.")}</Text>
             </View>
           ) : null}
           <Text style={styles.status}>{scanNotice}</Text>
