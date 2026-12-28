@@ -1587,7 +1587,7 @@ export default function App() {
         setScanImage(null);
         setOcrText('');
         setDocumentText('');
-        setScanNotice('கோப்பு தேர்ந்தெடுக்கப்பட்டது. Read Document அழுத்தி ஆதரிக்கப்படும் format-களின் உள்ளடக்கத்தை வாசிக்கவும்.');
+        setScanNotice(t('கோப்பு தேர்ந்தெடுக்கப்பட்டது. Read Document அழுத்தி ஆதரிக்கப்படும் format-களின் உள்ளடக்கத்தை வாசிக்கவும்.'));
       }
     } catch (error) {
       Alert.alert('கோப்பைத் திறக்க முடியவில்லை', error.message || 'மீண்டும் முயற்சிக்கவும்.');
@@ -1597,7 +1597,7 @@ export default function App() {
   const readTextDocument = async () => {
     if (!scanFile?.uri) return;
     if (documentReadLockRef.current) {
-      setScanNotice('கோப்பு ஏற்கெனவே வாசிக்கப்படுகிறது. முடியும் வரை காத்திருக்கவும்.');
+      setScanNotice(t('கோப்பு ஏற்கெனவே வாசிக்கப்படுகிறது. முடியும் வரை காத்திருக்கவும்.'));
       return;
     }
     const fileName = (scanFile.name || '').toLowerCase();
@@ -1607,21 +1607,21 @@ export default function App() {
     const isExcel = /\.(xlsx|xls)$/.test(fileName);
     const isPdf = fileName.endsWith('.pdf');
     if (!isText && !isCsv && !isDocx && !isExcel && !isPdf) {
-      setScanNotice('இந்த கோப்பு வகையை இன்னும் வாசிக்க முடியவில்லை. TXT, CSV, DOCX, XLSX, XLS, PDF ஆதரிக்கப்படுகின்றன.');
+      setScanNotice(t('இந்த கோப்பு வகையை இன்னும் வாசிக்க முடியவில்லை. TXT, CSV, DOCX, XLSX, XLS, PDF ஆதரிக்கப்படுகின்றன.'));
       return;
     }
     documentReadLockRef.current = true;
     setDocumentBusy(true);
-    setScanNotice('கோப்பின் உள்ளடக்கம் மொபைலில் வாசிக்கப்படுகிறது...');
+    setScanNotice(t('கோப்பின் உள்ளடக்கம் மொபைலில் வாசிக்கப்படுகிறது...'));
     try {
       const fileInfo = await FileSystem.getInfoAsync(scanFile.uri);
       if (fileInfo?.exists && Number.isFinite(fileInfo.size) && fileInfo.size > DEFAULT_MAX_FILE_SIZE) {
-        setScanNotice('இந்த கோப்பு 20 MB-ஐ விட பெரியது. சிறிய கோப்பைத் தேர்ந்தெடுக்கவும்.');
+        setScanNotice(t('இந்த கோப்பு 20 MB-ஐ விட பெரியது. சிறிய கோப்பைத் தேர்ந்தெடுக்கவும்.'));
         return;
       }
       if (isPdf) {
         if (!isPdfTextExtractionAvailable()) {
-          setScanNotice('PDF வாசிப்புக்கு புதிய Android/iOS Development Build தேவை. Expo Go-வில் இது இயங்காது.');
+          setScanNotice(t('PDF வாசிப்புக்கு புதிய Android/iOS Development Build தேவை. Expo Go-வில் இது இயங்காது.'));
           return;
         }
         const [text, pageCount] = await Promise.all([
@@ -1631,10 +1631,10 @@ export default function App() {
         const cleanedText = String(text || '').trim();
         if (!cleanedText) {
           setDocumentText('');
-          setScanNotice('Scanned PDF கண்டறியப்பட்டது. ஒவ்வொரு பக்கத்தையும் on-device OCR மூலம் வாசிக்கிறது...');
+          setScanNotice(t('Scanned PDF கண்டறியப்பட்டது. ஒவ்வொரு பக்கத்தையும் on-device OCR மூலம் வாசிக்கிறது...'));
           const pdfLibrary = getPdfLibrary();
           if (!pdfLibrary.ocrAvailable) {
-            setScanNotice('இந்த Development Build-ல் PDF OCR engine கிடைக்கவில்லை. OCR-enabled build தேவை.');
+            setScanNotice(t('இந்த Development Build-ல் PDF OCR engine கிடைக்கவில்லை. OCR-enabled build தேவை.'));
             return;
           }
           const pdfPath = scanFile.uri.startsWith('file://')
@@ -1714,25 +1714,25 @@ export default function App() {
   const runImageOcr = async () => {
     if (ocrScriptKey === 'TAMIL') {
       setOcrText('');
-      setScanNotice('தமிழ் OCR இந்த build-ல் இன்னும் செயல்படுத்தப்படவில்லை. Tamil எழுத்துகளை தவறாக English ஆக வாசிக்காமல் பாதுகாப்புக்காக நிறுத்தியுள்ளோம்.');
+      setScanNotice(t('தமிழ் OCR இந்த build-ல் இன்னும் செயல்படுத்தப்படவில்லை. Tamil எழுத்துகளை தவறாக English ஆக வாசிக்காமல் பாதுகாப்புக்காக நிறுத்தியுள்ளோம்.'));
       return;
     }
     if (!scanImage?.uri) {
-      setScanNotice('முதலில் ஒரு படம் எடுக்கவும் அல்லது தேர்ந்தெடுக்கவும்.');
+      setScanNotice(t('முதலில் ஒரு படம் எடுக்கவும் அல்லது தேர்ந்தெடுக்கவும்.'));
       return;
     }
     if (imageOcrLockRef.current) {
-      setScanNotice('படம் ஏற்கெனவே வாசிக்கப்படுகிறது. முடியும் வரை காத்திருக்கவும்.');
+      setScanNotice(t('படம் ஏற்கெனவே வாசிக்கப்படுகிறது. முடியும் வரை காத்திருக்கவும்.'));
       return;
     }
     imageOcrLockRef.current = true;
     setOcrBusy(true);
-    setScanNotice('படத்தில் உள்ள எழுத்துகளை மொபைலிலேயே வாசிக்கிறது...');
+    setScanNotice(t('படத்தில் உள்ள எழுத்துகளை மொபைலிலேயே வாசிக்கிறது...'));
     try {
       const imageInfo = await FileSystem.getInfoAsync(scanImage.uri);
       if (imageInfo?.exists && Number.isFinite(imageInfo.size) && imageInfo.size > DEFAULT_MAX_FILE_SIZE) {
         setOcrText('');
-        setScanNotice('இந்த படம் 20 MB-ஐ விட பெரியது. சிறிய படத்தைத் தேர்ந்தெடுக்கவும்.');
+        setScanNotice(t('இந்த படம் 20 MB-ஐ விட பெரியது. சிறிய படத்தைத் தேர்ந்தெடுக்கவும்.'));
         return;
       }
       const selectedScript = TextRecognitionScript[ocrScriptKey] || TextRecognitionScript.LATIN;
