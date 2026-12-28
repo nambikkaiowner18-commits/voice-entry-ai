@@ -2526,7 +2526,7 @@ export default function App() {
                 setPendingExternalValue('');
                 setPendingExternalTarget(null);
                 setPendingExternalError('');
-                setMessage('Recent Apps திறக்கிறது. அதே App-ஐத் தேர்ந்தெடுத்தால், அதே field உறுதிப்படுத்தப்பட்டால் மட்டும் நிரப்பப்படும்.');
+                setMessage(t('Recent Apps திறக்கிறது. அதே App-ஐத் தேர்ந்தெடுத்தால், அதே field உறுதிப்படுத்தப்பட்டால் மட்டும் நிரப்பப்படும்.'));
               } else {
                 Alert.alert('நிரப்ப முடியவில்லை', 'Field அடையாளம் காலாவதியாகியிருக்கலாம் அல்லது Accessibility service இணைக்கப்படவில்லை. மீண்டும் field தேர்ந்தெடுத்து முயற்சிக்கவும்.');
               }
@@ -2554,8 +2554,8 @@ export default function App() {
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>{t('STEP 1 · ACCESSIBILITY PERMISSION')}</Text>
             <Text style={styles.status}>{t('Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.')}</Text>
-            <Text style={styles.status}>{accessibilityCheckBusy ? 'Permission status சரிபார்க்கப்படுகிறது...' : accessibilityEnabled ? '✓ Accessibility அனுமதி Enable செய்யப்பட்டுள்ளது.' : 'Accessibility அனுமதி இன்னும் Enable செய்யப்படவில்லை.'}</Text>
-            <Text style={styles.status}>{accessibilityConnected ? '✓ Accessibility service தற்போது இயங்குகிறது.' : accessibilityEnabled ? 'Permission ON. Service connection இன்னும் உறுதியாகவில்லை.' : 'Service connect ஆகவில்லை; முதலில் permission Enable செய்யுங்கள்.'}</Text>
+            <Text style={styles.status}>{t(accessibilityCheckBusy ? 'Permission status சரிபார்க்கப்படுகிறது...' : accessibilityEnabled ? '✓ Accessibility அனுமதி Enable செய்யப்பட்டுள்ளது.' : 'Accessibility அனுமதி இன்னும் Enable செய்யப்படவில்லை.')}</Text>
+            <Text style={styles.status}>{t(accessibilityConnected ? '✓ Accessibility service தற்போது இயங்குகிறது.' : accessibilityEnabled ? 'Permission ON. Service connection இன்னும் உறுதியாகவில்லை.' : 'Service connect ஆகவில்லை; முதலில் permission Enable செய்யுங்கள்.')}</Text>
             <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={async () => {
               setAccessibilityCheckBusy(true);
               const [enabled, connected] = await Promise.all([
