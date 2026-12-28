@@ -1068,7 +1068,10 @@ export default function App() {
   const loadPdfNotes = async () => {
     try {
       const raw = await AsyncStorage.getItem(getPdfNotesStorageKey());
-      setPdfNotes(raw ? JSON.parse(raw) : []);
+      const parsed = raw ? JSON.parse(raw) : [];
+      setPdfNotes(Array.isArray(parsed)
+        ? parsed.filter((note) => note && typeof note === 'object' && Number.isInteger(Number(note.page)) && Number(note.page) > 0 && typeof note.text === 'string')
+        : []);
     } catch (error) {
       setPdfNotes([]);
     }
@@ -1355,7 +1358,10 @@ export default function App() {
   const loadPdfBookmarks = async () => {
     try {
       const raw = await AsyncStorage.getItem(getPdfBookmarkStorageKey());
-      setPdfBookmarks(raw ? JSON.parse(raw) : []);
+      const parsed = raw ? JSON.parse(raw) : [];
+      setPdfBookmarks(Array.isArray(parsed)
+        ? parsed.filter((item) => item && typeof item === 'object' && Number.isInteger(Number(item.page)) && Number(item.page) > 0 && typeof item.title === 'string')
+        : []);
     } catch (error) {
       setPdfBookmarks([]);
     }
