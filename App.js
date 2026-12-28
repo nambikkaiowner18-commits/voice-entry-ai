@@ -1424,11 +1424,12 @@ export default function App() {
   const captureScanPhoto = async () => {
     try {
       setScanNotice(t('Document Scanner திறக்கப்படுகிறது...'));
+      const isAndroid = Platform.OS === 'android';
       const result = await scanDocument({
-        maxNumDocuments: 1,
+        maxNumDocuments: isAndroid ? 20 : 1,
         scannerMode: 'full',
         galleryImportAllowed: true,
-        includePdf: false,
+        includePdf: isAndroid,
         quality: 0.92,
       });
       const firstPage = result?.pages?.[0];
@@ -1436,14 +1437,27 @@ export default function App() {
         setScanNotice(t('Scan முடிக்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்.'));
         return;
       }
-      setScanImage({
-        uri: firstPage.uri,
-        fileName: 'voice-entry-scanned-document.jpg',
-        mimeType: 'image/jpeg',
-      });
-      setScanFile(null);
       setOcrText('');
-      setScanNotice(t('Document crop செய்து தயார். Preview சரிபார்த்து OCR அழுத்துங்கள்.'));
+      setDocumentText('');
+      if (isAndroid && result?.pdfUri) {
+        setScanImage(null);
+        setScanFile({
+          uri: result.pdfUri,
+          name: 'voice-entry-scanned-document.pdf',
+          mimeType: 'application/pdf',
+        });
+        setScanNotice(result.pages.length > 1
+          ? t('பல பக்கங்கள் scan செய்யப்பட்டன. PDF தயார். Read Document அழுத்தி எல்லா பக்கங்களையும் வாசிக்கவும்.')
+          : t('Scan செய்யப்பட்ட PDF தயார். Read Document அழுத்தி வாசிக்கவும்.'));
+      } else {
+        setScanFile(null);
+        setScanImage({
+          uri: firstPage.uri,
+          fileName: 'voice-entry-scanned-document.jpg',
+          mimeType: 'image/jpeg',
+        });
+        setScanNotice(t('Document crop செய்து தயார். Preview சரிபார்த்து OCR அழுத்துங்கள்.'));
+      }
     } catch (error) {
       const message = String(error?.message || error || '');
       if (/cancel/i.test(message)) {
