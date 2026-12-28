@@ -1944,7 +1944,7 @@ export default function App() {
             <View style={styles.pdfPreviewCard}>
               <View style={styles.pdfPreviewHeader}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.pdfPreviewTitle}>PDF PREVIEW</Text>
+                  <Text style={styles.pdfPreviewTitle}>{t("PDF PREVIEW")}</Text>
                   <Text style={styles.pdfPreviewMeta}>{pdfTotalPages ? 'Page ' + pdfCurrentPage + ' of ' + pdfTotalPages : 'Loading document...'}</Text>
                 </View>
                 <TouchableOpacity accessibilityRole="button" style={styles.pdfCloseButton} onPress={() => setPdfPreviewOpen(false)}>
@@ -1997,7 +1997,7 @@ export default function App() {
               ) : null}
 
               <View style={styles.pdfExtractPanel}>
-                <Text style={styles.pdfExtractTitle}>SAVE SELECTED PAGES</Text>
+                <Text style={styles.pdfExtractTitle}>{t("SAVE SELECTED PAGES")}</Text>
                 <Text style={styles.pdfExtractHint}>பக்க எண்களை comma அல்லது range மூலம் உள்ளிடுங்கள். உதா: 1,3-5</Text>
                 <TextInput
                   style={styles.pdfPageInput}
@@ -2016,7 +2016,7 @@ export default function App() {
                 >
                   {pdfExportBusy
                     ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" />
-                    : <Text style={styles.pdfPageButtonText}>⇄ Split PDF and Save Both Files</Text>}
+                    : <Text style={styles.pdfPageButtonText}>{t("⇄ Split PDF and Save Both Files")}</Text>}
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
@@ -2025,7 +2025,7 @@ export default function App() {
                 >
                   {pdfExportBusy
                     ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" />
-                    : <Text style={styles.pdfPageButtonText}>↻ Rotate Selected Pages 90°</Text>}
+                    : <Text style={styles.pdfPageButtonText}>{t("↻ Rotate Selected Pages 90°")}</Text>}
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button"
                   style={[styles.pdfSaveButton, (pdfExportBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]}
@@ -2034,12 +2034,12 @@ export default function App() {
                 >
                   {pdfExportBusy
                     ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" />
-                    : <Text style={styles.pdfPageButtonText}>− Delete Selected Pages and Save</Text>}
+                    : <Text style={styles.pdfPageButtonText}>{t("− Delete Selected Pages and Save")}</Text>}
                 </TouchableOpacity>
               </View>
 
               <View style={styles.pdfExtractPanel}>
-                <Text style={styles.pdfExtractTitle}>MERGE PDF FILES</Text>
+                <Text style={styles.pdfExtractTitle}>{t("MERGE PDF FILES")}</Text>
                 <Text style={styles.pdfExtractHint}>இந்த PDF-உடன் இணைக்க இன்னொரு PDF கோப்பைத் தேர்ந்தெடுக்கவும்.</Text>
                 <TouchableOpacity accessibilityRole="button"
                   style={styles.pdfMergeSelectButton}
@@ -2055,11 +2055,11 @@ export default function App() {
                 >
                   {pdfMergeBusy
                     ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" />
-                    : <Text style={styles.pdfPageButtonText}>＋ Merge PDFs and Save</Text>}
+                    : <Text style={styles.pdfPageButtonText}>{t("＋ Merge PDFs and Save")}</Text>}
                 </TouchableOpacity>
               </View>
               <View style={styles.pdfExtractPanel}>
-                <Text style={styles.pdfExtractTitle}>COMPRESS PDF</Text>
+                <Text style={styles.pdfExtractTitle}>{t("COMPRESS PDF")}</Text>
                 <Text style={styles.pdfExtractHint}>கோப்பின் அளவைக் குறைத்து புதிய PDF-ஆக சேமிக்கவும். Original கோப்பு பாதுகாப்பாக இருக்கும்.</Text>
                 <View style={styles.pdfCompressOptions}>
                   {[{ level: 3, label: 'Light', hint: 'Quality first' }, { level: 6, label: 'Balanced', hint: 'Recommended' }, { level: 9, label: 'Maximum', hint: 'Smaller file' }].map((option) => (
@@ -2081,12 +2081,12 @@ export default function App() {
                 >
                   {pdfCompressBusy
                     ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" />
-                    : <Text style={styles.pdfPageButtonText}>↓ Compress PDF and Save</Text>}
+                    : <Text style={styles.pdfPageButtonText}>{t("↓ Compress PDF and Save")}</Text>}
                 </TouchableOpacity>
                 <Text style={styles.pdfCompressHint}>குறிப்பு: Compression-ல் பக்கங்கள் image-ஆக மாற்றப்படலாம்; text select/search செய்ய முடியாமல் போகலாம். சேமிப்பதற்கு முன் தரத்தைச் சரிபார்க்கவும்.</Text>
               </View>
               <View style={styles.pdfExtractPanel}>
-                <Text style={styles.pdfExtractTitle}>REORDER PDF PAGES</Text>
+                <Text style={styles.pdfExtractTitle}>{t("REORDER PDF PAGES")}</Text>
                 <Text style={styles.pdfExtractHint}>புதிய வரிசையில் எல்லா பக்க எண்களையும் கமாவால் பிரித்து எழுதுங்கள். உதா: 3,1,2.</Text>
                 <TextInput
                   style={styles.pdfPageInput}
@@ -2103,11 +2103,11 @@ export default function App() {
                   onPress={reorderPdfPages}
                   disabled={pdfExportBusy || !pdfTotalPages}
                 >
-                  {pdfExportBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>↕ Reorder Pages and Save</Text>}
+                  {pdfExportBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("↕ Reorder Pages and Save")}</Text>}
                 </TouchableOpacity>
               </View>
               <View style={styles.pdfExtractPanel}>
-                <Text style={styles.pdfExtractTitle}>PASSWORD PROTECT PDF</Text>
+                <Text style={styles.pdfExtractTitle}>{t("PASSWORD PROTECT PDF")}</Text>
                 <Text style={styles.pdfExtractHint}>{Platform.OS === 'ios' ? 'புதிய PDF-க்கு திறக்கும் password அமைக்கவும் (குறைந்தது 8 எழுத்துகள்).' : 'குறிப்பு: இந்த native library-யில் password உடன் சேமித்தல் iOS-ல் மட்டுமே ஆதரிக்கப்படுகிறது; Android-ல் கிடைக்காது.'}</Text>
                 <TextInput
                   style={styles.pdfPageInput}
@@ -2125,11 +2125,11 @@ export default function App() {
                   onPress={protectPdfWithPassword}
                   disabled={pdfPasswordBusy || !pdfTotalPages || Platform.OS !== 'ios'}
                 >
-                  {pdfPasswordBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>🔒 Protect PDF and Save</Text>}
+                  {pdfPasswordBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("🔒 Protect PDF and Save")}</Text>}
                 </TouchableOpacity>
               </View>
               <View style={styles.pdfExtractPanel}>
-                <Text style={styles.pdfExtractTitle}>PDF WATERMARK & PAGE NUMBERS</Text>
+                <Text style={styles.pdfExtractTitle}>{t("PDF WATERMARK & PAGE NUMBERS")}</Text>
                 <Text style={styles.pdfExtractHint}>ஒவ்வொரு பக்கத்திலும் சேர்க்க வேண்டிய Watermark text (விருப்பம்).</Text>
                 <TextInput
                   style={styles.pdfPageInput}
@@ -2153,12 +2153,12 @@ export default function App() {
                   onPress={addPdfWatermarkAndPageNumbers}
                   disabled={pdfMarkBusy || !pdfTotalPages}
                 >
-                  {pdfMarkBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>✦ Add Watermark / Page Numbers and Save</Text>}
+                  {pdfMarkBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✦ Add Watermark / Page Numbers and Save")}</Text>}
                 </TouchableOpacity>
                 <Text style={styles.pdfExtractHint}>குறிப்பு: இவை PDF annotations ஆகச் சேர்க்கப்படும்; எல்லா PDF readers-லும் ஒரே மாதிரி காட்டப்படும் என்று உறுதி இல்லை.</Text>
               </View>
               <View style={styles.pdfExtractPanel}>
-                <Text style={styles.pdfExtractTitle}>SEARCH PDF TEXT</Text>
+                <Text style={styles.pdfExtractTitle}>{t("SEARCH PDF TEXT")}</Text>
                 <TextInput
                   style={styles.pdfPageInput}
                   value={pdfSearchTerm}
@@ -2171,7 +2171,7 @@ export default function App() {
                   accessibilityLabel="Search text inside PDF"
                 />
                 <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, (pdfSearchBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={searchPdfText} disabled={pdfSearchBusy || !pdfTotalPages}>
-                  {pdfSearchBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>⌕ Search PDF</Text>}
+                  {pdfSearchBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("⌕ Search PDF")}</Text>}
                 </TouchableOpacity>
                 {pdfSearchResults.slice(0, 30).map((result, index) => (
                   <TouchableOpacity accessibilityRole="button" key={'pdf-search-' + index} style={styles.pdfPageButton} onPress={() => goToPdfPage(result.page + 1)}>
@@ -2180,13 +2180,13 @@ export default function App() {
                 ))}
                 {pdfSearchResults.length ? (
                   <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, pdfAnnotationBusy && styles.pdfPageButtonDisabled]} onPress={highlightPdfSearchResults} disabled={pdfAnnotationBusy}>
-                    {pdfAnnotationBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>✎ Highlight All Search Matches and Save PDF</Text>}
+                    {pdfAnnotationBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✎ Highlight All Search Matches and Save PDF")}</Text>}
                   </TouchableOpacity>
                 ) : null}
                 {pdfSearchResults.length > 30 ? <Text style={styles.pdfExtractHint}>முதல் 30 தேடல் முடிவுகள் மட்டும் காட்டப்படுகின்றன.</Text> : null}
               </View>
               <View style={styles.pdfExtractPanel}>
-                <Text style={styles.pdfExtractTitle}>MY BOOKMARKS</Text>
+                <Text style={styles.pdfExtractTitle}>{t("MY BOOKMARKS")}</Text>
                 <Text style={styles.pdfExtractHint}>தற்போதைய பக்கத்தை bookmark ஆகச் சேமிக்கலாம்.</Text>
                 <TextInput accessibilityLabel={"Text input"}
                   style={styles.pdfPageInput}
@@ -2212,18 +2212,18 @@ export default function App() {
                 ))}
               </View>
               <View style={styles.pdfExtractPanel}>
-                <Text style={styles.pdfExtractTitle}>AUTO-DETECT PDF FORM FIELDS</Text>
+                <Text style={styles.pdfExtractTitle}>{t("AUTO-DETECT PDF FORM FIELDS")}</Text>
                 <Text style={styles.pdfExtractHint}>PDF-ல் ஏற்கெனவே உள்ள fillable fields-ஐ கண்டறிந்து, பெயர் / வகை / தற்போதைய மதிப்பைக் காட்டும். Values சரிபார்த்து புதிய PDF ஆகச் சேமிக்கலாம்.</Text>
                 <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={scanExistingPdfFormFields} disabled={pdfFieldsBusy || !scanFile?.uri}>
-                  {pdfFieldsBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>⌕ Detect Existing Form Fields</Text>}
+                  {pdfFieldsBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("⌕ Detect Existing Form Fields")}</Text>}
                 </TouchableOpacity>
                 {pdfDetectedFields.length > 0 && (
                   <View style={styles.pdfExtractPanel}>
-                    <Text style={styles.pdfExtractTitle}>VOICE FIELD ENTRY</Text>
+                    <Text style={styles.pdfExtractTitle}>{t("VOICE FIELD ENTRY")}</Text>
                     <Text style={styles.pdfExtractHint}>Voice Mode-ஐ தொடங்கி, “Name is Arun” அல்லது “Phone 9876543210” என்று சொல்லுங்கள். ஒவ்வொரு குரல் மதிப்பும் Confirm செய்த பிறகே சேர்க்கப்படும்.</Text>
                     {!listeningEnabled ? (
                       <TouchableOpacity accessibilityRole="button" style={styles.pdfSaveButton} onPress={startListening} disabled={pdfFieldsBusy}>
-                        <Text style={styles.pdfPageButtonText}>🎙 Start Voice Mode</Text>
+                        <Text style={styles.pdfPageButtonText}>{t("🎙 Start Voice Mode")}</Text>
                       </TouchableOpacity>
                     ) : (
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -2238,16 +2238,16 @@ export default function App() {
                     {listeningEnabled && <Text style={styles.pdfExtractHint}>{listeningPaused ? 'Voice Mode paused' : 'Listening is active • Field name + value சொல்லுங்கள்.'}</Text>}
                     {pendingPdfVoiceField?.matched && (
                       <View style={styles.pdfExtractPanel}>
-                        <Text style={styles.pdfExtractTitle}>REVIEW VOICE VALUE</Text>
+                        <Text style={styles.pdfExtractTitle}>{t("REVIEW VOICE VALUE")}</Text>
                         <Text style={styles.pdfExtractHint}>Field: {pendingPdfVoiceField.fieldName}</Text>
                         <Text style={styles.pdfExtractHint}>Recognized value: {pendingPdfVoiceField.value}</Text>
                         {pendingPdfVoiceField.error ? <Text style={styles.pdfExtractHint}>{pendingPdfVoiceField.error}</Text> : null}
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                           <TouchableOpacity accessibilityRole="button" disabled={pendingPdfVoiceField.valid === false} style={[styles.pdfSaveButton, pendingPdfVoiceField.valid === false && styles.pdfPageButtonDisabled]} onPress={confirmPdfVoiceSuggestion}>
-                            <Text style={styles.pdfPageButtonText}>✓ Confirm Value</Text>
+                            <Text style={styles.pdfPageButtonText}>{t("✓ Confirm Value")}</Text>
                           </TouchableOpacity>
                           <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={() => setPendingPdfVoiceField(null)}>
-                            <Text style={styles.pdfPageButtonText}>Discard</Text>
+                            <Text style={styles.pdfPageButtonText}>{t("Discard")}</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -2271,13 +2271,13 @@ export default function App() {
                     })}
                     <Text style={styles.pdfExtractHint}>Checkbox: true/false. Radio மற்றும் list fields: காட்டப்பட்ட option-ஐ அப்படியே உள்ளிடுங்கள். Save செய்வதற்கு முன் values சரிபார்க்கவும்.</Text>
                     <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, pdfFieldsBusy && styles.pdfPageButtonDisabled]} onPress={saveDetectedPdfFormFields} disabled={pdfFieldsBusy}>
-                      {pdfFieldsBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>✓ Apply Reviewed Values & Save New PDF</Text>}
+                      {pdfFieldsBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("✓ Apply Reviewed Values & Save New PDF")}</Text>}
                     </TouchableOpacity>
                   </View>
                 )}
               </View>
               <View style={styles.pdfExtractPanel}>
-                <Text style={styles.pdfExtractTitle}>PDF FORM FILL & SIGN</Text>
+                <Text style={styles.pdfExtractTitle}>{t("PDF FORM FILL & SIGN")}</Text>
                 <Text style={styles.pdfExtractHint}>தற்போதைய பக்கத்தில் பல தகவல்களைச் சேர்த்து புதிய PDF உருவாக்கலாம். ஒவ்வொரு field-க்கும் Label மற்றும் Value கொடுங்கள்.</Text>
                 {pdfFormFields.map((field, index) => (
                   <View key={field.id} style={styles.pdfExtractPanel}>
@@ -2301,12 +2301,12 @@ export default function App() {
                       editable={!pdfFillBusy}
                     />
                     <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={() => removePdfFormFieldRow(field.id)} disabled={pdfFillBusy}>
-                      <Text style={styles.pdfPageButtonText}>− Remove Field</Text>
+                      <Text style={styles.pdfPageButtonText}>{t("− Remove Field")}</Text>
                     </TouchableOpacity>
                   </View>
                 ))}
                 <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={addPdfFormFieldRow} disabled={pdfFillBusy || pdfFormFields.length >= 12}>
-                  <Text style={styles.pdfPageButtonText}>＋ Add Another Field (up to 12)</Text>
+                  <Text style={styles.pdfPageButtonText}>{t("＋ Add Another Field (up to 12)")}</Text>
                 </TouchableOpacity>
                 <TextInput accessibilityLabel={"Type your name as signature (optional)"}
                   style={styles.pdfPageInput}
@@ -2319,11 +2319,11 @@ export default function App() {
                 />
                 <Text style={styles.pdfExtractHint}>இது typed signature annotation மட்டுமே; certificate-based cryptographic அல்லது சட்டப்பூர்வ e-signature அல்ல. Text fields பக்கத்தின் மேல் பகுதியில் வரிசையாக சேர்க்கப்படும்; PDF form boxes-ஐ தானாகக் கண்டறியாது.</Text>
                 <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, (pdfFillBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={addPdfFormTextAndSignature} disabled={pdfFillBusy || !pdfTotalPages}>
-                  {pdfFillBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>＋ Add Fields to Current Page & Save New PDF</Text>}
+                  {pdfFillBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("＋ Add Fields to Current Page & Save New PDF")}</Text>}
                 </TouchableOpacity>
               </View>
               <View style={styles.pdfExtractPanel}>
-                <Text style={styles.pdfExtractTitle}>PDF NOTES</Text>
+                <Text style={styles.pdfExtractTitle}>{t("PDF NOTES")}</Text>
                 <Text style={styles.pdfExtractHint}>இந்த PDF-க்கான தனிப்பட்ட குறிப்பை தற்போதைய பக்கத்துடன் சேமிக்கலாம். Notes app-ல் மட்டும் இருக்கும்; PDF-க்குள் சேராது.</Text>
                 <TextInput accessibilityLabel={"இந்தப் பக்கத்தைப் பற்றிய குறிப்பு..."}
                   style={[styles.pdfPageInput, { minHeight: 90, textAlignVertical: 'top' }]}
@@ -2345,14 +2345,14 @@ export default function App() {
                       <Text style={styles.pdfExtractHint}>{note.text}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button" style={styles.pdfPageButton} onPress={() => removePdfNote(note.id)}>
-                      <Text style={styles.pdfPageButtonText}>Delete Note</Text>
+                      <Text style={styles.pdfPageButtonText}>{t("Delete Note")}</Text>
                     </TouchableOpacity>
                   </View>
                 ))}
               </View>
                 {pdfOutline.length ? (
                   <>
-                    <Text style={styles.pdfExtractTitle}>PDF DOCUMENT OUTLINE</Text>
+                    <Text style={styles.pdfExtractTitle}>{t("PDF DOCUMENT OUTLINE")}</Text>
                     {pdfOutline.slice(0, 30).map((item, index) => (
                       <TouchableOpacity accessibilityRole="button" key={'pdf-outline-' + index} style={styles.pdfPageButton} onPress={() => goToPdfPage(item.page + 1)}>
                         <Text style={styles.pdfPageButtonText}>{'  '.repeat(Math.min(item.level || 0, 4))}{item.title} · Page {item.page + 1}</Text>
@@ -2366,7 +2366,7 @@ export default function App() {
           <Text style={styles.status}>{scanNotice}</Text>
           {documentText ? (
             <View style={styles.transcriptCard}>
-              <Text style={styles.transcriptTitle}>DOCUMENT CONTENT · REVIEW REQUIRED</Text>
+              <Text style={styles.transcriptTitle}>{t("DOCUMENT CONTENT · REVIEW REQUIRED")}</Text>
               <TextInput accessibilityLabel={"Document text"}
                 style={[styles.input, styles.ocrTextInput]}
                 value={documentText}
@@ -2380,10 +2380,10 @@ export default function App() {
                 <Text style={styles.primaryButtonText}>{t('Use Text in Form Assistant')}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={shareDocumentText}>
-                <Text style={styles.documentReadButtonText}>↗ Share Reviewed Text</Text>
+                <Text style={styles.documentReadButtonText}>{t("↗ Share Reviewed Text")}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={exportDocumentTextAsTxt}>
-                <Text style={styles.documentReadButtonText}>↓ Export Reviewed Preview as TXT</Text>
+                <Text style={styles.documentReadButtonText}>{t("↓ Export Reviewed Preview as TXT")}</Text>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -2411,7 +2411,7 @@ export default function App() {
           ) : null}
           {ocrText ? (
             <View style={styles.transcriptCard}>
-              <Text style={styles.transcriptTitle}>OCR Result · Review Required</Text>
+              <Text style={styles.transcriptTitle}>{t("OCR Result · Review Required")}</Text>
               <TextInput accessibilityLabel={"Detected text"}
                 style={[styles.input, styles.ocrTextInput]}
                 value={ocrText}
