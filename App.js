@@ -2606,11 +2606,11 @@ export default function App() {
         return;
       }
       Alert.alert(
-        'மதிப்பை நிரப்பவா?',
-        'Android Recent Apps திறக்கும். அங்கே நீங்கள் அதே App-ஐத் தேர்ந்தெடுத்தால், அதே அடையாளமுள்ள field இன்னும் தேர்ந்தெடுக்கப்பட்டிருந்தால் மட்டும் இந்த உரை நிரப்பப்படும். ஏற்கனவே உள்ள field text மாற்றப்படலாம். Form submit செய்யப்படாது.',
+        t('மதிப்பை நிரப்பவா?'),
+        t('Android Recent Apps திறக்கும். அங்கே நீங்கள் அதே App-ஐத் தேர்ந்தெடுத்தால், அதே அடையாளமுள்ள field இன்னும் தேர்ந்தெடுக்கப்பட்டிருந்தால் மட்டும் இந்த உரை நிரப்பப்படும். ஏற்கனவே உள்ள field text மாற்றப்படலாம். Form submit செய்யப்படாது.'),
         [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Confirm & Open Recent Apps', onPress: async () => {
+          { text: t('Cancel'), style: 'cancel' },
+          { text: t('Confirm & Open Recent Apps'), onPress: async () => {
             if (screen !== 'crossApp' || externalInsertBusy) return;
             setExternalInsertBusy(true);
             try {
