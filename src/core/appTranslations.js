@@ -476,6 +476,14 @@ const TEXT = {
   "Gallery திறக்கவில்லை": { ta: "Gallery திறக்கவில்லை", en: "Could not open Gallery", hi: "Gallery नहीं खुल सकी" },
   "கோப்பைத் திறக்க முடியவில்லை": { ta: "கோப்பைத் திறக்க முடியவில்லை", en: "Could not open the file", hi: "फ़ाइल नहीं खुल सकी" },
   "மீண்டும் முயற்சிக்கவும்.": { ta: "மீண்டும் முயற்சிக்கவும்.", en: "Please try again.", hi: "फिर से कोशिश करें।" },
+
+  'PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.': { ta: 'PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.', en: 'The PDF page count has changed. Reopen the preview.', hi: 'PDF के पृष्ठों की संख्या बदल गई है। Preview फिर से खोलें।' },
+  'PDF இரண்டு கோப்புகளாக பிரிக்கப்பட்டது. Selected: ': { ta: 'PDF இரண்டு கோப்புகளாக பிரிக்கப்பட்டது. Selected: ', en: 'The PDF was split into two files. Selected: ', hi: 'PDF को दो फ़ाइलों में बाँटा गया। चुने गए पृष्ठ: ' },
+  'Password பாதுகாப்பு PDF உருவாக்க முடியவில்லை: ': { ta: 'Password பாதுகாப்பு PDF உருவாக்க முடியவில்லை: ', en: 'Could not create the password-protected PDF: ', hi: 'पासवर्ड-सुरक्षित PDF नहीं बना सके: ' },
+  'இந்த Development Build-ல் PDF Compression native module கிடைக்கவில்லை.': { ta: 'இந்த Development Build-ல் PDF Compression native module கிடைக்கவில்லை.', en: 'The PDF compression native module is unavailable in this development build.', hi: 'इस Development Build में PDF compression native module उपलब्ध नहीं है।' },
+  'Scanned PDF OCR · Page ': { ta: 'Scanned PDF OCR · பக்கம் ', en: 'Scanned PDF OCR · Page ', hi: 'स्कैन किए गए PDF का OCR · पृष्ठ ' },
+  'Field suggestion(s) கிடைத்தன.': { ta: 'Field suggestion(s) கிடைத்தன.', en: 'field suggestion(s) found.', hi: 'फ़ील्ड सुझाव मिले।' },
+  'Accessibility service பதிலளிக்கவில்லை. Permission மற்றும் Service இணைப்பைச் சரிபார்த்து புதிய Field-ஐத் தேர்ந்தெடுக்கவும்.': { ta: 'Accessibility service பதிலளிக்கவில்லை. Permission மற்றும் Service இணைப்பைச் சரிபார்த்து புதிய Field-ஐத் தேர்ந்தெடுக்கவும்.', en: 'The accessibility service did not respond. Check its permission and connection, then select the field again.', hi: 'Accessibility service ने जवाब नहीं दिया। इसकी अनुमति और कनेक्शन जाँचें, फिर फ़ील्ड दोबारा चुनें।' },
 };
 
 export function translateAppText(value, language = 'ta') {
