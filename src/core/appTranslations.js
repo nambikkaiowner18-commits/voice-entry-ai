@@ -5,6 +5,7 @@ export const APP_LANGUAGES = Object.freeze([
 ]);
 
 const TEXT = {
+  'உதா: பெயர் அருண் / Name Arun': { ta: 'உதா: பெயர் அருண் / Name Arun', en: 'Example: Name Arun', hi: 'उदाहरण: नाम अरुण' },
   'APP_LANGUAGE': { ta: 'APP மொழி', en: 'APP LANGUAGE', hi: 'ऐप की भाषा' },
   'VOICE_LANGUAGE': { ta: 'குரல் மொழி', en: 'VOICE LANGUAGE', hi: 'बोलने की भाषा' },
   'தமிழ்': { ta: 'தமிழ்', en: 'Tamil', hi: 'तमिल' },
