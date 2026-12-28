@@ -14,6 +14,8 @@ test('core home and scanner labels translate in all supported languages', () => 
     assert.ok(translateAppText('⌂ Menu', language));
     assert.ok(translateAppText('Press back again to exit', language));
     assert.ok(translateAppText('STEP 1 · ACCESSIBILITY PERMISSION', language));
+    assert.ok(translateAppText('PDF PREVIEW', language));
+    assert.ok(translateAppText('✓ Apply Reviewed Values & Save New PDF', language));
     assert.ok(translateAppText('வணக்கம்!', language));
   }
   assert.equal(translateAppText('Smart Scanner', 'en'), 'Smart Scanner');
