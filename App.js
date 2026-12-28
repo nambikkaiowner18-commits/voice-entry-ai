@@ -2266,7 +2266,7 @@ export default function App() {
                   returnKeyType="search"
                   onSubmitEditing={searchPdfText}
                   editable={!pdfSearchBusy}
-                  accessibilityLabel="Search text inside PDF"
+                  accessibilityLabel={t('Search text inside PDF')}
                 />
                 <TouchableOpacity accessibilityRole="button" style={[styles.pdfSaveButton, (pdfSearchBusy || !pdfTotalPages) && styles.pdfPageButtonDisabled]} onPress={searchPdfText} disabled={pdfSearchBusy || !pdfTotalPages}>
                   {pdfSearchBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.pdfPageButtonText}>{t("⌕ Search PDF")}</Text>}
@@ -2668,29 +2668,29 @@ export default function App() {
           </View>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>{t('STEP 2 · FOCUSED FIELD CHECK')}</Text>
-            <Text style={styles.status}>வேறு App-ல் ஒரு சாதாரண text field-ஐத் தேர்ந்தெடுத்து Voice Entry AI-க்கு திரும்பி கீழே Check அழுத்துங்கள். சமீபத்திய field-ன் label metadata மட்டும் காட்டப்படும்; உள்ளே உள்ள text/value படிக்கப்படாது.</Text>
+            <Text style={styles.status}>{t('வேறு App-ல் ஒரு சாதாரண text field-ஐத் தேர்ந்தெடுத்து Voice Entry AI-க்கு திரும்பி கீழே Check அழுத்துங்கள். சமீபத்திய field-ன் label metadata மட்டும் காட்டப்படும்; உள்ளே உள்ள text/value படிக்கப்படாது.')}</Text>
             <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={handleCheckFocusedField} disabled={focusedFieldCheckBusy}>
               <Text style={styles.documentReadButtonText}>{focusedFieldCheckBusy ? 'Checking...' : '⌕ ' + t('Check Last Focused Field')}</Text>
             </TouchableOpacity>
             {focusedExternalField ? (
               <View style={styles.transcriptCard}>
-                <Text style={styles.status}>✓ Field metadata கிடைத்தது</Text>
-                <Text style={styles.status}>Hint: {focusedExternalField.hint || 'கிடைக்கவில்லை'}</Text>
-                <Text style={styles.status}>View ID: {focusedExternalField.viewId || 'கிடைக்கவில்லை'}</Text>
-                <Text style={styles.status}>Field வகை: {focusedExternalField.inputKind || 'அடையாளம் இல்லை'}</Text>
-                <Text style={styles.status}>UI Type: {focusedExternalField.className || 'கிடைக்கவில்லை'}</Text>
-                <Text style={styles.status}>App ID: {focusedExternalField.appPackage || 'கிடைக்கவில்லை'}</Text>
-                {!focusedExternalField.viewId ? <Text style={styles.status}>இந்த App நிலையான Field ID தரவில்லை. Hint/வகை மட்டும் வைத்து நிரப்புவது பாதுகாப்பானதல்ல.</Text> : null}
+                <Text style={styles.status}>{t('✓ Field metadata கிடைத்தது')}</Text>
+                <Text style={styles.status}>{t('Hint:')} {focusedExternalField.hint || t('கிடைக்கவில்லை')}</Text>
+                <Text style={styles.status}>{t('View ID:')} {focusedExternalField.viewId || t('கிடைக்கவில்லை')}</Text>
+                <Text style={styles.status}>{t('Field வகை:')} {focusedExternalField.inputKind || t('அடையாளம் இல்லை')}</Text>
+                <Text style={styles.status}>{t('UI Type:')} {focusedExternalField.className || t('கிடைக்கவில்லை')}</Text>
+                <Text style={styles.status}>{t('App ID:')} {focusedExternalField.appPackage || t('கிடைக்கவில்லை')}</Text>
+                {!focusedExternalField.viewId ? <Text style={styles.status}>{t('இந்த App நிலையான Field ID தரவில்லை. Hint/வகை மட்டும் வைத்து நிரப்புவது பாதுகாப்பானதல்ல.')}</Text> : null}
               </View>
             ) : (
-              <Text style={styles.status}>இன்னும் field தகவல் இல்லை. சாதாரண editable field ஒன்றைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும். சில Apps இந்த தகவலை வழங்காது.</Text>
+              <Text style={styles.status}>{t('இன்னும் field தகவல் இல்லை. சாதாரண editable field ஒன்றைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும். சில Apps இந்த தகவலை வழங்காது.')}</Text>
             )}
           </View>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>{t('STEP 3 · VOICE VALUE PREVIEW')}</Text>
-            <Text style={styles.status}>Field வகை (text, email, number, phone போன்றது) கிடைத்தால் காட்டப்படும். ஒவ்வொரு App-மும் வேறுபட்ட metadata தரலாம்; நிலையான View ID இல்லாத field-ஐ பாதுகாப்பாக நிரப்ப முடியாது. உறுதிப்படுத்திய பிறகும் அதே App + அதே Field பொருந்தினால் மட்டுமே நிரப்ப முயற்சிக்கும்.</Text>
-            <Text style={styles.status}>பயன்படுத்தும் முறை: வெளி App-ல் field தேர்வு → இங்கே திரும்பி Check → இங்கேயே Voice மூலம் மதிப்பு சொல்லுங்கள் → Confirm → Recent Apps-ல் அதே App-ஐத் தேர்வு செய்யுங்கள். வேறு App-க்கு மாறியபின் Voice Mode தொடர்ந்து கேட்கும் என்று உறுதி இல்லை; Android சில நேரங்களில் background speech recognition-ஐ நிறுத்தலாம்.</Text>
-            <Text style={styles.transcript}>{pendingExternalValue || 'இன்னும் குரல் மதிப்பு இல்லை'}</Text>
+            <Text style={styles.status}>{t('Field வகை (text, email, number, phone போன்றது) கிடைத்தால் காட்டப்படும். ஒவ்வொரு App-மும் வேறுபட்ட metadata தரலாம்; நிலையான View ID இல்லாத field-ஐ பாதுகாப்பாக நிரப்ப முடியாது. உறுதிப்படுத்திய பிறகும் அதே App + அதே Field பொருந்தினால் மட்டுமே நிரப்ப முயற்சிக்கும்.')}</Text>
+            <Text style={styles.status}>{t('பயன்படுத்தும் முறை: வெளி App-ல் field தேர்வு → இங்கே திரும்பி Check → இங்கேயே Voice மூலம் மதிப்பு சொல்லுங்கள் → Confirm → Recent Apps-ல் அதே App-ஐத் தேர்வு செய்யுங்கள். வேறு App-க்கு மாறியபின் Voice Mode தொடர்ந்து கேட்கும் என்று உறுதி இல்லை; Android சில நேரங்களில் background speech recognition-ஐ நிறுத்தலாம்.')}</Text>
+            <Text style={styles.transcript}>{pendingExternalValue || t('இன்னும் குரல் மதிப்பு இல்லை')}</Text>
             {pendingExternalError ? <Text style={styles.status}>{pendingExternalError}</Text> : null}
             <TouchableOpacity accessibilityRole="button" style={styles.voiceButton} onPress={listeningEnabled ? stopListening : startListening}>
               <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ ' + t('Stop Voice Mode') : '🎤 ' + t('Start Voice Mode')}</Text>
