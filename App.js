@@ -2341,25 +2341,23 @@ export default function App() {
               </TouchableOpacity>
             </View>
           ) : null}
-          {scanImage?.uri ? (
-            <View style={styles.ocrScriptCard}>
-              <Text style={styles.scanFileName}>OCR Script / எழுத்துமுறை</Text>
-              <Text style={styles.scanActionHint}>படத்தில் உள்ள அச்சு எழுத்துக்கு பொருத்தமானதைத் தேர்ந்தெடுக்கவும்.</Text>
-              <View style={styles.ocrScriptOptions}>
-                {OCR_SCRIPT_OPTIONS.map((option) => (
-                  <TouchableOpacity accessibilityRole="button"
-                    key={option.key}
-                    style={[styles.ocrScriptOption, ocrScriptKey === option.key && styles.ocrScriptOptionSelected]}
-                    onPress={() => { setOcrScriptKey(option.key); setOcrText(''); setScanNotice(option.label + ' OCR தேர்ந்தெடுக்கப்பட்டது. மீண்டும் Read OCR அழுத்துங்கள்.'); }}
-                    disabled={ocrBusy}
-                  >
-                    <Text style={[styles.ocrScriptOptionText, ocrScriptKey === option.key && styles.ocrScriptOptionTextSelected]}>{option.label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <Text style={styles.setupNote}>தமிழ்: {OCR_UNSUPPORTED_SCRIPTS.find((option) => option.key === 'TAMIL')?.reason}</Text>
+          <View style={styles.ocrScriptCard}>
+            <Text style={styles.scanFileName}>Photo Text Language / எழுத்துமுறை</Text>
+            <Text style={styles.scanActionHint}>Photo எடுப்பதற்கு முன்பே படத்தில் உள்ள எழுத்தின் மொழியைத் தேர்வு செய்யலாம்.</Text>
+            <View style={styles.ocrScriptOptions}>
+              {OCR_SCRIPT_OPTIONS.map((option) => (
+                <TouchableOpacity accessibilityRole="button"
+                  key={option.key}
+                  style={[styles.ocrScriptOption, ocrScriptKey === option.key && styles.ocrScriptOptionSelected]}
+                  onPress={() => { setOcrScriptKey(option.key); setOcrText(''); setScanNotice(option.label + ' OCR தேர்ந்தெடுக்கப்பட்டது. படம் எடுத்த பிறகு Read OCR அழுத்துங்கள்.'); }}
+                  disabled={ocrBusy}
+                >
+                  <Text style={[styles.ocrScriptOptionText, ocrScriptKey === option.key && styles.ocrScriptOptionTextSelected]}>{option.label}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
-          ) : null}
+            <Text style={styles.setupNote}>தமிழ் OCR: {OCR_UNSUPPORTED_SCRIPTS.find((option) => option.key === 'TAMIL')?.reason} தமிழ் OCR-ஐ சேர்க்க தனி OCR engine தேவை; தவறான Latin வாசிப்பாக காட்டாமல் இப்போது தெளிவாகக் குறிப்பிடுகிறோம்.</Text>
+          </View>
           {scanImage?.uri ? (
             <TouchableOpacity accessibilityRole="button" style={[styles.primaryButton, ocrBusy && styles.disabledButton]} onPress={runImageOcr} disabled={ocrBusy}>
               {ocrBusy ? <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>✨ Read Printed Text (OCR)</Text>}
