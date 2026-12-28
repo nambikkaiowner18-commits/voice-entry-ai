@@ -170,6 +170,13 @@ const TEXT = {
   "APP_LANGUAGE": { ta: "APP மொழி", en: "APP LANGUAGE", hi: "ऐप की भाषा" },
   "உங்கள் பெயர்": { ta: "உங்கள் பெயர்", en: "Your name", hi: "आपका नाम" },
   "Start Continuous Voice": { ta: "தொடர்ச்சியான குரலைத் தொடங்கு", en: "Start Continuous Voice", hi: "लगातार आवाज़ शुरू करें" },
+  "Permission status சரிபார்க்கப்படுகிறது...": { ta: "அனுமதி நிலை சரிபார்க்கப்படுகிறது...", en: "Checking permission status...", hi: "अनुमति की स्थिति जाँची जा रही है..." },
+  "✓ Accessibility அனுமதி Enable செய்யப்பட்டுள்ளது.": { ta: "✓ Accessibility அனுமதி இயக்கப்பட்டுள்ளது.", en: "✓ Accessibility permission is enabled.", hi: "✓ Accessibility अनुमति चालू है।" },
+  "Accessibility அனுமதி இன்னும் Enable செய்யப்படவில்லை.": { ta: "Accessibility அனுமதி இன்னும் இயக்கப்படவில்லை.", en: "Accessibility permission is not enabled yet.", hi: "Accessibility अनुमति अभी चालू नहीं है।" },
+  "✓ Accessibility service தற்போது இயங்குகிறது.": { ta: "✓ Accessibility சேவை தற்போது இயங்குகிறது.", en: "✓ Accessibility service is running.", hi: "✓ Accessibility सेवा चल रही है।" },
+  "Permission ON. Service connection இன்னும் உறுதியாகவில்லை.": { ta: "Permission ON. Service இணைப்பு இன்னும் உறுதியாகவில்லை.", en: "Permission is ON, but the service connection is not confirmed yet.", hi: "अनुमति चालू है, लेकिन सेवा कनेक्शन की पुष्टि नहीं हुई है।" },
+  "Service connect ஆகவில்லை; முதலில் permission Enable செய்யுங்கள்.": { ta: "Service இணைக்கப்படவில்லை; முதலில் permission இயக்குங்கள்.", en: "Service is not connected; enable the permission first.", hi: "सेवा कनेक्ट नहीं है; पहले अनुमति चालू करें।" },
+  "Recent Apps திறக்கிறது. அதே App-ஐத் தேர்ந்தெடுத்தால், அதே field உறுதிப்படுத்தப்பட்டால் மட்டும் நிரப்பப்படும்.": { ta: "Recent Apps திறக்கிறது. அதே App மற்றும் Field உறுதிப்படுத்தப்பட்டால் மட்டுமே நிரப்பப்படும்.", en: "Opening Recent Apps. Text is inserted only if the same app and field are confirmed.", hi: "Recent Apps खुल रहा है। टेक्स्ट तभी भरेगा जब वही ऐप और फ़ील्ड पुष्टि हों।" },
 };
 
 export function translateAppText(value, language = 'ta') {
