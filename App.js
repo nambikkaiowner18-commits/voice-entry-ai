@@ -636,7 +636,7 @@ export default function App() {
       return;
     }
     for (const part of parts) {
-      const match = part.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+      const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
       if (!match) {
         setScanNotice('பக்க எண் வடிவம் சரியில்லை. உதா: 1,3-5');
         return;
@@ -668,7 +668,7 @@ export default function App() {
         ? decodeURIComponent(scanFile.uri.slice(7))
         : scanFile.uri;
       const baseName = (scanFile.name || 'voice-entry-document')
-        .replace(/\\.[^.]+$/, '')
+        .replace(/\.[^.]+$/, '')
         .replace(/[^a-zA-Z0-9_-]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 38) || 'voice-entry-document';
@@ -720,7 +720,7 @@ export default function App() {
       return;
     }
     for (const part of parts) {
-      const match = part.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+      const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
       if (!match) {
         setScanNotice('பக்க எண் வடிவம் சரியில்லை. உதா: 1,3-5');
         return;
@@ -750,7 +750,7 @@ export default function App() {
         ? decodeURIComponent(scanFile.uri.slice(7))
         : scanFile.uri;
       const baseName = (scanFile.name || 'voice-entry-document')
-        .replace(/\\.[^.]+$/, '')
+        .replace(/\.[^.]+$/, '')
         .replace(/[^a-zA-Z0-9_-]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 38) || 'voice-entry-document';
@@ -809,7 +809,7 @@ export default function App() {
     setScanNotice('PDF பக்க வரிசை மாற்றப்படுகிறது...');
     try {
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
-      const baseName = (scanFile.name || 'voice-entry-document').replace(/\\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
+      const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
       const outputName = baseName + '-reordered.pdf';
       const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
       await withPdfDocument(sourcePath, async (pdfDocument) => {
@@ -860,7 +860,7 @@ export default function App() {
     setScanNotice('Password பாதுகாப்புடன் புதிய PDF உருவாக்கப்படுகிறது...');
     try {
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
-      const baseName = (scanFile.name || 'voice-entry-document').replace(/\\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
+      const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
       const outputName = baseName + '-protected.pdf';
       const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
       await withPdfDocument(sourcePath, async (pdfDocument) => {
@@ -901,7 +901,7 @@ export default function App() {
     setScanNotice('PDF-ல் Watermark மற்றும் Page Number சேர்க்கப்படுகிறது...');
     try {
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
-      const baseName = (scanFile.name || 'voice-entry-document').replace(/\\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
+      const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
       const outputName = baseName + '-marked.pdf';
       const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
       await withPdfDocument(sourcePath, async (pdfDocument) => {
@@ -1234,7 +1234,7 @@ export default function App() {
     setScanNotice('தற்போதைய PDF பக்கத்தில் தகவல்கள் சேர்க்கப்படுகின்றன...');
     try {
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
-      const baseName = (scanFile.name || 'voice-entry-document').replace(/\\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
+      const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
       const outputName = baseName + '-filled.pdf';
       const outputPath = decodeURIComponent(FileSystem.cacheDirectory.replace(/^file:\/\//, '')) + Date.now() + '-' + outputName;
       await withPdfDocument(sourcePath, async (pdfDocument) => {
@@ -1698,7 +1698,7 @@ export default function App() {
         throw new Error('Local file storage கிடைக்கவில்லை.');
       }
       const baseName = (scanFile?.name || 'voice-entry-document')
-        .replace(/\\.[^.]+$/, '')
+        .replace(/\.[^.]+$/, '')
         .replace(/[^a-zA-Z0-9_-]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 48) || 'voice-entry-document';
