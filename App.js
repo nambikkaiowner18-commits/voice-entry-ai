@@ -933,7 +933,7 @@ export default function App() {
         await pdfDocument.save(outputPath);
       });
       await PdfFiles.saveToDownloads(outputPath, outputName);
-      setScanNotice('Watermark / Page Number சேர்த்த புதிய PDF Downloads-ல் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை. PDF reader-ல் annotation display ஆதரவு மாறுபடலாம்.');
+      setScanNotice(t('Watermark / Page Number சேர்த்த புதிய PDF Downloads-ல் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை. PDF reader-ல் annotation display ஆதரவு மாறுபடலாம்.'));
     } catch (error) {
       setScanNotice(t('PDF-ல் Watermark சேர்க்க முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     } finally {
@@ -955,7 +955,7 @@ export default function App() {
         allowedMimeTypes: ['application/pdf'],
       });
       if (!fileCheck.valid || !String(selected.name || '').toLowerCase().endsWith('.pdf')) {
-        setScanNotice(fileCheck.valid ? 'PDF கோப்பை மட்டும் தேர்ந்தெடுக்கவும்.' : fileCheck.reason);
+        setScanNotice(fileCheck.valid ? t('PDF கோப்பை மட்டும் தேர்ந்தெடுக்கவும்.') : fileCheck.reason);
         return;
       }
       if (selected.uri === scanFile?.uri) {
@@ -963,9 +963,9 @@ export default function App() {
         return;
       }
       setPdfMergeFile(selected);
-      setScanNotice('இணைக்க வேண்டிய PDF தேர்ந்தெடுக்கப்பட்டது: ' + selected.name);
+      setScanNotice(t('இணைக்க வேண்டிய PDF தேர்ந்தெடுக்கப்பட்டது:') + ' ' + selected.name);
     } catch (error) {
-      setScanNotice('இரண்டாவது PDF தேர்வு செய்ய முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('இரண்டாவது PDF தேர்வு செய்ய முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     }
   };
 
@@ -1002,11 +1002,11 @@ export default function App() {
       const pdfLibrary = getPdfLibrary();
       const mergedPath = await pdfLibrary.mergePDFs([firstPath, secondPath], outputPath);
       await PdfFiles.saveToDownloads(mergedPath || outputPath, outputName);
-      setScanNotice('PDF கோப்புகள் வெற்றிகரமாக இணைக்கப்பட்டன. ' + scanFile.name + ' + ' + pdfMergeFile.name + '. Downloads folder-ல் பார்க்கவும்.');
+      setScanNotice(t('PDF கோப்புகள் வெற்றிகரமாக இணைக்கப்பட்டன.') + ' ' + scanFile.name + ' + ' + pdfMergeFile.name + '. ' + t('Downloads folder-ல் பார்க்கவும்.'));
       setPdfPreviewOpen(false);
       setPdfMergeFile(null);
     } catch (error) {
-      setScanNotice('PDF இணைக்க முடியவில்லை: ' + (error.message || 'கோப்புகள் பாதுகாப்பான PDF-களா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('PDF இணைக்க முடியவில்லை:') + ' ' + (error.message || t('கோப்புகள் பாதுகாப்பான PDF-களா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.')));
     } finally {
       pdfExportLockRef.current = false;
       setPdfMergeBusy(false);
@@ -1048,9 +1048,9 @@ export default function App() {
       await pdfLibrary.compressPDF(inputPath, outputPath, pdfCompressLevel);
       await PdfFiles.saveToDownloads(outputPath, outputName);
       const qualityLabel = pdfCompressLevel === 3 ? 'Light' : pdfCompressLevel === 6 ? 'Balanced' : 'Maximum';
-      setScanNotice('Compressed PDF சேமிக்கப்பட்டது (' + qualityLabel + '). Original PDF மாற்றப்படவில்லை. Downloads folder-ல் பார்க்கவும். சில PDF-களில் அளவு குறைவு குறைவாக இருக்கலாம்.');
+      setScanNotice(t('Compressed PDF சேமிக்கப்பட்டது (') + qualityLabel + t('). Original PDF மாற்றப்படவில்லை. Downloads folder-ல் பார்க்கவும். சில PDF-களில் அளவு குறைவு குறைவாக இருக்கலாம்.'));
     } catch (error) {
-      setScanNotice('PDF அளவைக் குறைக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('PDF அளவைக் குறைக்க முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     } finally {
       pdfExportLockRef.current = false;
       setPdfCompressBusy(false);
@@ -1113,7 +1113,7 @@ export default function App() {
       await AsyncStorage.setItem(await getPdfAnnotationStorageKey('notes'), JSON.stringify(next));
       setPdfNotes(next);
       setPdfNoteText('');
-      setScanNotice('Page ' + pdfCurrentPage + ' குறிப்பு சேமிக்கப்பட்டது.');
+      setScanNotice('Page ' + pdfCurrentPage + ' ' + t('Page குறிப்பு சேமிக்கப்பட்டது.'));
     } catch (error) {
       setScanNotice(t('குறிப்பைச் சேமிக்க முடியவில்லை.'));
     }
@@ -1160,7 +1160,7 @@ export default function App() {
         ? detected.length + ' Form Fields கண்டறியப்பட்டன. மதிப்புகளைச் சரிபார்த்து நிரப்புங்கள்.'
         : 'இந்த PDF-ல் fillable AcroForm fields கிடைக்கவில்லை. இது scan/image PDF அல்லது சாதாரண PDF ஆக இருக்கலாம்.');
     } catch (error) {
-      setScanNotice('PDF Form Fields கண்டறிய முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('PDF Form Fields கண்டறிய முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     } finally {
       pdfExportLockRef.current = false;
       setPdfFieldsBusy(false);
@@ -1170,14 +1170,14 @@ export default function App() {
   const confirmPdfVoiceSuggestion = () => {
     if (!pendingPdfVoiceField?.matched) return;
     if (pendingPdfVoiceField.valid === false) {
-      setScanNotice(pendingPdfVoiceField.error || 'இந்த மதிப்பைச் சரிபார்த்து மீண்டும் சொல்லுங்கள்.');
+      setScanNotice(pendingPdfVoiceField.error || t('இந்த மதிப்பைச் சரிபார்த்து மீண்டும் சொல்லுங்கள்.'));
       return;
     }
     setPdfDetectedValues((current) => ({
       ...current,
       [pendingPdfVoiceField.fieldName]: pendingPdfVoiceField.value,
     }));
-    setScanNotice(pendingPdfVoiceField.fieldName + ' மதிப்பு சேர்க்கப்பட்டது. PDF-ஐ சேமிப்பதற்கு முன் எல்லா values-யும் சரிபார்க்கவும்.');
+    setScanNotice(pendingPdfVoiceField.fieldName + ' ' + t('மதிப்பு சேர்க்கப்பட்டது. PDF-ஐ சேமிப்பதற்கு முன் எல்லா values-யும் சரிபார்க்கவும்.'));
     setPendingPdfVoiceField(null);
   };
 
@@ -1227,7 +1227,7 @@ export default function App() {
       await PdfFiles.saveToDownloads(outputPath, outputName);
       setScanNotice(Object.keys(values).length + ' PDF Form Fields நிரப்பப்பட்டு புதிய PDF Downloads-ல் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை.');
     } catch (error) {
-      setScanNotice('PDF Form Fields சேமிக்க முடியவில்லை: ' + (error.message || 'மதிப்புகளைச் சரிபார்க்கவும்.'));
+      setScanNotice(t('PDF Form Fields சேமிக்க முடியவில்லை:') + ' ' + (error.message || t('மதிப்புகளைச் சரிபார்க்கவும்.')));
     } finally {
       pdfExportLockRef.current = false;
       setPdfFieldsBusy(false);
@@ -1269,7 +1269,7 @@ export default function App() {
       return;
     }
     if (fields.some((field) => field.label.length > 60 || field.value.length > 300) || signature.length > 100) {
-      setScanNotice('Field label 60, value 300, signature 100 எழுத்துகளுக்குள் இருக்க வேண்டும்.');
+      setScanNotice(t('Field label 60, value 300, signature 100 எழுத்துகளுக்குள் இருக்க வேண்டும்.'));
       return;
     }
     if (pdfExportLockRef.current) {
@@ -1326,7 +1326,7 @@ export default function App() {
       setPdfFormFields([{ id: 'field-' + Date.now(), label: '', value: '' }]);
       setPdfTypedSignature('');
     } catch (error) {
-      setScanNotice('PDF-ல் தகவல் சேர்க்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('PDF-ல் தகவல் சேர்க்க முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     } finally {
       pdfExportLockRef.current = false;
       setPdfFillBusy(false);
@@ -1368,7 +1368,7 @@ export default function App() {
       await PdfFiles.saveToDownloads(outputPath, outputName);
       setScanNotice(applied + ' இடங்களில் highlight செய்த புதிய PDF Downloads-ல் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை.');
     } catch (error) {
-      setScanNotice('PDF highlight செய்ய முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('PDF highlight செய்ய முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     } finally {
       pdfExportLockRef.current = false;
       setPdfAnnotationBusy(false);
@@ -1420,7 +1420,7 @@ export default function App() {
       setPdfSearchResults(results || []);
       setScanNotice(results?.length ? results.length + ' இடங்கள் கிடைத்தன.' : t('இந்த வார்த்தை PDF-ல் கிடைக்கவில்லை. Scanned PDF என்றால் OCR text தேவைப்படலாம்.'));
     } catch (error) {
-      setScanNotice('PDF-ல் தேட முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('PDF-ல் தேட முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     } finally {
       pdfExportLockRef.current = false;
       setPdfSearchBusy(false);
@@ -1440,7 +1440,7 @@ export default function App() {
       await AsyncStorage.setItem(await getPdfAnnotationStorageKey('bookmarks'), JSON.stringify(next));
       setPdfBookmarks(next);
       setPdfBookmarkTitle('');
-      setScanNotice('Page ' + pdfCurrentPage + ' bookmark சேமிக்கப்பட்டது.');
+      setScanNotice('Page ' + pdfCurrentPage + ' ' + t('PDF bookmark சேமிக்கப்பட்டது.'));
     } catch (error) {
       setScanNotice(t('Bookmark சேமிக்க முடியவில்லை. Storage அனுமதியைச் சரிபார்க்கவும்.'));
     }
@@ -1704,7 +1704,7 @@ export default function App() {
         }
       }
     } catch (error) {
-      setScanNotice('கோப்பை வாசிக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('கோப்பை வாசிக்க முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     } finally {
       documentReadLockRef.current = false;
       setDocumentBusy(false);
@@ -1747,7 +1747,7 @@ export default function App() {
           'கீழே உள்ள உரையைச் சரிபார்க்கவும்.'
         : 'எழுத்துகள் தெளிவாகக் கிடைக்கவில்லை. வெளிச்சம் அதிகமாக வைத்து மீண்டும் படம் எடுக்கவும்.');
     } catch (error) {
-      setScanNotice('OCR இயக்க முடியவில்லை. புதிய Development Build தேவைப்படலாம். ' + (error.message || ''));
+      setScanNotice(t('OCR இயக்க முடியவில்லை. புதிய Development Build தேவைப்படலாம்.') + ' ' + (error.message || ''));
     } finally {
       imageOcrLockRef.current = false;
       setOcrBusy(false);
@@ -1784,7 +1784,7 @@ export default function App() {
       });
       setScanNotice(t('சரிபார்த்த உரைக்கான TXT கோப்பு தயார். Share menu-ல் சேமிக்க அல்லது அனுப்பலாம்.'));
     } catch (error) {
-      setScanNotice('TXT கோப்பை உருவாக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('TXT கோப்பை உருவாக்க முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     }
   };
 
@@ -1800,7 +1800,7 @@ export default function App() {
         message: content,
       });
     } catch (error) {
-      setScanNotice('உரையைப் பகிர முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('உரையைப் பகிர முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     }
   };
 
