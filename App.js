@@ -620,25 +620,25 @@ export default function App() {
     setScanFile(null);
     setOcrText('');
     setDocumentText('');
-    setScanNotice('படம் எடுக்கவும் அல்லது Gallery-யிலிருந்து தேர்ந்தெடுக்கவும்.');
+    setScanNotice(t('படம் எடுக்கவும் அல்லது Gallery-யிலிருந்து தேர்ந்தெடுக்கவும்.'));
     setScreen('scan');
   };
 
   const splitSelectedPdfPages = async () => {
     if (!scanFile?.uri || !pdfTotalPages) {
-      setScanNotice('PDF முழுமையாக load ஆன பிறகு பக்கங்களைத் தேர்ந்தெடுக்கவும்.');
+      setScanNotice(t('PDF முழுமையாக load ஆன பிறகு பக்கங்களைத் தேர்ந்தெடுக்கவும்.'));
       return;
     }
     const requestedPages = new Set();
     const parts = String(pdfPageSelection || '').split(',').map((part) => part.trim()).filter(Boolean);
     if (!parts.length) {
-      setScanNotice('பிரிக்க வேண்டிய பக்க எண்களை உள்ளிடுங்கள். உதா: 1,3-5');
+      setScanNotice(t('பிரிக்க வேண்டிய பக்க எண்களை உள்ளிடுங்கள். உதா: 1,3-5'));
       return;
     }
     for (const part of parts) {
       const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
       if (!match) {
-        setScanNotice('பக்க எண் வடிவம் சரியில்லை. உதா: 1,3-5');
+        setScanNotice(t('பக்க எண் வடிவம் சரியில்லை. உதா: 1,3-5'));
         return;
       }
       const first = Number(match[1]);
@@ -656,12 +656,12 @@ export default function App() {
       return;
     }
     if (pdfExportLockRef.current) {
-      setScanNotice('மற்றொரு PDF page operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      setScanNotice(t('மற்றொரு PDF page operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.'));
       return;
     }
     pdfExportLockRef.current = true;
     setPdfExportBusy(true);
-    setScanNotice('தேர்ந்தெடுத்த பக்கங்களையும் மீதமுள்ள பக்கங்களையும் இரண்டு PDF-ஆக பிரிக்கிறது...');
+    setScanNotice(t('தேர்ந்தெடுத்த பக்கங்களையும் மீதமுள்ள பக்கங்களையும் இரண்டு PDF-ஆக பிரிக்கிறது...'));
     try {
       if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://')
@@ -710,7 +710,7 @@ export default function App() {
 
   const editSelectedPdfPages = async (mode) => {
     if (!scanFile?.uri || !pdfTotalPages) {
-      setScanNotice('PDF Preview முழுமையாக load ஆன பிறகு பக்கங்களைத் தேர்ந்தெடுக்கவும்.');
+      setScanNotice(t('PDF Preview முழுமையாக load ஆன பிறகு பக்கங்களைத் தேர்ந்தெடுக்கவும்.'));
       return;
     }
     const pages = new Set();
@@ -734,7 +734,7 @@ export default function App() {
       for (let page = first; page <= last; page += 1) pages.add(page - 1);
     }
     if (mode === 'delete' && pages.size >= pdfTotalPages) {
-      setScanNotice('குறைந்தது ஒரு பக்கமாவது PDF-ல் இருக்க வேண்டும். எல்லா பக்கங்களையும் நீக்க முடியாது.');
+      setScanNotice(t('குறைந்தது ஒரு பக்கமாவது PDF-ல் இருக்க வேண்டும். எல்லா பக்கங்களையும் நீக்க முடியாது.'));
       return;
     }
     if (pdfExportLockRef.current) {
@@ -792,7 +792,7 @@ export default function App() {
 
   const reorderPdfPages = async () => {
     if (!scanFile?.uri || !pdfTotalPages) {
-      setScanNotice('PDF Preview முழுமையாக load ஆன பிறகு பக்க வரிசையை மாற்றவும்.');
+      setScanNotice(t('PDF Preview முழுமையாக load ஆன பிறகு பக்க வரிசையை மாற்றவும்.'));
       return;
     }
     const order = String(pdfPageOrder || '').split(',').map((value) => Number(value.trim()));
@@ -806,7 +806,7 @@ export default function App() {
     }
     pdfExportLockRef.current = true;
     setPdfExportBusy(true);
-    setScanNotice('PDF பக்க வரிசை மாற்றப்படுகிறது...');
+    setScanNotice(t('PDF பக்க வரிசை மாற்றப்படுகிறது...'));
     try {
       if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
@@ -829,7 +829,7 @@ export default function App() {
         await pdfDocument.save(outputPath);
       });
       await PdfFiles.saveToDownloads(outputPath, outputName);
-      setScanNotice('புதிய PDF பக்க வரிசையுடன் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை.');
+      setScanNotice(t('புதிய PDF பக்க வரிசையுடன் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை.'));
       setPdfPreviewOpen(false);
     } catch (error) {
       setScanNotice('PDF பக்க வரிசையை மாற்ற முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
@@ -841,7 +841,7 @@ export default function App() {
 
   const protectPdfWithPassword = async () => {
     if (Platform.OS !== 'ios') {
-      setScanNotice('இந்த PDF library-யில் password உடன் சேமித்தல் iOS-ல் மட்டுமே ஆதரிக்கப்படுகிறது. Android-ல் இந்த வசதி இன்னும் கிடைக்கவில்லை.');
+      setScanNotice(t('இந்த PDF library-யில் password உடன் சேமித்தல் iOS-ல் மட்டுமே ஆதரிக்கப்படுகிறது. Android-ல் இந்த வசதி இன்னும் கிடைக்கவில்லை.'));
       return;
     }
     if (!scanFile?.uri || !pdfTotalPages) {
@@ -849,7 +849,7 @@ export default function App() {
       return;
     }
     if (String(pdfPassword || '').length < 8) {
-      setScanNotice('குறைந்தது 8 எழுத்துகள் கொண்ட password உள்ளிடுங்கள்.');
+      setScanNotice(t('குறைந்தது 8 எழுத்துகள் கொண்ட password உள்ளிடுங்கள்.'));
       return;
     }
     if (pdfExportLockRef.current) {
@@ -858,7 +858,7 @@ export default function App() {
     }
     pdfExportLockRef.current = true;
     setPdfPasswordBusy(true);
-    setScanNotice('Password பாதுகாப்புடன் புதிய PDF உருவாக்கப்படுகிறது...');
+    setScanNotice(t('Password பாதுகாப்புடன் புதிய PDF உருவாக்கப்படுகிறது...'));
     try {
       if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
@@ -871,7 +871,7 @@ export default function App() {
       });
       await PdfFiles.saveToDownloads(outputPath, outputName);
       setPdfPassword('');
-      setScanNotice('Password பாதுகாப்புள்ள புதிய PDF சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை. Password-ஐ பாதுகாப்பாக வைத்துக்கொள்ளுங்கள்.');
+      setScanNotice(t('Password பாதுகாப்புள்ள புதிய PDF சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை. Password-ஐ பாதுகாப்பாக வைத்துக்கொள்ளுங்கள்.'));
     } catch (error) {
       setScanNotice('Password பாதுகாப்பு PDF உருவாக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
@@ -882,16 +882,16 @@ export default function App() {
 
   const addPdfWatermarkAndPageNumbers = async () => {
     if (!scanFile?.uri || !pdfTotalPages) {
-      setScanNotice('PDF Preview முழுமையாக load ஆன பிறகு Watermark சேர்க்கவும்.');
+      setScanNotice(t('PDF Preview முழுமையாக load ஆன பிறகு Watermark சேர்க்கவும்.'));
       return;
     }
     const watermark = String(pdfWatermarkText || '').trim();
     if (!watermark && !pdfAddPageNumbers) {
-      setScanNotice('Watermark text உள்ளிடுங்கள் அல்லது Page Number-ஐ enable செய்யுங்கள்.');
+      setScanNotice(t('Watermark text உள்ளிடுங்கள் அல்லது Page Number-ஐ enable செய்யுங்கள்.'));
       return;
     }
     if (watermark.length > 60) {
-      setScanNotice('Watermark 60 எழுத்துகளுக்குள் இருக்க வேண்டும்.');
+      setScanNotice(t('Watermark 60 எழுத்துகளுக்குள் இருக்க வேண்டும்.'));
       return;
     }
     if (pdfExportLockRef.current) {
@@ -900,7 +900,7 @@ export default function App() {
     }
     pdfExportLockRef.current = true;
     setPdfMarkBusy(true);
-    setScanNotice('PDF-ல் Watermark மற்றும் Page Number சேர்க்கப்படுகிறது...');
+    setScanNotice(t('PDF-ல் Watermark மற்றும் Page Number சேர்க்கப்படுகிறது...'));
     try {
       if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
@@ -959,7 +959,7 @@ export default function App() {
         return;
       }
       if (selected.uri === scanFile?.uri) {
-        setScanNotice('முதன்மை PDF-ஐ மீண்டும் தேர்ந்தெடுக்க வேண்டாம். வேறு PDF தேர்ந்தெடுக்கவும்.');
+        setScanNotice(t('முதன்மை PDF-ஐ மீண்டும் தேர்ந்தெடுக்க வேண்டாம். வேறு PDF தேர்ந்தெடுக்கவும்.'));
         return;
       }
       setPdfMergeFile(selected);
