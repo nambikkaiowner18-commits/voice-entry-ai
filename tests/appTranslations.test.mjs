@@ -74,7 +74,8 @@ test('remaining authentication, PDF loading and accessibility labels translate i
   const tamilSourceKeys = ['உங்கள் email', 'குறைந்தது 6 எழுத்துகள்'];
   const englishSourceKeys = ['Page', 'of', 'Loading document...', 'Checking...'];
   for (const key of tamilSourceKeys) {
-    assert.equal(translateAppText(key, 'ta'), key, key + ' should remain readable in Tamil');
+    const expectedTamil = key === 'உங்கள் email' ? 'உங்கள் மின்னஞ்சல் முகவரி' : key;
+    assert.equal(translateAppText(key, 'ta'), expectedTamil, key + ' should have the expected Tamil wording');
     assert.notEqual(translateAppText(key, 'en'), key, key + ' should have an English translation');
     assert.notEqual(translateAppText(key, 'hi'), key, key + ' should have a Hindi translation');
   }
