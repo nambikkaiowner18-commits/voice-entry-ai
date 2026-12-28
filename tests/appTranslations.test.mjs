@@ -90,3 +90,20 @@ test('remaining authentication, PDF loading and accessibility labels translate i
   assert.equal(translateAppText('Page', 'en'), 'Page');
   assert.equal(translateAppText('Loading document...', 'ta'), 'ஆவணம் ஏற்றப்படுகிறது...');
 });
+
+test('PDF and accessibility status messages translate in Tamil, English and Hindi', () => {
+  const keys = [
+    'PDF பக்க எண்ணிக்கை மாறியுள்ளது. Preview-ஐ மீண்டும் திறக்கவும்.',
+    'PDF இரண்டு கோப்புகளாக பிரிக்கப்பட்டது. Selected: ',
+    'Password பாதுகாப்பு PDF உருவாக்க முடியவில்லை: ',
+    'இந்த Development Build-ல் PDF Compression native module கிடைக்கவில்லை.',
+    'Scanned PDF OCR · Page ',
+    'Field suggestion(s) கிடைத்தன.',
+    'Accessibility service பதிலளிக்கவில்லை. Permission மற்றும் Service இணைப்பைச் சரிபார்த்து புதிய Field-ஐத் தேர்ந்தெடுக்கவும்.',
+  ];
+  for (const key of keys) {
+    assert.equal(translateAppText(key, 'ta'), key, key + ' should preserve Tamil source text');
+    assert.notEqual(translateAppText(key, 'en'), key, key + ' should have an English translation');
+    assert.notEqual(translateAppText(key, 'hi'), key, key + ' should have a Hindi translation');
+  }
+});
