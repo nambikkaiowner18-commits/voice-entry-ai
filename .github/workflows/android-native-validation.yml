@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  android-debug-build:
+  android-standalone-build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -35,14 +35,22 @@ jobs:
       - name: Generate Android native project
         run: npx expo prebuild --platform android --no-install --clean
 
-      - name: Compile Android debug app
+      - name: Compile standalone Android app with embedded JavaScript
         working-directory: android
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ./gradlew :app:assembleRelease --no-daemon
 
-      - name: Upload Android debug APK
+      - name: Verify embedded JavaScript bundle
+        working-directory: android
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          unzip -l "$APK" | grep -q "assets/index.android.bundle"
+          echo "Standalone JavaScript bundle verified in APK."
+
+      - name: Upload standalone Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: voice-entry-ai-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: voice-entry-ai-standalone-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 7
