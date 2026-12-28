@@ -1058,16 +1058,29 @@ export default function App() {
   };
 
 
-  // Keep locally stored PDF annotations separate for each signed-in account.
-  // Never fall back to a shared filename-only key, which could expose another
-  // account's bookmarks or notes on the same device.
-  const getPdfBookmarkStorageKey = () => 'voice-entry-ai:user:' + String(user?.id || 'signed-out') + ':pdf-bookmarks:' + String(scanFile?.name || 'document');
-
-  const getPdfNotesStorageKey = () => 'voice-entry-ai:user:' + String(user?.id || 'signed-out') + ':pdf-notes:' + String(scanFile?.name || 'document');
+  // Keep annotations separate by account and by the actual PDF content.
+  // The native file-info API computes MD5 without loading the whole PDF into JS.
+  const getPdfAnnotationStorageKey = async (kind) => {
+    const file = scanFile;
+    const accountId = String(user?.id || 'signed-out');
+    const fileName = String(file?.name || 'document');
+    let fingerprint = 'metadata-unavailable';
+    try {
+      if (file?.uri) {
+        const info = await FileSystem.getInfoAsync(file.uri, { md5: true });
+        if (info?.exists && info.md5) {
+          fingerprint = String(info.md5).toLowerCase();
+        } else if (info?.exists) {
+          fingerprint = String(info.size || 0) + '-' + String(Math.round(Number(info.modificationTime || 0) * 1000));
+        }
+      }
+    } catch (_) {}
+    return 'voice-entry-ai:user:' + accountId + ':pdf-' + kind + ':' + encodeURIComponent(fileName) + ':' + fingerprint;
+  };
 
   const loadPdfNotes = async () => {
     try {
-      const raw = await AsyncStorage.getItem(getPdfNotesStorageKey());
+      const raw = await AsyncStorage.getItem(await getPdfAnnotationStorageKey('notes'));
       const parsed = raw ? JSON.parse(raw) : [];
       setPdfNotes(Array.isArray(parsed)
         ? parsed
@@ -1097,7 +1110,7 @@ export default function App() {
     }
     pdfLocalSaveLockRef.current = true;
     try {
-      await AsyncStorage.setItem(getPdfNotesStorageKey(), JSON.stringify(next));
+      await AsyncStorage.setItem(await getPdfAnnotationStorageKey('notes'), JSON.stringify(next));
       setPdfNotes(next);
       setPdfNoteText('');
       setScanNotice('Page ' + pdfCurrentPage + ' குறிப்பு சேமிக்கப்பட்டது.');
@@ -1115,7 +1128,7 @@ export default function App() {
     pdfLocalSaveLockRef.current = true;
     try {
       const next = pdfNotes.filter((note) => note.id !== id);
-      await AsyncStorage.setItem(getPdfNotesStorageKey(), JSON.stringify(next));
+      await AsyncStorage.setItem(await getPdfAnnotationStorageKey('notes'), JSON.stringify(next));
       setPdfNotes(next);
     } catch (error) {
       setScanNotice('குறிப்பை நீக்க முடியவில்லை.');
@@ -1364,7 +1377,7 @@ export default function App() {
 
   const loadPdfBookmarks = async () => {
     try {
-      const raw = await AsyncStorage.getItem(getPdfBookmarkStorageKey());
+      const raw = await AsyncStorage.getItem(await getPdfAnnotationStorageKey('bookmarks'));
       const parsed = raw ? JSON.parse(raw) : [];
       setPdfBookmarks(Array.isArray(parsed)
         ? parsed
@@ -1424,7 +1437,7 @@ export default function App() {
     }
     pdfLocalSaveLockRef.current = true;
     try {
-      await AsyncStorage.setItem(getPdfBookmarkStorageKey(), JSON.stringify(next));
+      await AsyncStorage.setItem(await getPdfAnnotationStorageKey('bookmarks'), JSON.stringify(next));
       setPdfBookmarks(next);
       setPdfBookmarkTitle('');
       setScanNotice('Page ' + pdfCurrentPage + ' bookmark சேமிக்கப்பட்டது.');
@@ -1442,7 +1455,7 @@ export default function App() {
     pdfLocalSaveLockRef.current = true;
     try {
       const next = pdfBookmarks.filter((item) => item.page !== page);
-      await AsyncStorage.setItem(getPdfBookmarkStorageKey(), JSON.stringify(next));
+      await AsyncStorage.setItem(await getPdfAnnotationStorageKey('bookmarks'), JSON.stringify(next));
       setPdfBookmarks(next);
     } catch (error) {
       setScanNotice('Bookmark நீக்க முடியவில்லை.');
