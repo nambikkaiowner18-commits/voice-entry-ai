@@ -196,6 +196,13 @@ const TEXT = {
   "Logout problem": { ta: "வெளியேறும் சிக்கல்", en: "Logout problem", hi: "लॉग आउट समस्या" },
   "Email address": { ta: "மின்னஞ்சல் முகவரி", en: "Email address", hi: "ईमेल पता" },
   "At least 6 characters": { ta: "குறைந்தது 6 எழுத்துகள்", en: "At least 6 characters", hi: "कम से कम 6 अक्षर" },
+  "Document Scanner திறக்கப்படுகிறது...": { ta: "Document Scanner திறக்கப்படுகிறது...", en: "Opening document scanner...", hi: "दस्तावेज़ स्कैनर खुल रहा है..." },
+  "Scan முடிக்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்.": { ta: "Scan முடிக்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்.", en: "The scan was not completed. Please try again.", hi: "स्कैन पूरा नहीं हुआ। कृपया फिर कोशिश करें।" },
+  "Document crop செய்து தயார். Preview சரிபார்த்து OCR அழுத்துங்கள்.": { ta: "Document crop செய்து தயார். Preview சரிபார்த்து OCR அழுத்துங்கள்.", en: "Document cropped and ready. Review the preview, then tap OCR.", hi: "दस्तावेज़ क्रॉप होकर तैयार है। पूर्वावलोकन देखें, फिर OCR दबाएँ।" },
+  "Document scan ரத்து செய்யப்பட்டது.": { ta: "Document scan ரத்து செய்யப்பட்டது.", en: "Document scan cancelled.", hi: "दस्तावेज़ स्कैन रद्द कर दिया गया।" },
+  "Document Scanner கிடைக்கவில்லை": { ta: "Document Scanner கிடைக்கவில்லை", en: "Document scanner unavailable", hi: "दस्तावेज़ स्कैनर उपलब्ध नहीं है" },
+  "Google Play Services உள்ளதா, update செய்யப்பட்டுள்ளதா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.": { ta: "Google Play Services உள்ளதா, update செய்யப்பட்டுள்ளதா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.", en: "Check that Google Play Services is installed and updated, then try again.", hi: "जाँचें कि Google Play Services इंस्टॉल और अपडेट है, फिर कोशिश करें।" },
+  "படம் தயார். Printed text-ஐ வாசிக்க OCR அழுத்துங்கள்.": { ta: "படம் தயார். Printed text-ஐ வாசிக்க OCR அழுத்துங்கள்.", en: "Image ready. Tap OCR to read the printed text.", hi: "तस्वीर तैयार है। छपा हुआ टेक्स्ट पढ़ने के लिए OCR दबाएँ।" },
 };
 
 export function translateAppText(value, language = 'ta') {
