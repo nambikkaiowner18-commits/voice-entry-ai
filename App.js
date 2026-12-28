@@ -468,10 +468,10 @@ export default function App() {
       setListeningPaused(false);
       if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
       restartTimerRef.current = null;
-      setMessage(event.message || 'Microphone அல்லது Speech Recognition அனுமதி கிடைக்கவில்லை. Permission சரிபார்த்து மீண்டும் Start செய்யுங்கள்.');
+      setMessage(event.message || t('Microphone அல்லது Speech Recognition அனுமதி கிடைக்கவில்லை. Permission சரிபார்த்து மீண்டும் Start செய்யுங்கள்.'));
       return;
     }
-    setMessage(event.message || 'குரலை அடையாளம் காண முடியவில்லை. மீண்டும் முயற்சிக்கிறது...');
+    setMessage(event.message || t('குரலை அடையாளம் காண முடியவில்லை. மீண்டும் முயற்சிக்கிறது...'));
     if (listeningEnabledRef.current && !listeningPausedRef.current) {
       scheduleRecognitionRestart();
     }
@@ -509,7 +509,7 @@ export default function App() {
         setPassword('');
       }
     } catch (error) {
-      Alert.alert(t('Login problem'), friendlyAuthError(error));
+      Alert.alert(t('Login problem'), t(friendlyAuthError(error)));
     } finally {
       setBusy(false);
     }
@@ -531,7 +531,7 @@ export default function App() {
       Alert.alert(t('Email sent'), t('A password reset link has been sent to your email.'));
       setAuthMode('login');
     } catch (error) {
-      Alert.alert(t('Something went wrong'), friendlyAuthError(error));
+      Alert.alert(t('Something went wrong'), t(friendlyAuthError(error)));
     } finally {
       setBusy(false);
     }
@@ -560,7 +560,7 @@ export default function App() {
       const { error } = await signOutUser();
       if (error) throw error;
     } catch (error) {
-      Alert.alert(t('Logout problem'), friendlyAuthError(error));
+      Alert.alert(t('Logout problem'), t(friendlyAuthError(error)));
     }
   };
 
@@ -1819,13 +1819,13 @@ export default function App() {
     setPendingField(suggestions[0] || null);
     setOcrSuggestionQueue(suggestions.slice(1));
     setFormNotice(suggestions.length
-      ? suggestions.length + ' ' + sourceLabel + ' Field suggestion(s) கிடைத்தன. ' +
-        (alreadyPresentCount ? alreadyPresentCount + ' ஏற்கெனவே சரியாக உள்ள மதிப்புகள் மாற்றப்படாமல் வைக்கப்பட்டன. ' : '') +
-        (conflictCount ? conflictCount + ' Field-ல் ஏற்கெனவே வேறு மதிப்பு உள்ளது; OCR அதை மாற்றாது. ' : '') +
-        'ஒவ்வொன்றையும் சரிபார்க்கவும்.'
+      ? suggestions.length + ' ' + sourceLabel + ' ' + t('Field suggestion(s) கிடைத்தன.') + ' ' +
+        (alreadyPresentCount ? alreadyPresentCount + ' ' + t('ஏற்கெனவே சரியாக உள்ள மதிப்புகள் மாற்றப்படாமல் வைக்கப்பட்டன.') + ' ' : '') +
+        (conflictCount ? conflictCount + ' ' + t('Field-ல் ஏற்கெனவே வேறு மதிப்பு உள்ளது; OCR அதை மாற்றாது.') + ' ' : '') +
+        t('ஒவ்வொன்றையும் சரிபார்க்கவும்.')
       : alreadyPresentCount
-        ? 'OCR மதிப்புகள் ஏற்கெனவே உள்ள Form மதிப்புகளுடன் பொருந்துகின்றன. எதுவும் மாற்றப்படவில்லை.'
-        : 'Label: Value வடிவில் தெளிவான பொருத்தம் கிடைக்கவில்லை. உரையைப் பார்த்து கைமுறையாக நிரப்புங்கள்.');
+        ? t('OCR மதிப்புகள் ஏற்கெனவே உள்ள Form மதிப்புகளுடன் பொருந்துகின்றன. எதுவும் மாற்றப்படவில்லை.')
+        : t('Label: Value வடிவில் தெளிவான பொருத்தம் கிடைக்கவில்லை. உரையைப் பார்த்து கைமுறையாக நிரப்புங்கள்.'));
   };
 
   const useOcrTextInForm = () => useRecognizedTextInForm(ocrText, 'OCR');
@@ -1874,15 +1874,15 @@ export default function App() {
       if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
       restartTimerRef.current = null;
       setMessage(error?.message
-        ? 'Voice Recognition தொடங்கவில்லை: ' + error.message + '. Microphone permission மற்றும் Speech Service-ஐச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'
-        : 'Voice Recognition தொடங்கவில்லை. Microphone permission மற்றும் Speech Service-ஐச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
+        ? t('Voice Recognition தொடங்கவில்லை:') + ' ' + error.message + '. ' + t('Microphone permission மற்றும் Speech Service-ஐச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.')
+        : t('Voice Recognition தொடங்கவில்லை. Microphone permission மற்றும் Speech Service-ஐச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'));
     }
   };
 
   if (!authReady) {
     return <SafeAreaView style={styles.safeArea}><View style={styles.loading}>
       <ActivityIndicator accessible accessibilityLabel="செயல்படுகிறது" size="large" color="#A99BFF" />
-      <Text style={styles.status}>தயாராகிறது...</Text>
+      <Text style={styles.status}>{t('தயாராகிறது...')}</Text>
     </View></SafeAreaView>;
   }
 
@@ -1895,7 +1895,7 @@ export default function App() {
           <Text style={styles.authMainTitle}>Voice Entry AI</Text>
           <Text style={styles.authSubtitle}>{t('உங்கள் Smart Data Entry Assistant')}</Text>
           <View style={styles.authTrustLine}><Text style={styles.authTrustText}>SPEAK  •  SCAN  •  ENTER  •  CONVERT</Text></View>
-          {!isSupabaseProjectAllowed && <Text style={styles.setupNote}>Supabase URL அமைக்கப்படவில்லை அல்லது அது உறுதிப்படுத்திய Voice Entry AI Project அல்ல. பாதுகாப்புக்காக இணைப்பு நிறுத்தப்பட்டுள்ளது.</Text>}
+          {!isSupabaseProjectAllowed && <Text style={styles.setupNote}>{t('Supabase URL அமைக்கப்படவில்லை அல்லது அது உறுதிப்படுத்திய Voice Entry AI Project அல்ல. பாதுகாப்புக்காக இணைப்பு நிறுத்தப்பட்டுள்ளது.')}</Text>}
           <View style={styles.languagePanel}>
             <Text style={styles.languageLabel}>{t('APP_LANGUAGE')}</Text>
             <View style={styles.languageRow}>
@@ -1921,7 +1921,7 @@ export default function App() {
               />
             </>}
             <Text style={styles.authFieldLabel}>{t('Email')}</Text>
-            <TextInput accessibilityLabel={"உங்கள் email"}
+            <TextInput accessibilityLabel={t('உங்கள் email')}
               style={styles.authInput}
               value={email}
               onChangeText={setEmail}
@@ -1934,7 +1934,7 @@ export default function App() {
             />
             {authMode !== 'reset' && <>
               <Text style={styles.authFieldLabel}>{t('Password')}</Text>
-              <TextInput accessibilityLabel={"குறைந்தது 6 எழுத்துகள்"}
+              <TextInput accessibilityLabel={t('குறைந்தது 6 எழுத்துகள்')}
                 style={styles.authInput}
                 value={password}
                 onChangeText={setPassword}
@@ -1963,7 +1963,7 @@ export default function App() {
             )}
             <View style={styles.switchRow}>
               <Text style={styles.switchText}>
-                {authMode === 'signup' ? 'ஏற்கெனவே account உள்ளதா? ' : 'புதியவரா? '}
+                {t(authMode === 'signup' ? 'ஏற்கெனவே account உள்ளதா? ' : 'புதியவரா? ')}
               </Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setPassword(''); setSignupName(''); }}>
                 <Text style={styles.linkText}>{t(authMode === 'signup' ? 'Login' : 'Create Account')}</Text>
@@ -1977,7 +1977,7 @@ export default function App() {
           </View>
           {!isSupabaseConfigured && isSupabaseProjectAllowed && (
             <Text style={styles.setupNote}>
-              Voice Entry AI Project சரியாகத் தேர்ந்தெடுக்கப்பட்டுள்ளது. ஆனால் Publishable Key அமைக்கப்படாததால் Login தற்போது கிடைக்கவில்லை.
+              {t('Voice Entry AI Project சரியாகத் தேர்ந்தெடுக்கப்பட்டுள்ளது. ஆனால் Publishable Key அமைக்கப்படாததால் Login தற்போது கிடைக்கவில்லை.')}
             </Text>
           )}
         </ScrollView>
@@ -2072,7 +2072,7 @@ export default function App() {
                     setPdfCurrentPage(page + 1);
                     setPdfTotalPages(pageCount);
                   }}
-                  onError={(error) => setPdfPreviewError(error.message || 'PDF preview திறக்க முடியவில்லை.')}
+                  onError={(error) => setPdfPreviewError(error.message || t('PDF preview திறக்க முடியவில்லை.'))}
                 />
               )}
               {!pdfPreviewError ? (
