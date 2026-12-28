@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share, AppState,
+  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share, AppState, BackHandler,
   TouchableOpacity, View, Alert, ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -146,6 +146,7 @@ export default function App() {
   const finalTranscriptRef = useRef('');
   const [message, setMessage] = useState('மொழியைத் தேர்ந்தெடுத்து பேசத் தொடங்குங்கள்.');
   const [screen, setScreen] = useState('home');
+  const permissionIntroShownRef = useRef(false);
   const [accessibilityEnabled, setAccessibilityEnabled] = useState(false);
   const [accessibilityConnected, setAccessibilityConnected] = useState(false);
   const [accessibilityCheckBusy, setAccessibilityCheckBusy] = useState(false);
@@ -245,6 +246,42 @@ export default function App() {
     setUser(nextUser);
     setAuthReady(true);
   }), []);
+
+  // Explain permissions once before the user first opens camera or starts voice mode.
+  useEffect(() => {
+    if (!authReady || permissionIntroShownRef.current) return;
+    permissionIntroShownRef.current = true;
+    let active = true;
+    AsyncStorage.getItem('voice-entry-ai-permission-intro-v1')
+      .then((seen) => {
+        if (!active || seen) return;
+        Alert.alert(
+          'Voice Entry AI அனுமதிகள்',
+          'இந்த App-ல் Voice Entry-க்கு Microphone, ஆவணப் படம் எடுக்க Camera, படங்களைத் தேர்வு செய்ய Photos அனுமதி தேவை. ஒவ்வொரு வசதியையும் முதலில் பயன்படுத்தும்போது Android அனுமதி கேட்கும். All Apps Assistant பயன்படுத்தினால் Accessibility அனுமதியை Android Settings-ல் நீங்களே இயக்க வேண்டும். தேவையில்லாத அனுமதியை வழங்க வேண்டாம்.',
+          [{ text: 'சரி, தொடரலாம்', onPress: () => AsyncStorage.setItem('voice-entry-ai-permission-intro-v1', '1').catch(() => {}) }],
+          { cancelable: false },
+        );
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [authReady]);
+
+  // Android Back always returns to the in-app menu instead of closing a feature screen.
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !user) return undefined;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (screen !== 'home') {
+        setScreen('home');
+        return true;
+      }
+      Alert.alert('Voice Entry AI', 'App-ஐ மூட விரும்புகிறீர்களா?', [
+        { text: 'இல்லை', style: 'cancel' },
+        { text: 'மூடு', style: 'destructive', onPress: () => BackHandler.exitApp() },
+      ]);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [screen, user?.id]);
 
   // Clear transient personal data whenever the authenticated account changes.
   // Device-stored PDF notes/bookmarks remain separated by account-specific keys.
