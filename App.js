@@ -270,9 +270,9 @@ export default function App() {
       .then((seen) => {
         if (!active || seen) return;
         Alert.alert(
-          'Voice Entry AI அனுமதிகள்',
-          'இந்த App-ல் Voice Entry-க்கு Microphone, ஆவணப் படம் எடுக்க Camera, படங்களைத் தேர்வு செய்ய Photos அனுமதி தேவை. ஒவ்வொரு வசதியையும் முதலில் பயன்படுத்தும்போது Android அனுமதி கேட்கும். All Apps Assistant பயன்படுத்தினால் Accessibility அனுமதியை Android Settings-ல் நீங்களே இயக்க வேண்டும். தேவையில்லாத அனுமதியை வழங்க வேண்டாம்.',
-          [{ text: 'சரி, தொடரலாம்', onPress: () => AsyncStorage.setItem('voice-entry-ai-permission-intro-v1', '1').catch(() => {}) }],
+          t('Voice Entry AI அனுமதிகள்'),
+          t('இந்த App-ல் Voice Entry-க்கு Microphone, ஆவணப் படம் எடுக்க Camera, படங்களைத் தேர்வு செய்ய Photos அனுமதி தேவை. ஒவ்வொரு வசதியையும் முதலில் பயன்படுத்தும்போது Android அனுமதி கேட்கும். All Apps Assistant பயன்படுத்தினால் Accessibility அனுமதியை Android Settings-ல் நீங்களே இயக்க வேண்டும். தேவையில்லாத அனுமதியை வழங்க வேண்டாம்.'),
+          [{ text: t('சரி, தொடரலாம்'), onPress: () => AsyncStorage.setItem('voice-entry-ai-permission-intro-v1', '1').catch(() => {}) }],
           { cancelable: false },
         );
       })
