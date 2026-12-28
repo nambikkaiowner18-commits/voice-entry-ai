@@ -75,6 +75,18 @@ export default function App() {
     setAppLanguage(code);
     AsyncStorage.setItem('voice-entry-ai-app-language-v1', code).catch(() => {});
   };
+  const renderAppLanguageSelector = () => (
+    <View style={styles.languagePanel}>
+      <Text style={styles.languageLabel}>{t('APP_LANGUAGE')}</Text>
+      <View style={styles.languageRow}>
+        {APP_LANGUAGES.map((item) => (
+          <TouchableOpacity accessibilityRole="button" key={item.code} style={[styles.languageButton, appLanguage === item.code && styles.languageSelected]} onPress={() => changeAppLanguage(item.code)}>
+            <Text style={[styles.languageText, appLanguage === item.code && styles.languageTextSelected]}>{item.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
   const [recognizing, setRecognizing] = useState(false);
   const [listeningEnabled, setListeningEnabled] = useState(false);
   const [listeningPaused, setListeningPaused] = useState(false);
@@ -162,6 +174,7 @@ export default function App() {
   const finalTranscriptRef = useRef('');
   const [message, setMessage] = useState('மொழியைத் தேர்ந்தெடுத்து பேசத் தொடங்குங்கள்.');
   const [screen, setScreen] = useState('home');
+  const lastBackPressRef = useRef(0);
   const permissionIntroShownRef = useRef(false);
   const [accessibilityEnabled, setAccessibilityEnabled] = useState(false);
   const [accessibilityConnected, setAccessibilityConnected] = useState(false);
@@ -287,13 +300,18 @@ export default function App() {
     if (Platform.OS !== 'android' || !user) return undefined;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen !== 'home') {
+        if (listeningEnabledRef.current) stopListening();
+        setPendingField(null);
         setScreen('home');
         return true;
       }
-      Alert.alert('Voice Entry AI', 'App-ஐ மூட விரும்புகிறீர்களா?', [
-        { text: 'இல்லை', style: 'cancel' },
-        { text: 'மூடு', style: 'destructive', onPress: () => BackHandler.exitApp() },
-      ]);
+      const now = Date.now();
+      if (now - lastBackPressRef.current < 2000) {
+        BackHandler.exitApp();
+        return true;
+      }
+      lastBackPressRef.current = now;
+      Alert.alert('Voice Entry AI', t('Press back again to exit'));
       return true;
     });
     return () => subscription.remove();
@@ -1875,10 +1893,11 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.topRow}>
             <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('home')}>
-              <Text style={styles.linkText}>{t('← Home')}</Text>
+              <Text style={styles.linkText}>{t('⌂ Menu')}</Text>
             </TouchableOpacity>
             <Text style={styles.sectionTitle}>{t('Smart Scanner')}</Text>
           </View>
+          {renderAppLanguageSelector()}
           <Text style={styles.title}>{t('Scan & Read')}</Text>
           <Text style={styles.subtitle}>{t('படிவம், ரசீது, ஆவணங்களை எளிதாக வாசிக்கவும்')}</Text>
           <View style={styles.scanActionGrid}>
@@ -2520,10 +2539,11 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.container}>
           <View style={styles.topRow}>
             <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('home')}>
-              <Text style={styles.linkText}>← Home</Text>
+              <Text style={styles.linkText}>{t('⌂ Menu')}</Text>
             </TouchableOpacity>
-            <Text style={styles.sectionTitle}>All Apps Assistant</Text>
+            <Text style={styles.sectionTitle}>{t('All Apps Assistant')}</Text>
           </View>
+          {renderAppLanguageSelector()}
           <Text style={styles.title}>எந்த App-லிருந்தாலும் உதவி</Text>
           <Text style={styles.subtitle}>Android Accessibility அனுமதி மூலம் ஆதரிக்கப்படும் Apps-ல் form fields-ஐ கண்டறிய அடித்தளம்.</Text>
           <View style={styles.transcriptCard}>
@@ -2604,10 +2624,11 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.topRow}>
             <TouchableOpacity accessibilityRole="button" onPress={() => { setScreen('home'); setPendingField(null); }}>
-              <Text style={styles.linkText}>← Home</Text>
+              <Text style={styles.linkText}>{t('⌂ Menu')}</Text>
             </TouchableOpacity>
-            <Text style={styles.sectionTitle}>Form Assistant</Text>
+            <Text style={styles.sectionTitle}>{t('Form Assistant')}</Text>
           </View>
+          {renderAppLanguageSelector()}
           <Text style={styles.title}>{t('Form Assistant')}</Text>
           <Text style={styles.subtitle}>{t('குரல் அல்லது Keyboard மூலம் விவரங்களை நிரப்புங்கள்')}</Text>
           <View style={styles.transcriptCard}>
@@ -2670,6 +2691,7 @@ export default function App() {
               <Text style={styles.homeGreeting}>{t('My Profile')}</Text>
             </View>
           </View>
+          {renderAppLanguageSelector()}
           <View style={styles.authCard}>
             <Text style={styles.authTitle}>{t('Account Details')}</Text>
             <Text style={styles.authFieldLabel}>{t('Signed-in Email')}</Text>
