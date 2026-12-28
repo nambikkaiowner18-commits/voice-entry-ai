@@ -1174,6 +1174,11 @@ export default function App() {
       values[field.name] = value;
     }
     if (!Object.keys(values).length) { setScanNotice('நிரப்பக்கூடிய editable fields இல்லை.'); return; }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfFieldsBusy(true);
     setScanNotice('சரிபார்த்த Form Field values PDF-ல் சேர்க்கப்படுகின்றன...');
     try {
@@ -1189,7 +1194,10 @@ export default function App() {
       setScanNotice(Object.keys(values).length + ' PDF Form Fields நிரப்பப்பட்டு புதிய PDF Downloads-ல் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை.');
     } catch (error) {
       setScanNotice('PDF Form Fields சேமிக்க முடியவில்லை: ' + (error.message || 'மதிப்புகளைச் சரிபார்க்கவும்.'));
-    } finally { setPdfFieldsBusy(false); }
+    } finally {
+      pdfExportLockRef.current = false;
+      setPdfFieldsBusy(false);
+    }
   };
 
   const updatePdfFormField = (id, key, value) => {
@@ -1230,6 +1238,11 @@ export default function App() {
       setScanNotice('Field label 60, value 300, signature 100 எழுத்துகளுக்குள் இருக்க வேண்டும்.');
       return;
     }
+    if (pdfExportLockRef.current) {
+      setScanNotice('மற்றொரு PDF operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+    pdfExportLockRef.current = true;
     setPdfFillBusy(true);
     setScanNotice('தற்போதைய PDF பக்கத்தில் தகவல்கள் சேர்க்கப்படுகின்றன...');
     try {
@@ -1280,6 +1293,7 @@ export default function App() {
     } catch (error) {
       setScanNotice('PDF-ல் தகவல் சேர்க்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
+      pdfExportLockRef.current = false;
       setPdfFillBusy(false);
     }
   };
