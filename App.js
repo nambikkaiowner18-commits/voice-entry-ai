@@ -644,7 +644,7 @@ export default function App() {
       const first = Number(match[1]);
       const last = match[2] ? Number(match[2]) : first;
       if (first < 1 || last < first || last > pdfTotalPages) {
-        setScanNotice('பக்க எண்கள் 1 முதல் ' + pdfTotalPages + ' வரை இருக்க வேண்டும்.');
+        setScanNotice(t('பக்க எண்கள் 1 முதல்') + ' ' + pdfTotalPages + ' ' + t('வரை இருக்க வேண்டும்.'));
         return;
       }
       for (let page = first; page <= last; page += 1) requestedPages.add(page - 1);
@@ -701,7 +701,7 @@ export default function App() {
       setScanNotice('PDF இரண்டு கோப்புகளாக பிரிக்கப்பட்டது. Selected: ' + selectedList + '. Remaining: ' + remainingList + '. இரண்டும் Downloads-ல் சேமிக்கப்பட்டன; Original மாற்றப்படவில்லை.');
       setPdfPreviewOpen(false);
     } catch (error) {
-      setScanNotice('PDF பிரிக்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('PDF பிரிக்க முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     } finally {
       pdfExportLockRef.current = false;
       setPdfExportBusy(false);
@@ -728,7 +728,7 @@ export default function App() {
       const first = Number(match[1]);
       const last = match[2] ? Number(match[2]) : first;
       if (first < 1 || last < first || last > pdfTotalPages) {
-        setScanNotice('பக்க எண்கள் 1 முதல் ' + pdfTotalPages + ' வரை இருக்க வேண்டும்.');
+        setScanNotice(t('பக்க எண்கள் 1 முதல்') + ' ' + pdfTotalPages + ' ' + t('வரை இருக்க வேண்டும்.'));
         return;
       }
       for (let page = first; page <= last; page += 1) pages.add(page - 1);
@@ -738,12 +738,12 @@ export default function App() {
       return;
     }
     if (pdfExportLockRef.current) {
-      setScanNotice('மற்றொரு PDF page operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      setScanNotice(t('மற்றொரு PDF page operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.'));
       return;
     }
     pdfExportLockRef.current = true;
     setPdfExportBusy(true);
-    setScanNotice(mode === 'rotate' ? 'தேர்ந்தெடுத்த பக்கங்கள் 90° clockwise சுழற்றப்படுகின்றன...' : 'தேர்ந்தெடுத்த பக்கங்கள் நீக்கப்பட்டு புதிய PDF உருவாக்கப்படுகிறது...');
+    setScanNotice(mode === 'rotate' ? t('தேர்ந்தெடுத்த பக்கங்கள் 90° clockwise சுழற்றப்படுகின்றன...') : t('தேர்ந்தெடுத்த பக்கங்கள் நீக்கப்பட்டு புதிய PDF உருவாக்கப்படுகிறது...'));
     try {
       if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://')
@@ -779,7 +779,7 @@ export default function App() {
         : 'தேர்ந்தெடுத்த பக்கங்கள் நீக்கப்பட்ட புதிய PDF சேமிக்கப்பட்டது. நீக்கப்பட்ட பக்கங்கள்: ' + pageList + '. Original மாற்றப்படவில்லை.');
       setPdfPreviewOpen(false);
     } catch (error) {
-      setScanNotice((mode === 'rotate' ? 'PDF பக்கங்களைச் சுழற்ற முடியவில்லை: ' : 'PDF பக்கங்களை நீக்க முடியவில்லை: ') + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice((mode === 'rotate' ? t('PDF பக்கங்களைச் சுழற்ற முடியவில்லை:') + ' ' : t('PDF பக்கங்களை நீக்க முடியவில்லை:') + ' ') + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
     } finally {
       pdfExportLockRef.current = false;
       setPdfExportBusy(false);
@@ -797,11 +797,11 @@ export default function App() {
     }
     const order = String(pdfPageOrder || '').split(',').map((value) => Number(value.trim()));
     if (order.length !== pdfTotalPages || order.some((value) => !Number.isInteger(value) || value < 1 || value > pdfTotalPages) || new Set(order).size !== pdfTotalPages) {
-      setScanNotice('எல்லா பக்க எண்களையும் ஒருமுறை மட்டும் சரியான வரிசையில் உள்ளிடுங்கள். உதா: 3,1,2 (மொத்தம் ' + pdfTotalPages + ' பக்கங்கள்).');
+      setScanNotice(t('எல்லா பக்க எண்களையும் ஒருமுறை மட்டும் சரியான வரிசையில் உள்ளிடுங்கள். உதா: 3,1,2 (மொத்தம்') + ' ' + pdfTotalPages + ' ' + t('பக்கங்கள்).'));
       return;
     }
     if (pdfExportLockRef.current) {
-      setScanNotice('மற்றொரு PDF page operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.');
+      setScanNotice(t('மற்றொரு PDF page operation நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.'));
       return;
     }
     pdfExportLockRef.current = true;
@@ -832,7 +832,7 @@ export default function App() {
       setScanNotice(t('புதிய PDF பக்க வரிசையுடன் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை.'));
       setPdfPreviewOpen(false);
     } catch (error) {
-      setScanNotice('PDF பக்க வரிசையை மாற்ற முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('PDF பக்க வரிசையை மாற்ற முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     } finally {
       pdfExportLockRef.current = false;
       setPdfExportBusy(false);
@@ -935,7 +935,7 @@ export default function App() {
       await PdfFiles.saveToDownloads(outputPath, outputName);
       setScanNotice('Watermark / Page Number சேர்த்த புதிய PDF Downloads-ல் சேமிக்கப்பட்டது. Original மாற்றப்படவில்லை. PDF reader-ல் annotation display ஆதரவு மாறுபடலாம்.');
     } catch (error) {
-      setScanNotice('PDF-ல் Watermark சேர்க்க முடியவில்லை: ' + (error.message || 'மீண்டும் முயற்சிக்கவும்.'));
+      setScanNotice(t('PDF-ல் Watermark சேர்க்க முடியவில்லை:') + ' ' + (error.message || t('மீண்டும் முயற்சிக்கவும்.')));
     } finally {
       pdfExportLockRef.current = false;
       setPdfMarkBusy(false);
