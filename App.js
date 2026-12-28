@@ -860,6 +860,7 @@ export default function App() {
     setPdfPasswordBusy(true);
     setScanNotice('Password பாதுகாப்புடன் புதிய PDF உருவாக்கப்படுகிறது...');
     try {
+      if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
       const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
       const outputName = baseName + '-protected.pdf';
@@ -901,6 +902,7 @@ export default function App() {
     setPdfMarkBusy(true);
     setScanNotice('PDF-ல் Watermark மற்றும் Page Number சேர்க்கப்படுகிறது...');
     try {
+      if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
       const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
       const outputName = baseName + '-marked.pdf';
@@ -1190,6 +1192,7 @@ export default function App() {
     setPdfFieldsBusy(true);
     setScanNotice('சரிபார்த்த Form Field values PDF-ல் சேர்க்கப்படுகின்றன...');
     try {
+      if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
       const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
       const outputName = baseName + '-form-filled.pdf';
@@ -1254,6 +1257,7 @@ export default function App() {
     setPdfFillBusy(true);
     setScanNotice('தற்போதைய PDF பக்கத்தில் தகவல்கள் சேர்க்கப்படுகின்றன...');
     try {
+      if (!FileSystem.cacheDirectory) throw new Error('Local file storage கிடைக்கவில்லை.');
       const sourcePath = scanFile.uri.startsWith('file://') ? decodeURIComponent(scanFile.uri.slice(7)) : scanFile.uri;
       const baseName = (scanFile.name || 'voice-entry-document').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 38) || 'voice-entry-document';
       const outputName = baseName + '-filled.pdf';
