@@ -391,8 +391,8 @@ export default function App() {
       .catch((error) => {
         if (alive) setProfileNotice(
           /profiles|schema cache|does not exist/i.test(String(error?.message || ''))
-            ? 'Profile database இன்னும் அமைக்கப்படவில்லை. Supabase SQL Editor-ல் repository migration-ஐ முதலில் Run செய்யுங்கள்.'
-            : 'Profile விவரங்களைப் பெற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் திறக்கவும்.'
+            ? t('Profile database இன்னும் அமைக்கப்படவில்லை. Supabase SQL Editor-ல் repository migration-ஐ முதலில் Run செய்யுங்கள்.')
+            : t('Profile விவரங்களைப் பெற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் திறக்கவும்.')
         );
       })
       .finally(() => { if (alive) setProfileLoading(false); });
@@ -412,7 +412,7 @@ export default function App() {
       setMessage(t('குரல் இணைப்பு மீண்டும் தொடங்குகிறது...'));
       scheduleRecognitionRestart();
     } else if (!listeningPausedRef.current) {
-      setMessage('Voice Mode நிறுத்தப்பட்டது.');
+      setMessage(t('Voice Mode நிறுத்தப்பட்டது.'));
     }
   });
   useSpeechRecognitionEvent('result', (event) => {
@@ -521,7 +521,7 @@ export default function App() {
       return;
     }
     if (!isSupabaseConfigured) {
-      Alert.alert('Supabase setup தேவை', 'முதலில் Supabase Project URL மற்றும் Publishable Key அமைக்க வேண்டும்.');
+      Alert.alert(t('Supabase setup தேவை'), t('முதலில் Supabase Project URL மற்றும் Publishable Key அமைக்க வேண்டும்.'));
       return;
     }
     setBusy(true);
@@ -547,8 +547,8 @@ export default function App() {
     } catch (error) {
       setProfileNotice(
         /profiles|schema cache|does not exist/i.test(String(error?.message || ''))
-          ? 'Profile database இன்னும் அமைக்கப்படவில்லை. Supabase SQL Editor-ல் repository migration-ஐ Run செய்த பிறகு சேமிக்கலாம்.'
-          : 'Profile சேமிக்க முடியவில்லை. இணைய இணைப்பு மற்றும் Login நிலையைச் சரிபார்க்கவும்.'
+          ? t('Profile database இன்னும் அமைக்கப்படவில்லை. Supabase SQL Editor-ல் repository migration-ஐ Run செய்த பிறகு சேமிக்கலாம்.')
+          : t('Profile சேமிக்க முடியவில்லை. இணைய இணைப்பு மற்றும் Login நிலையைச் சரிபார்க்கவும்.')
       );
     } finally {
       setProfileSaving(false);
@@ -2533,16 +2533,16 @@ export default function App() {
         if (screen === 'crossApp') {
     const handleOpenAccessibilitySettings = async () => {
       if (Platform.OS !== 'android') {
-        Alert.alert('Android only', 'Cross-app Accessibility setup Android-ல் மட்டுமே கிடைக்கும்.');
+        Alert.alert(t('Android only'), t('Cross-app Accessibility setup Android-ல் மட்டுமே கிடைக்கும்.'));
         return;
       }
       try {
         const opened = await openAccessibilitySettings();
         if (!opened) {
-          Alert.alert('Settings திறக்க முடியவில்லை', 'Android Settings → Accessibility → Installed apps பகுதியில் Voice Entry AI-ஐத் திறக்கவும்.');
+          Alert.alert(t('Settings திறக்க முடியவில்லை'), t('Android Settings → Accessibility → Installed apps பகுதியில் Voice Entry AI-ஐத் திறக்கவும்.'));
         }
       } catch (_) {
-        Alert.alert('Settings திறக்க முடியவில்லை', 'Android Settings → Accessibility பகுதியில் Voice Entry AI-ஐ கைமுறையாகத் திறக்கவும்.');
+        Alert.alert(t('Settings திறக்க முடியவில்லை'), t('Android Settings → Accessibility பகுதியில் Voice Entry AI-ஐ கைமுறையாகத் திறக்கவும்.'));
       }
     };
 
@@ -2572,11 +2572,11 @@ export default function App() {
       const value = pendingExternalValue.trim();
       if (!value) return;
       if (pendingExternalError) {
-        Alert.alert('Field மதிப்பு சரிபார்க்கவும்', pendingExternalError);
+        Alert.alert(t('Field மதிப்பு சரிபார்க்கவும்'), pendingExternalError);
         return;
       }
       if (!focusedExternalField?.appPackage || !focusedExternalField.viewId || !pendingExternalTarget) {
-        Alert.alert('Field உறுதி செய்ய முடியவில்லை', 'இந்த குரல் மதிப்புடன் Field அடையாளம் இணைக்கப்படவில்லை. புதிய Field தேர்ந்தெடுத்து மீண்டும் பேசுங்கள்.');
+        Alert.alert(t('Field உறுதி செய்ய முடியவில்லை'), t('இந்த குரல் மதிப்புடன் Field அடையாளம் இணைக்கப்படவில்லை. புதிய Field தேர்ந்தெடுத்து மீண்டும் பேசுங்கள்.'));
         return;
       }
       let latestField = null;
@@ -2587,7 +2587,7 @@ export default function App() {
         setPendingExternalValue('');
         setPendingExternalTarget(null);
         setPendingExternalError('');
-        Alert.alert('Field சரிபார்க்க முடியவில்லை', 'Accessibility service பதிலளிக்கவில்லை. Permission மற்றும் Service இணைப்பைச் சரிபார்த்து புதிய Field-ஐத் தேர்ந்தெடுக்கவும்.');
+        Alert.alert(t('Field சரிபார்க்க முடியவில்லை'), t('Accessibility service பதிலளிக்கவில்லை. Permission மற்றும் Service இணைப்பைச் சரிபார்த்து புதிய Field-ஐத் தேர்ந்தெடுக்கவும்.'));
         return;
       }
       const sameTarget = latestField &&
@@ -2602,7 +2602,7 @@ export default function App() {
         setPendingExternalValue('');
         setPendingExternalTarget(null);
         setPendingExternalError('');
-        Alert.alert('Field மாறிவிட்டது', 'பேசிய பிறகு Field அடையாளம் மாறியிருக்கலாம் அல்லது காலாவதியாகியிருக்கலாம். புதிய Field-ஐத் தேர்ந்தெடுத்து மீண்டும் பேசுங்கள்.');
+        Alert.alert(t('Field மாறிவிட்டது'), t('பேசிய பிறகு Field அடையாளம் மாறியிருக்கலாம் அல்லது காலாவதியாகியிருக்கலாம். புதிய Field-ஐத் தேர்ந்தெடுத்து மீண்டும் பேசுங்கள்.'));
         return;
       }
       Alert.alert(
@@ -2621,10 +2621,10 @@ export default function App() {
                 setPendingExternalError('');
                 setMessage(t('Recent Apps திறக்கிறது. அதே App-ஐத் தேர்ந்தெடுத்தால், அதே field உறுதிப்படுத்தப்பட்டால் மட்டும் நிரப்பப்படும்.'));
               } else {
-                Alert.alert('நிரப்ப முடியவில்லை', 'Field அடையாளம் காலாவதியாகியிருக்கலாம் அல்லது Accessibility service இணைக்கப்படவில்லை. மீண்டும் field தேர்ந்தெடுத்து முயற்சிக்கவும்.');
+                Alert.alert(t('நிரப்ப முடியவில்லை'), t('Field அடையாளம் காலாவதியாகியிருக்கலாம் அல்லது Accessibility service இணைக்கப்படவில்லை. மீண்டும் field தேர்ந்தெடுத்து முயற்சிக்கவும்.'));
               }
             } catch (_) {
-              Alert.alert('நிரப்ப முடியவில்லை', 'Accessibility service பதிலளிக்கவில்லை. Field-ஐ மீண்டும் தேர்ந்தெடுத்து முயற்சிக்கவும்.');
+              Alert.alert(t('நிரப்ப முடியவில்லை'), t('Accessibility service பதிலளிக்கவில்லை. Field-ஐ மீண்டும் தேர்ந்தெடுத்து முயற்சிக்கவும்.'));
             } finally {
               setExternalInsertBusy(false);
             }
