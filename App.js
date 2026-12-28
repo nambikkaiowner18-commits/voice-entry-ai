@@ -5,6 +5,7 @@ import {
   TouchableOpacity, View, Alert, ActivityIndicator, ToastAndroid,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { scanDocument } from 'expo-document-scanner';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -1422,24 +1423,35 @@ export default function App() {
 
   const captureScanPhoto = async () => {
     try {
-      const permission = await ImagePicker.requestCameraPermissionsAsync();
-      if (!permission.granted) {
-        Alert.alert('Camera permission தேவை', 'படிவத்தை scan செய்ய Camera அனுமதி வழங்குங்கள்.');
+      setScanNotice('Document Scanner திறக்கப்படுகிறது...');
+      const result = await scanDocument({
+        maxNumDocuments: 1,
+        scannerMode: 'full',
+        galleryImportAllowed: true,
+        includePdf: false,
+        quality: 0.92,
+      });
+      const firstPage = result?.pages?.[0];
+      if (!firstPage?.uri) {
+        setScanNotice('Scan முடிக்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்.');
         return;
       }
-      const result = await ImagePicker.launchCameraAsync({
-        mediaTypes: ['images'],
-        allowsEditing: true,
-        quality: 0.9,
+      setScanImage({
+        uri: firstPage.uri,
+        fileName: 'voice-entry-scanned-document.jpg',
+        mimeType: 'image/jpeg',
       });
-      if (!result.canceled && result.assets?.[0]) {
-        setScanImage(result.assets[0]);
-        setScanFile(null);
-        setOcrText('');
-        setScanNotice('படம் தயார். Printed text-ஐ வாசிக்க OCR அழுத்துங்கள்.');
-      }
+      setScanFile(null);
+      setOcrText('');
+      setScanNotice('Document crop செய்து தயார். Preview சரிபார்த்து OCR அழுத்துங்கள்.');
     } catch (error) {
-      Alert.alert('Camera திறக்கவில்லை', error.message || 'மீண்டும் முயற்சிக்கவும்.');
+      const message = String(error?.message || error || '');
+      if (/cancel/i.test(message)) {
+        setScanNotice('Document scan ரத்து செய்யப்பட்டது.');
+        return;
+      }
+      setScanNotice('Document Scanner திறக்க முடியவில்லை. Google Play Services update செய்து மீண்டும் முயற்சிக்கவும். ' + message);
+      Alert.alert('Document Scanner கிடைக்கவில்லை', 'Google Play Services உள்ளதா, update செய்யப்பட்டுள்ளதா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
     }
   };
 
