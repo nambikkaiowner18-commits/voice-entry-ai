@@ -169,6 +169,7 @@ const TEXT = {
   "Ⅱ Pause": { ta: "Ⅱ இடைநிறுத்து", en: "Ⅱ Pause", hi: "Ⅱ रोकें" },
   "APP_LANGUAGE": { ta: "APP மொழி", en: "APP LANGUAGE", hi: "ऐप की भाषा" },
   "உங்கள் பெயர்": { ta: "உங்கள் பெயர்", en: "Your name", hi: "आपका नाम" },
+  "Start Continuous Voice": { ta: "தொடர்ச்சியான குரலைத் தொடங்கு", en: "Start Continuous Voice", hi: "लगातार आवाज़ शुरू करें" },
 };
 
 export function translateAppText(value, language = 'ta') {
