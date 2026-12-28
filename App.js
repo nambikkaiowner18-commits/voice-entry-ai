@@ -1411,12 +1411,19 @@ export default function App() {
   };
 
   const removePdfBookmark = async (page) => {
-    const next = pdfBookmarks.filter((item) => item.page !== page);
+    if (pdfLocalSaveLockRef.current) {
+      setScanNotice('PDF குறிப்பு அல்லது bookmark சேமிக்கப்படுகிறது. காத்திருக்கவும்.');
+      return;
+    }
+    pdfLocalSaveLockRef.current = true;
     try {
+      const next = pdfBookmarks.filter((item) => item.page !== page);
       await AsyncStorage.setItem(getPdfBookmarkStorageKey(), JSON.stringify(next));
       setPdfBookmarks(next);
     } catch (error) {
       setScanNotice('Bookmark நீக்க முடியவில்லை.');
+    } finally {
+      pdfLocalSaveLockRef.current = false;
     }
   };
 
