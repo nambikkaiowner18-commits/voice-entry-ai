@@ -40,8 +40,7 @@ function withVoiceEntryAccessibility(config) {
   });
 
   config = withDangerousMod(config, ['android', async (mod) => {
-    const packageName = mod.android.package;
-    if (!packageName || !/^[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+$/.test(packageName)) {
+    if (!packageName || !/^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$/.test(packageName)) {
       throw new Error('Set a valid expo.android.package before enabling Voice Entry accessibility.');
     }
     if (packageName !== 'com.nambikkai.voiceentryai') {
