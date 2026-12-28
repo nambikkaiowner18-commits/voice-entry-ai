@@ -71,6 +71,11 @@ export default function App() {
   const [appLanguage, setAppLanguage] = useState('ta');
   const [appLanguageReady, setAppLanguageReady] = useState(false);
   const t = (value) => translateAppText(value, appLanguage);
+  const localizedFieldLabel = (field) => {
+    if (appLanguage === 'hi') return ({ fullName: 'पूरा नाम', phone: 'मोबाइल नंबर', email: 'ईमेल', age: 'उम्र', address: 'पता' })[field.id] || field.label;
+    if (appLanguage === 'en') return field.label.split('/').pop()?.trim() || field.label;
+    return field.label;
+  };
   const changeAppLanguage = (code) => {
     setAppLanguage(code);
     AsyncStorage.setItem('voice-entry-ai-app-language-v1', code).catch(() => {});
@@ -1795,7 +1800,7 @@ export default function App() {
           <View style={styles.authBrandMark}><Text style={styles.authBrandIcon}>V</Text></View>
           <Text style={styles.authEyebrow}>{t('YOUR PERSONAL AI ASSISTANT')}</Text>
           <Text style={styles.authMainTitle}>Voice Entry AI</Text>
-          <Text style={styles.authSubtitle}>உங்கள் Smart Data Entry Assistant</Text>
+          <Text style={styles.authSubtitle}>{t('உங்கள் Smart Data Entry Assistant')}</Text>
           <View style={styles.authTrustLine}><Text style={styles.authTrustText}>SPEAK  •  SCAN  •  ENTER  •  CONVERT</Text></View>
           {!isSupabaseProjectAllowed && <Text style={styles.setupNote}>Supabase URL அமைக்கப்படவில்லை அல்லது அது உறுதிப்படுத்திய Voice Entry AI Project அல்ல. பாதுகாப்புக்காக இணைப்பு நிறுத்தப்பட்டுள்ளது.</Text>}
           <View style={styles.languagePanel}>
@@ -2426,7 +2431,7 @@ export default function App() {
               </TouchableOpacity>
             </View>
           ) : null}
-          <Text style={styles.setupNote}>Privacy: Image OCR on-device-ல் நடைபெறும். எந்த கோப்பும் இப்போது server-க்கு upload செய்யப்படாது. கையெழுத்து மற்றும் தமிழ் OCR துல்லியம் இன்னும் உறுதிப்படுத்தப்படவில்லை; எல்லா முடிவுகளையும் சரிபார்க்கவும்.</Text>
+          <Text style={styles.setupNote}>{t('Privacy: Image OCR on-device-ல் நடைபெறும். எந்த கோப்பும் இப்போது server-க்கு upload செய்யப்படாது. கையெழுத்து மற்றும் தமிழ் OCR துல்லியம் இன்னும் உறுதிப்படுத்தப்படவில்லை; எல்லா முடிவுகளையும் சரிபார்க்கவும்.')}</Text>
         </ScrollView>
       </SafeAreaView>
     );
@@ -2548,7 +2553,7 @@ export default function App() {
           <Text style={styles.subtitle}>{t('Android Accessibility அனுமதி மூலம் ஆதரிக்கப்படும் Apps-ல் form fields-ஐ கண்டறிய அடித்தளம்.')}</Text>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>{t('STEP 1 · ACCESSIBILITY PERMISSION')}</Text>
-            <Text style={styles.status}>Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.</Text>
+            <Text style={styles.status}>{t('Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.')}</Text>
             <Text style={styles.status}>{accessibilityCheckBusy ? 'Permission status சரிபார்க்கப்படுகிறது...' : accessibilityEnabled ? '✓ Accessibility அனுமதி Enable செய்யப்பட்டுள்ளது.' : 'Accessibility அனுமதி இன்னும் Enable செய்யப்படவில்லை.'}</Text>
             <Text style={styles.status}>{accessibilityConnected ? '✓ Accessibility service தற்போது இயங்குகிறது.' : accessibilityEnabled ? 'Permission ON. Service connection இன்னும் உறுதியாகவில்லை.' : 'Service connect ஆகவில்லை; முதலில் permission Enable செய்யுங்கள்.'}</Text>
             <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={async () => {
@@ -2610,7 +2615,7 @@ export default function App() {
           </View>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>{t('NEXT STEP')}</Text>
-            <Text style={styles.status}>Field Hint-ஐத் தெளிவாகச் சொல்லி, “Name is Arun” அல்லது “Name: Arun” என்றால் பொருந்தும் பெயர் prefix மட்டும் நீக்கப்படும்; சாதாரணமாகச் சொன்ன மதிப்பு அப்படியே இருக்கும். இறுதி நிரப்புதல் முன் உங்கள் confirmation அவசியம். சில Apps இந்த metadata-ஐ வழங்காமல் இருக்கலாம்.</Text>
+            <Text style={styles.status}>{t('Field Hint-ஐத் தெளிவாகச் சொல்லி, “Name is Arun” அல்லது “Name: Arun” என்றால் பொருந்தும் பெயர் prefix மட்டும் நீக்கப்படும்; சாதாரணமாகச் சொன்ன மதிப்பு அப்படியே இருக்கும். இறுதி நிரப்புதல் முன் உங்கள் confirmation அவசியம். சில Apps இந்த metadata-ஐ வழங்காமல் இருக்கலாம்.')}</Text>
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -2653,11 +2658,11 @@ export default function App() {
             )}
           </View>
           <TouchableOpacity accessibilityRole="button" style={[styles.voiceButton, recognizing && styles.stopButton]} onPress={listeningEnabled ? stopListening : startListening}>
-            <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ Stop Voice Mode' : '🎤 Start Continuous Voice'}</Text>
+            <Text style={styles.voiceButtonText}>{listeningEnabled ? '⏹ ' + t('Stop Voice Mode') : t('🎤 Start Continuous Voice')}</Text>
           </TouchableOpacity>
           {PERSONAL_FORM.fields.map((field) => (
             <View key={field.id} style={styles.formField}>
-              <Text style={styles.fieldLabel}>{field.label}{field.required ? ' *' : ''}</Text>
+              <Text style={styles.fieldLabel}>{localizedFieldLabel(field)}{field.required ? ' *' : ''}</Text>
               <TextInput accessibilityLabel={field.label}
                 style={styles.input}
                 value={formValues[field.id] || ''}
@@ -2720,7 +2725,7 @@ export default function App() {
               <Text style={styles.linkText}>{t('Logout')}</Text>
             </TouchableOpacity>
           </View>
-          <Text style={styles.setupNote}>உங்கள் Profile விவரங்களை உங்கள் Login account மட்டுமே பார்க்கவும் மாற்றவும் முடியும். இதற்கான Supabase RLS migration-ஐ Project-ல் Apply செய்ய வேண்டும்.</Text>
+          <Text style={styles.setupNote}>{t('உங்கள் Profile விவரங்களை உங்கள் Login account மட்டுமே பார்க்கவும் மாற்றவும் முடியும். இதற்கான Supabase RLS migration-ஐ Project-ல் Apply செய்ய வேண்டும்.')}</Text>
         </ScrollView>
       </SafeAreaView>
     );
