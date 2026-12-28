@@ -81,6 +81,9 @@ const TEXT = {
   "Scanned image": { ta: "Scan செய்த படம்", en: "Scanned image", hi: "स्कैन की गई तस्वीर" },
   "Size unavailable": { ta: "அளவு கிடைக்கவில்லை", en: "Size unavailable", hi: "आकार उपलब्ध नहीं" },
   "APP மொழி": { ta: "APP மொழி", en: "APP LANGUAGE", hi: "ऐप की भाषा" },
+  "Voice Entry AI அனுமதிகள்": { ta: "Voice Entry AI அனுமதிகள்", en: "Voice Entry AI permissions", hi: "Voice Entry AI की अनुमतियाँ" },
+  "இந்த App-ல் Voice Entry-க்கு Microphone, ஆவணப் படம் எடுக்க Camera, படங்களைத் தேர்வு செய்ய Photos அனுமதி தேவை. ஒவ்வொரு வசதியையும் முதலில் பயன்படுத்தும்போது Android அனுமதி கேட்கும். All Apps Assistant பயன்படுத்தினால் Accessibility அனுமதியை Android Settings-ல் நீங்களே இயக்க வேண்டும். தேவையில்லாத அனுமதியை வழங்க வேண்டாம்.": { ta: "இந்த App-ல் Voice Entry-க்கு Microphone, ஆவணப் படம் எடுக்க Camera, படங்களைத் தேர்வு செய்ய Photos அனுமதி தேவை. ஒவ்வொரு வசதியையும் முதலில் பயன்படுத்தும்போது Android அனுமதி கேட்கும். All Apps Assistant பயன்படுத்தினால் Accessibility அனுமதியை Android Settings-ல் நீங்களே இயக்க வேண்டும். தேவையில்லாத அனுமதியை வழங்க வேண்டாம்.", en: "Voice Entry needs microphone access. Taking document photos needs camera access, and choosing existing pictures needs photo access. Android will ask when you first use each feature. All Apps Assistant also requires you to enable Accessibility in Android Settings yourself. Do not grant permissions you do not need.", hi: "वॉइस एंट्री के लिए माइक्रोफ़ोन, दस्तावेज़ की फ़ोटो लेने के लिए कैमरा और मौजूदा तस्वीर चुनने के लिए फ़ोटो की अनुमति चाहिए। हर सुविधा पहली बार उपयोग करने पर Android अनुमति माँगेगा। All Apps Assistant के लिए Android Settings में Accessibility आपको स्वयं चालू करनी होगी। अनावश्यक अनुमति न दें।" },
+  "சரி, தொடரலாம்": { ta: "சரி, தொடரலாம்", en: "OK, continue", hi: "ठीक है, जारी रखें" },
 };
 
 export function translateAppText(value, language = 'ta') {
