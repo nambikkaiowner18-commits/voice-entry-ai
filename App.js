@@ -1095,12 +1095,19 @@ export default function App() {
   };
 
   const removePdfNote = async (id) => {
-    const next = pdfNotes.filter((note) => note.id !== id);
+    if (pdfLocalSaveLockRef.current) {
+      setScanNotice('PDF குறிப்பு அல்லது bookmark சேமிக்கப்படுகிறது. காத்திருக்கவும்.');
+      return;
+    }
+    pdfLocalSaveLockRef.current = true;
     try {
+      const next = pdfNotes.filter((note) => note.id !== id);
       await AsyncStorage.setItem(getPdfNotesStorageKey(), JSON.stringify(next));
       setPdfNotes(next);
     } catch (error) {
       setScanNotice('குறிப்பை நீக்க முடியவில்லை.');
+    } finally {
+      pdfLocalSaveLockRef.current = false;
     }
   };
 
