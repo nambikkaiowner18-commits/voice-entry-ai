@@ -478,21 +478,21 @@ export default function App() {
 
   const handleAuth = async () => {
     if (!isSupabaseConfigured) {
-      Alert.alert('Supabase setup தேவை', 'Project URL மற்றும் Publishable Key-ஐ app environment-ல் அமைக்க வேண்டும்.');
+      Alert.alert(t('Supabase setup required'), t('Configure the Project URL and Publishable Key in the app environment.'));
       return;
     }
     if (!email.trim() || !password) {
-      Alert.alert('விவரங்கள் தேவை', 'Email மற்றும் Password இரண்டையும் உள்ளிடுங்கள்.');
+      Alert.alert(t('Details required'), t('Enter both your email and password.'));
       return;
     }
     if (authMode === 'signup' && password.length < 6) {
-      Alert.alert('Password சரிபார்க்கவும்', 'குறைந்தது 6 எழுத்துகள் கொண்ட Password பயன்படுத்துங்கள்.');
+      Alert.alert(t('Check your password'), t('Use a password with at least 6 characters.'));
       return;
     }
     setBusy(true);
     try {
       if (authMode === 'signup' && signupName.trim().length > 80) {
-        Alert.alert('பெயரைச் சரிபார்க்கவும்', 'பெயர் 80 எழுத்துகளுக்குள் இருக்க வேண்டும்.');
+        Alert.alert(t('Check the name'), t('The name must be 80 characters or fewer.'));
         return;
       }
       const result = authMode === 'signup'
@@ -500,7 +500,7 @@ export default function App() {
         : await signInWithEmail(email.trim(), password);
       if (result.error) throw result.error;
       if (authMode === 'signup' && !result.data.session) {
-        Alert.alert('Email சரிபார்ப்பு தேவை', 'Supabase அனுப்பிய confirmation link-ஐ திறந்த பிறகு Login செய்யுங்கள்.');
+        Alert.alert(t('Email confirmation required'), t('Open the confirmation link sent by Supabase, then log in.'));
         setAuthMode('login');
         setPassword('');
       } else {
@@ -508,7 +508,7 @@ export default function App() {
         setPassword('');
       }
     } catch (error) {
-      Alert.alert('Login பிரச்சினை', friendlyAuthError(error));
+      Alert.alert(t('Login problem'), friendlyAuthError(error));
     } finally {
       setBusy(false);
     }
@@ -516,7 +516,7 @@ export default function App() {
 
   const handleReset = async () => {
     if (!email.trim()) {
-      Alert.alert('Email தேவை', 'Password reset link பெற உங்கள் Email-ஐ உள்ளிடுங்கள்.');
+      Alert.alert(t('Email required'), t('Enter your email to receive a password reset link.'));
       return;
     }
     if (!isSupabaseConfigured) {
@@ -527,10 +527,10 @@ export default function App() {
     try {
       const { error } = await sendPasswordReset(email.trim());
       if (error) throw error;
-      Alert.alert('Email அனுப்பப்பட்டது', 'Password reset link உங்கள் Email-க்கு அனுப்பப்பட்டது.');
+      Alert.alert(t('Email sent'), t('A password reset link has been sent to your email.'));
       setAuthMode('login');
     } catch (error) {
-      Alert.alert('பிரச்சினை', friendlyAuthError(error));
+      Alert.alert(t('Something went wrong'), friendlyAuthError(error));
     } finally {
       setBusy(false);
     }
@@ -559,7 +559,7 @@ export default function App() {
       const { error } = await signOutUser();
       if (error) throw error;
     } catch (error) {
-      Alert.alert('Logout பிரச்சினை', friendlyAuthError(error));
+      Alert.alert(t('Logout problem'), friendlyAuthError(error));
     }
   };
 
@@ -1832,7 +1832,7 @@ export default function App() {
               style={styles.authInput}
               value={email}
               onChangeText={setEmail}
-              placeholder="உங்கள் email"
+              placeholder={t('Email address')}
               placeholderTextColor="#8190A5"
               keyboardType="email-address"
               autoCapitalize="none"
@@ -1845,7 +1845,7 @@ export default function App() {
                 style={styles.authInput}
                 value={password}
                 onChangeText={setPassword}
-                placeholder="குறைந்தது 6 எழுத்துகள்"
+                placeholder={t('At least 6 characters')}
                 placeholderTextColor="#8190A5"
                 secureTextEntry
                 autoCapitalize="none"
@@ -2740,7 +2740,7 @@ export default function App() {
             <Text style={styles.brandEyebrow}>{t('YOUR PERSONAL AI ASSISTANT')}</Text>
             <Text style={styles.homeGreeting}>{t('வணக்கம்!')}</Text>
           </View>
-          <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('profile')} style={styles.profileButton} accessibilityLabel="My Profile">
+          <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('profile')} style={styles.profileButton} accessibilityLabel={t('My Profile')}>
             <Text style={styles.profileButtonText}>●</Text>
           </TouchableOpacity>
         </View>
