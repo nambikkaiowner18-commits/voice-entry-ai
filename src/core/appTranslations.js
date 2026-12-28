@@ -5,6 +5,10 @@ export const APP_LANGUAGES = Object.freeze([
 ]);
 
 const TEXT = {
+  'மதிப்பை நிரப்பவா?': { ta: 'மதிப்பை நிரப்பவா?', en: 'Fill this value?', hi: 'क्या यह मान भरें?' },
+  'Android Recent Apps திறக்கும். அங்கே நீங்கள் அதே App-ஐத் தேர்ந்தெடுத்தால், அதே அடையாளமுள்ள field இன்னும் தேர்ந்தெடுக்கப்பட்டிருந்தால் மட்டும் இந்த உரை நிரப்பப்படும். ஏற்கனவே உள்ள field text மாற்றப்படலாம். Form submit செய்யப்படாது.': { ta: 'Android Recent Apps திறக்கும். அங்கே அதே App-ஐத் தேர்ந்தெடுத்தால், அதே Field இன்னும் தேர்ந்தெடுக்கப்பட்டிருந்தால் மட்டுமே இந்த உரை நிரப்பப்படும். ஏற்கனவே உள்ள உரை மாற்றப்படலாம். Form Submit செய்யப்படாது.', en: 'Android Recent Apps will open. If you choose the same app and the same field is still selected, this text will be inserted. Existing field text may be replaced. The form will not be submitted.', hi: 'Android Recent Apps खुलेगा। वही ऐप चुनने पर, यदि वही फ़ील्ड अभी भी चुना हुआ है, तभी यह टेक्स्ट भरा जाएगा। फ़ील्ड का मौजूदा टेक्स्ट बदल सकता है। फ़ॉर्म सबमिट नहीं होगा।' },
+  'Cancel': { ta: 'ரத்து செய்', en: 'Cancel', hi: 'रद्द करें' },
+  'Confirm & Open Recent Apps': { ta: 'உறுதிசெய்து Recent Apps திற', en: 'Confirm & Open Recent Apps', hi: 'पुष्टि करें और Recent Apps खोलें' },
   'Checking...': { ta: 'சரிபார்க்கப்படுகிறது...', en: 'Checking...', hi: 'जाँच हो रही है...' },
   'Loading document...': { ta: 'ஆவணம் ஏற்றப்படுகிறது...', en: 'Loading document...', hi: 'दस्तावेज़ लोड हो रहा है...' },
   'of': { ta: ' / ', en: 'of', hi: 'में से' },
