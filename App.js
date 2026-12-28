@@ -1594,6 +1594,11 @@ export default function App() {
   };
 
   const runImageOcr = async () => {
+    if (ocrScriptKey === 'TAMIL') {
+      setOcrText('');
+      setScanNotice('தமிழ் OCR இந்த build-ல் இன்னும் செயல்படுத்தப்படவில்லை. Tamil எழுத்துகளை தவறாக English ஆக வாசிக்காமல் பாதுகாப்புக்காக நிறுத்தியுள்ளோம்.');
+      return;
+    }
     if (!scanImage?.uri) {
       setScanNotice('முதலில் ஒரு படம் எடுக்கவும் அல்லது தேர்ந்தெடுக்கவும்.');
       return;
@@ -1617,7 +1622,7 @@ export default function App() {
       const recognizedText = typeof result?.text === 'string' ? result.text.trim() : '';
       const text = recognizedText.slice(0, 30000);
       setOcrText(text);
-      const selectedLabel = OCR_SCRIPT_OPTIONS.find((option) => option.key === ocrScriptKey)?.label || 'Latin';
+      const selectedLabel = OCR_SCRIPT_OPTIONS.find((option) => option.key === ocrScriptKey)?.label || 'English / Latin';
       setScanNotice(text
         ? selectedLabel + ' எழுத்துமுறை வாசிப்பு முடிந்தது. ' +
           (recognizedText.length > 30000 ? 'முதல் 30,000 எழுத்துகள் மட்டும் காட்டப்படுகின்றன. ' : '') +
@@ -2365,11 +2370,11 @@ export default function App() {
             <Text style={styles.scanFileName}>{t('Photo Text Language / எழுத்துமுறை')}</Text>
             <Text style={styles.scanActionHint}>{t('Photo எடுப்பதற்கு முன்பே படத்தில் உள்ள எழுத்தின் மொழியைத் தேர்வு செய்யலாம்.')}</Text>
             <View style={styles.ocrScriptOptions}>
-              {OCR_SCRIPT_OPTIONS.map((option) => (
+              {[...OCR_SCRIPT_OPTIONS, ...OCR_UNSUPPORTED_SCRIPTS].map((option) => (
                 <TouchableOpacity accessibilityRole="button"
                   key={option.key}
                   style={[styles.ocrScriptOption, ocrScriptKey === option.key && styles.ocrScriptOptionSelected]}
-                  onPress={() => { setOcrScriptKey(option.key); setOcrText(''); setScanNotice(option.label + ' OCR தேர்ந்தெடுக்கப்பட்டது. படம் எடுத்த பிறகு Read OCR அழுத்துங்கள்.'); }}
+                  onPress={() => { setOcrScriptKey(option.key); setOcrText(''); setScanNotice(option.key === 'TAMIL' ? 'தமிழ் OCR விருப்பம் தேர்ந்தெடுக்கப்பட்டது. இந்த build-ல் Tamil OCR engine இன்னும் சேர்க்கப்படவில்லை.' : option.label + ' OCR தேர்ந்தெடுக்கப்பட்டது. படம் எடுத்த பிறகு Read OCR அழுத்துங்கள்.'); }}
                   disabled={ocrBusy}
                 >
                   <Text style={[styles.ocrScriptOptionText, ocrScriptKey === option.key && styles.ocrScriptOptionTextSelected]}>{option.label}</Text>
