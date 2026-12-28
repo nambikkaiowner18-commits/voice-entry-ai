@@ -55,10 +55,10 @@ test('authentication prompts and input hints translate in all supported language
     'Email address',
     'At least 6 characters',
   ];
-  for (const language of ['ta', 'en', 'hi']) {
-    for (const key of keys) {
-      assert.notEqual(translateAppText(key, language), key, key + ' should have a ' + language + ' translation');
-    }
+  for (const key of keys) {
+    assert.equal(translateAppText(key, 'en'), key, key + ' should remain readable in English');
+    assert.notEqual(translateAppText(key, 'ta'), key, key + ' should have a Tamil translation');
+    assert.notEqual(translateAppText(key, 'hi'), key, key + ' should have a Hindi translation');
   }
 });
 
@@ -71,10 +71,17 @@ test('remaining authentication, PDF loading and accessibility labels translate i
     'Loading document...',
     'Checking...',
   ];
-  for (const language of ['ta', 'en', 'hi']) {
-    for (const key of keys) {
-      assert.notEqual(translateAppText(key, language), key, key + ' should have a ' + language + ' translation');
-    }
+  const tamilSourceKeys = ['உங்கள் email', 'குறைந்தது 6 எழுத்துகள்'];
+  const englishSourceKeys = ['Page', 'of', 'Loading document...', 'Checking...'];
+  for (const key of tamilSourceKeys) {
+    assert.equal(translateAppText(key, 'ta'), key, key + ' should remain readable in Tamil');
+    assert.notEqual(translateAppText(key, 'en'), key, key + ' should have an English translation');
+    assert.notEqual(translateAppText(key, 'hi'), key, key + ' should have a Hindi translation');
+  }
+  for (const key of englishSourceKeys) {
+    assert.equal(translateAppText(key, 'en'), key, key + ' should remain readable in English');
+    assert.notEqual(translateAppText(key, 'ta'), key, key + ' should have a Tamil translation');
+    assert.notEqual(translateAppText(key, 'hi'), key, key + ' should have a Hindi translation');
   }
   assert.equal(translateAppText('Page', 'en'), 'Page');
   assert.equal(translateAppText('Loading document...', 'ta'), 'ஆவணம் ஏற்றப்படுகிறது...');
