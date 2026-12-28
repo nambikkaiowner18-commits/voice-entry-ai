@@ -457,6 +457,15 @@ const TEXT = {
   "PDF preview திறக்க முடியவில்லை.": { ta: "PDF preview திறக்க முடியவில்லை.", en: "Could not open the PDF preview.", hi: "PDF preview नहीं खोल सके।" },
   "மதிப்பு சேர்க்கப்பட்டது. PDF-ஐ சேமிப்பதற்கு முன் எல்லா values-யும் சரிபார்க்கவும்.": { ta: "மதிப்பு சேர்க்கப்பட்டது. PDF-ஐ சேமிப்பதற்கு முன் எல்லா values-யும் சரிபார்க்கவும்.", en: "Value added. Review all values before saving the PDF.", hi: "मान जोड़ा गया। PDF सेव करने से पहले सभी मान जाँचें।" },
   "ஏற்கெனவே உள்ள Form மதிப்புகளுடன் பொருந்துகின்றன. எதுவும் மாற்றப்படவில்லை.": { ta: "ஏற்கெனவே உள்ள Form மதிப்புகளுடன் பொருந்துகின்றன. எதுவும் மாற்றப்படவில்லை.", en: "match existing form values. Nothing was changed.", hi: "मौजूदा Form मानों से मेल खाते हैं। कुछ भी नहीं बदला गया।" },
+  "செயல்படுகிறது": { ta: "செயல்படுகிறது", en: "Working...", hi: "काम हो रहा है..." },
+  "Text input": { ta: "Text input", en: "Text input", hi: "टेक्स्ट इनपुट" },
+  "சில விவரங்கள் தேவை": { ta: "சில விவரங்கள் தேவை", en: "Some details are required", hi: "कुछ विवरण आवश्यक हैं" },
+  "சரிபார்க்க வேண்டியவை:": { ta: "சரிபார்க்க வேண்டியவை:", en: "Please review:", hi: "कृपया जाँचें:" },
+  "Form Review": { ta: "Form Review", en: "Form review", hi: "Form की समीक्षा" },
+  "விவரங்கள் சரிபார்க்கப்பட்டன. இது local preview மட்டுமே; எந்த website-க்கும் submit செய்யப்படவில்லை.": { ta: "விவரங்கள் சரிபார்க்கப்பட்டன. இது local preview மட்டுமே; எந்த website-க்கும் submit செய்யப்படவில்லை.", en: "Details have been reviewed. This is only a local preview; nothing has been submitted to any website.", hi: "विवरण जाँचे गए हैं। यह केवल local preview है; किसी वेबसाइट पर submit नहीं किया गया है।" },
+  "Gallery திறக்கவில்லை": { ta: "Gallery திறக்கவில்லை", en: "Could not open Gallery", hi: "Gallery नहीं खुल सकी" },
+  "கோப்பைத் திறக்க முடியவில்லை": { ta: "கோப்பைத் திறக்க முடியவில்லை", en: "Could not open the file", hi: "फ़ाइल नहीं खुल सकी" },
+  "மீண்டும் முயற்சிக்கவும்.": { ta: "மீண்டும் முயற்சிக்கவும்.", en: "Please try again.", hi: "फिर से कोशिश करें।" },
 };
 
 export function translateAppText(value, language = 'ta') {
