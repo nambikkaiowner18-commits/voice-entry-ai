@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share, AppState, BackHandler,
-  TouchableOpacity, View, Alert, ActivityIndicator,
+  TouchableOpacity, View, Alert, ActivityIndicator, ToastAndroid,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
@@ -311,7 +311,7 @@ export default function App() {
         return true;
       }
       lastBackPressRef.current = now;
-      Alert.alert('Voice Entry AI', t('Press back again to exit'));
+      ToastAndroid.show(t('Press back again to exit'), ToastAndroid.SHORT);
       return true;
     });
     return () => subscription.remove();
