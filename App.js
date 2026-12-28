@@ -69,6 +69,7 @@ export default function App() {
   const [profileNotice, setProfileNotice] = useState('');
   const [language, setLanguage] = useState('ta-IN');
   const [appLanguage, setAppLanguage] = useState('ta');
+  const [appLanguageReady, setAppLanguageReady] = useState(false);
   const t = (value) => translateAppText(value, appLanguage);
   const changeAppLanguage = (code) => {
     setAppLanguage(code);
@@ -88,7 +89,8 @@ export default function App() {
     let active = true;
     AsyncStorage.getItem('voice-entry-ai-app-language-v1')
       .then((saved) => { if (active && ['ta', 'en', 'hi'].includes(saved)) setAppLanguage(saved); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => { if (active) setAppLanguageReady(true); });
     return () => { active = false; };
   }, []);
   useEffect(() => () => {
@@ -263,7 +265,7 @@ export default function App() {
 
   // Explain permissions once before the user first opens camera or starts voice mode.
   useEffect(() => {
-    if (!authReady || permissionIntroShownRef.current) return;
+    if (!authReady || !appLanguageReady || permissionIntroShownRef.current) return;
     permissionIntroShownRef.current = true;
     let active = true;
     AsyncStorage.getItem('voice-entry-ai-permission-intro-v1')
@@ -278,7 +280,7 @@ export default function App() {
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [authReady]);
+  }, [authReady, appLanguageReady]);
 
   // Android Back always returns to the in-app menu instead of closing a feature screen.
   useEffect(() => {
