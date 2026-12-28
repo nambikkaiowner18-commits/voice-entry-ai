@@ -157,6 +157,18 @@ const TEXT = {
   "Privacy: Image OCR on-device-ல் நடைபெறும். எந்த கோப்பும் இப்போது server-க்கு upload செய்யப்படாது. கையெழுத்து மற்றும் தமிழ் OCR துல்லியம் இன்னும் உறுதிப்படுத்தப்படவில்லை; எல்லா முடிவுகளையும் சரிபார்க்கவும்.": { ta: "Privacy: Image OCR on-device-ல் நடைபெறும். எந்த கோப்பும் இப்போது server-க்கு upload செய்யப்படாது. கையெழுத்து மற்றும் தமிழ் OCR துல்லியம் இன்னும் உறுதிப்படுத்தப்படவில்லை; எல்லா முடிவுகளையும் சரிபார்க்கவும்.", en: "Privacy: Image OCR runs on this device. Files are not uploaded to a server. Handwriting and Tamil OCR accuracy are not guaranteed; review every result.", hi: "गोपनीयता: इमेज OCR इसी डिवाइस पर चलता है। फ़ाइलें सर्वर पर अपलोड नहीं होतीं। हस्तलेखन और तमिल OCR की सटीकता की गारंटी नहीं है; हर परिणाम जाँचें।" },
   "Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.": { ta: "Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.", en: "Android Settings → Accessibility → Installed apps → Voice Entry AI. Enable this service only if you choose to use it.", hi: "Android Settings → Accessibility → Installed apps → Voice Entry AI. इस सेवा को तभी चालू करें जब आप इसका उपयोग करना चाहें।" },
   "Field Hint-ஐத் தெளிவாகச் சொல்லி, “Name is Arun” அல்லது “Name: Arun” என்றால் பொருந்தும் பெயர் prefix மட்டும் நீக்கப்படும்; சாதாரணமாகச் சொன்ன மதிப்பு அப்படியே இருக்கும். இறுதி நிரப்புதல் முன் உங்கள் confirmation அவசியம். சில Apps இந்த metadata-ஐ வழங்காமல் இருக்கலாம்.": { ta: "Field Hint-ஐத் தெளிவாகச் சொல்லி, “Name is Arun” அல்லது “Name: Arun” என்றால் பொருந்தும் பெயர் prefix மட்டும் நீக்கப்படும்; சாதாரணமாகச் சொன்ன மதிப்பு அப்படியே இருக்கும். இறுதி நிரப்புதல் முன் உங்கள் confirmation அவசியம். சில Apps இந்த metadata-ஐ வழங்காமல் இருக்கலாம்.", en: "Say the field hint clearly. If you say “Name is Arun” or “Name: Arun”, only the matching name prefix is removed; other spoken values remain unchanged. Your confirmation is required before insertion. Some apps may not provide this metadata.", hi: "फ़ील्ड का संकेत साफ़ बोलें। “Name is Arun” या “Name: Arun” कहने पर केवल मेल खाने वाला नाम हटेगा; बाकी बोला गया मान वैसा ही रहेगा। भरने से पहले आपकी पुष्टि ज़रूरी है। कुछ ऐप यह जानकारी नहीं देते।" },
+  "VOICE_LANGUAGE": { ta: "குரல் மொழி", en: "VOICE LANGUAGE", hi: "आवाज़ की भाषा" },
+  "GET THINGS DONE": { ta: "வேலைகளை எளிதாக்குங்கள்", en: "GET THINGS DONE", hi: "काम आसान बनाएँ" },
+  "LIVE TRANSCRIPT": { ta: "நேரடி குரல் உரை", en: "LIVE TRANSCRIPT", hi: "लाइव ट्रांसक्रिप्ट" },
+  "LISTENING": { ta: "கேட்டுக்கொண்டிருக்கிறது", en: "LISTENING", hi: "सुन रहा है" },
+  "READY": { ta: "தயார்", en: "READY", hi: "तैयार" },
+  "STOP VOICE MODE": { ta: "குரல் முறையை நிறுத்து", en: "STOP VOICE MODE", hi: "वॉइस मोड रोकें" },
+  "START VOICE MODE": { ta: "குரல் முறையைத் தொடங்கு", en: "START VOICE MODE", hi: "वॉइस मोड शुरू करें" },
+  "■ Stop": { ta: "■ நிறுத்து", en: "■ Stop", hi: "■ रोकें" },
+  "▶ Resume": { ta: "▶ தொடரவும்", en: "▶ Resume", hi: "▶ फिर शुरू करें" },
+  "Ⅱ Pause": { ta: "Ⅱ இடைநிறுத்து", en: "Ⅱ Pause", hi: "Ⅱ रोकें" },
+  "APP_LANGUAGE": { ta: "APP மொழி", en: "APP LANGUAGE", hi: "ऐप की भाषा" },
+  "உங்கள் பெயர்": { ta: "உங்கள் பெயர்", en: "Your name", hi: "आपका नाम" },
 };
 
 export function translateAppText(value, language = 'ta') {
