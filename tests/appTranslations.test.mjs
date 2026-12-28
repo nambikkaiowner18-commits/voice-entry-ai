@@ -31,3 +31,33 @@ test('unknown text and language safely fall back to source Tamil text', () => {
   assert.equal(translateAppText('வணக்கம்!', 'unknown'), 'வணக்கம்!');
   assert.equal(translateAppText(null, 'en'), null);
 });
+
+
+test('authentication prompts and input hints translate in all supported languages', () => {
+  const keys = [
+    'Supabase setup required',
+    'Configure the Project URL and Publishable Key in the app environment.',
+    'Details required',
+    'Enter both your email and password.',
+    'Check your password',
+    'Use a password with at least 6 characters.',
+    'Check the name',
+    'The name must be 80 characters or fewer.',
+    'Email confirmation required',
+    'Open the confirmation link sent by Supabase, then log in.',
+    'Email required',
+    'Enter your email to receive a password reset link.',
+    'Email sent',
+    'A password reset link has been sent to your email.',
+    'Something went wrong',
+    'Login problem',
+    'Logout problem',
+    'Email address',
+    'At least 6 characters',
+  ];
+  for (const language of ['ta', 'en', 'hi']) {
+    for (const key of keys) {
+      assert.notEqual(translateAppText(key, language), key, key + ' should have a ' + language + ' translation');
+    }
+  }
+});
