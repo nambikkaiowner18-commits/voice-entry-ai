@@ -2277,7 +2277,6 @@ export default function App() {
                     ))}
                   </>
                 ) : null}
-              </View>
               <Text style={styles.pdfPreviewHint}>Swipe to move between pages. Pinch or double-tap to zoom.</Text>
             </View>
           ) : null}
