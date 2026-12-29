@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.app.PendingIntent
 import android.os.Build
 import android.os.IBinder
 import android.content.pm.ServiceInfo
@@ -44,6 +45,15 @@ class VoiceEntryMicrophoneService : Service() {
       return START_NOT_STICKY
     }
 
+    val stopIntent = Intent(this, VoiceEntryMicrophoneService::class.java).apply {
+      action = ACTION_STOP
+    }
+    val stopPendingIntent = PendingIntent.getService(
+      this,
+      NOTIFICATION_ID,
+      stopIntent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
     val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       Notification.Builder(this, CHANNEL_ID)
     } else {
@@ -51,10 +61,17 @@ class VoiceEntryMicrophoneService : Service() {
       Notification.Builder(this)
     }.setSmallIcon(android.R.drawable.ic_btn_speak_now)
       .setContentTitle("Voice Entry AI is listening")
-      .setContentText("Switch to another app and speak. Return here to pause or stop.")
+      .setContentText("Microphone active. Switch apps to speak; use Stop to finish.")
       .setCategory(Notification.CATEGORY_SERVICE)
       .setOngoing(true)
       .setOnlyAlertOnce(true)
+      .addAction(
+        Notification.Action.Builder(
+          android.R.drawable.ic_media_pause,
+          "Stop",
+          stopPendingIntent
+        ).build()
+      )
       .build()
 
     try {
