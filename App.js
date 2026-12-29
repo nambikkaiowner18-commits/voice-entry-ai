@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share, AppState, BackHandler,
+  SafeAreaView, ScrollView, StyleSheet, Text, TextInput, Platform, Image, Share, AppState, BackHandler, Animated,
   TouchableOpacity, View, Alert, ActivityIndicator, ToastAndroid,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -185,6 +185,7 @@ export default function App() {
   const [accessibilityEnabled, setAccessibilityEnabled] = useState(false);
   const [accessibilityConnected, setAccessibilityConnected] = useState(false);
   const [accessibilityCheckBusy, setAccessibilityCheckBusy] = useState(false);
+  const settingsGuidePulse = useRef(new Animated.Value(0)).current;
   const [focusedExternalField, setFocusedExternalField] = useState(null);
   const [focusedFieldCheckBusy, setFocusedFieldCheckBusy] = useState(false);
   const [pendingExternalValue, setPendingExternalValue] = useState('');
@@ -249,6 +250,16 @@ export default function App() {
     setPendingExternalError('');
     setFocusedExternalField(null);
   }, [screen]);
+
+  useEffect(() => {
+    const pulse = Animated.loop(Animated.sequence([
+      Animated.timing(settingsGuidePulse, { toValue: 0.35, duration: 650, useNativeDriver: true }),
+      Animated.timing(settingsGuidePulse, { toValue: 0, duration: 650, useNativeDriver: true }),
+    ]));
+    if (screen === 'crossApp' && !accessibilityEnabled) pulse.start();
+    else pulse.stop();
+    return () => pulse.stop();
+  }, [screen, accessibilityEnabled, settingsGuidePulse]);
 
   useEffect(() => {
     if (screen !== 'crossApp') return undefined;
@@ -2006,13 +2017,13 @@ export default function App() {
             <Text style={styles.sectionTitle}>{t('Smart Scanner')}</Text>
           </View>
           {renderAppLanguageSelector()}
-          <Text style={styles.title}>{t('Scan & Read')}</Text>
-          <Text style={styles.subtitle}>{t('படிவம், ரசீது, ஆவணங்களை எளிதாக வாசிக்கவும்')}</Text>
+          <Text style={styles.title}>{t('Smart Document Scanner')}</Text>
+          <Text style={styles.subtitle}>{t('காகிதத்தை frame-க்குள் வைத்தால் edge detection மற்றும் auto-capture உதவும். பிறகு crop, rotate, filters, clean-up செய்து PDF-ஆக சேமிக்கலாம்.')}</Text>
           <View style={styles.scanActionGrid}>
             <TouchableOpacity accessibilityRole="button" style={styles.scanAction} onPress={captureScanPhoto}>
               <Text style={styles.scanIcon}>📷</Text>
-              <Text style={styles.scanActionTitle}>{t('Take Photo')}</Text>
-              <Text style={styles.scanActionHint}>{t('Camera மூலம் scan')}</Text>
+              <Text style={styles.scanActionTitle}>{t('Auto Document Scan')}</Text>
+              <Text style={styles.scanActionHint}>{t('Auto edge • capture • crop')}</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={styles.scanAction} onPress={chooseScanImage}>
               <Text style={styles.scanIcon}>🖼️</Text>
@@ -2654,9 +2665,9 @@ export default function App() {
           {renderAppLanguageSelector()}
           <Text style={styles.title}>{t('எந்த App-லிருந்தாலும் உதவி')}</Text>
           <Text style={styles.subtitle}>{t('Android Accessibility அனுமதி மூலம் ஆதரிக்கப்படும் Apps-ல் form fields-ஐ கண்டறிய அடித்தளம்.')}</Text>
-          <View style={styles.transcriptCard}>
+          <Animated.View style={[styles.transcriptCard, { opacity: settingsGuidePulse.interpolate({ inputRange: [0, 0.35], outputRange: [1, 0.78] }) }]}>
             <Text style={styles.transcriptTitle}>{t('STEP 1 · ACCESSIBILITY PERMISSION')}</Text>
-            <Text style={styles.status}>{t('Android Settings → Accessibility → Installed apps → Voice Entry AI. இந்த Service-ஐ நீங்கள் விரும்பினால் மட்டும் Enable செய்யுங்கள்.')}</Text>
+            <Text style={styles.status}>{t('Voice Entry AI Settings பக்கத்தைத் திறக்கும். அங்கே “Use Voice Entry AI” switch-ஐ ON செய்து Allow/Enable அழுத்துங்கள். பிறகு Back அழுத்தி இந்த App-க்கு வாருங்கள்; permission தானாகச் சரிபார்க்கப்படும்.')}</Text>
             <Text style={styles.status}>{t(accessibilityCheckBusy ? 'Permission status சரிபார்க்கப்படுகிறது...' : accessibilityEnabled ? '✓ Accessibility அனுமதி Enable செய்யப்பட்டுள்ளது.' : 'Accessibility அனுமதி இன்னும் Enable செய்யப்படவில்லை.')}</Text>
             <Text style={styles.status}>{t(accessibilityConnected ? '✓ Accessibility service தற்போது இயங்குகிறது.' : accessibilityEnabled ? 'Permission ON. Service connection இன்னும் உறுதியாகவில்லை.' : 'Service connect ஆகவில்லை; முதலில் permission Enable செய்யுங்கள்.')}</Text>
             <TouchableOpacity accessibilityRole="button" style={styles.documentReadButton} onPress={async () => {
@@ -2673,9 +2684,9 @@ export default function App() {
             </TouchableOpacity>
 
             <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={handleOpenAccessibilitySettings}>
-              <Text style={styles.primaryButtonText}>{t('Open Android Accessibility Settings')}</Text>
+              <Text style={styles.primaryButtonText}>{t('Open Voice Entry AI Permission Settings')}</Text>
             </TouchableOpacity>
-          </View>
+          </Animated.View>
           <View style={styles.transcriptCard}>
             <Text style={styles.transcriptTitle}>{t('STEP 2 · FOCUSED FIELD CHECK')}</Text>
             <Text style={styles.status}>{t('வேறு App-ல் ஒரு சாதாரண text field-ஐத் தேர்ந்தெடுத்து Voice Entry AI-க்கு திரும்பி கீழே Check அழுத்துங்கள். சமீபத்திய field-ன் label metadata மட்டும் காட்டப்படும்; உள்ளே உள்ள text/value படிக்கப்படாது.')}</Text>
