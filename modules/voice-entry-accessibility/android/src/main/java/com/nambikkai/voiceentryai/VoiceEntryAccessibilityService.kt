@@ -76,6 +76,58 @@ class VoiceEntryAccessibilityService : AccessibilityService() {
       return returned
     }
 
+    /**
+     * Insert a just-recognized value into the exact field currently focused
+     * in the external app. The app package, window, stable view ID, editability,
+     * visibility, enabled state, and password flag are all revalidated natively.
+     */
+    fun insertIntoFocusedField(
+      value: String,
+      expectedPackage: String,
+      expectedViewId: String,
+      expectedWindowId: String
+    ): Boolean {
+      val service = activeService ?: return false
+      if (value.isBlank() || value.length > 4000) return false
+      if (expectedPackage.isBlank() || expectedViewId.isBlank() || expectedWindowId.isBlank()) return false
+      val target = getFocusedFieldInfo() ?: return false
+      if (
+        target["appPackage"] != expectedPackage ||
+        target["viewId"] != expectedViewId ||
+        target["windowId"] != expectedWindowId
+      ) return false
+      val root = service.rootInActiveWindow ?: return false
+      var focused: AccessibilityNodeInfo? = null
+      try {
+        if (
+          root.packageName?.toString() != expectedPackage ||
+          root.windowId.toString() != expectedWindowId
+        ) return false
+        focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+        val node = focused ?: return false
+        if (
+          !node.isEditable ||
+          node.isPassword ||
+          !node.isEnabled ||
+          !node.isVisibleToUser ||
+          node.viewIdResourceName != expectedViewId
+        ) return false
+        val args = android.os.Bundle().apply {
+          putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
+        }
+        val inserted = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+        if (inserted) {
+          Toast.makeText(service, "Voice Entry AI: Text inserted", Toast.LENGTH_SHORT).show()
+        }
+        return inserted
+      } catch (_: Exception) {
+        return false
+      } finally {
+        focused?.recycle()
+        root.recycle()
+      }
+    }
+
     private fun clearPendingInsert() {
       pendingInsertTimeoutHandler.removeCallbacksAndMessages(null)
       pendingInsertTarget = null
