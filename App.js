@@ -293,7 +293,17 @@ export default function App() {
         Alert.alert(
           t('Voice Entry AI அனுமதிகள்'),
           t('இந்த App-ல் Voice Entry-க்கு Microphone, ஆவணப் படம் எடுக்க Camera, படங்களைத் தேர்வு செய்ய Photos அனுமதி தேவை. ஒவ்வொரு வசதியையும் முதலில் பயன்படுத்தும்போது Android அனுமதி கேட்கும். All Apps Assistant பயன்படுத்தினால் Accessibility அனுமதியை Android Settings-ல் நீங்களே இயக்க வேண்டும். தேவையில்லாத அனுமதியை வழங்க வேண்டாம்.'),
-          [{ text: t('சரி, தொடரலாம்'), onPress: () => AsyncStorage.setItem('voice-entry-ai-permission-intro-v1', '1').catch(() => {}) }],
+          [{ text: t('சரி, தொடரலாம்'), onPress: () => {
+            AsyncStorage.setItem('voice-entry-ai-permission-intro-v1', '1').catch(() => {});
+            // Ask for microphone and speech-recognition permissions during first app setup,
+            // using Android's native runtime permission dialog (not the Settings screen).
+            ExpoSpeechRecognitionModule.requestPermissionsAsync()
+              .then((permission) => {
+                if (permission?.granted) setMessage(t('Microphone permission அனுமதிக்கப்பட்டது. Voice Mode பயன்படுத்தத் தயாராக உள்ளது.'));
+                else setMessage(t('Microphone permission வழங்கப்படவில்லை. Voice Mode தொடங்கும்போது மீண்டும் அனுமதி கேட்கலாம்.'));
+              })
+              .catch(() => setMessage(t('Microphone permission கேட்க முடியவில்லை. Voice Mode-ல் Start அழுத்தி மீண்டும் முயற்சிக்கவும்.')));
+          } }],
           { cancelable: false },
         );
       })
