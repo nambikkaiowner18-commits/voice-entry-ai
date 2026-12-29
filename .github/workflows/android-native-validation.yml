@@ -1,6 +1,9 @@
 name: Final Android APK build
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
