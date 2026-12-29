@@ -368,6 +368,7 @@ export default function App() {
     if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
     restartTimerRef.current = null;
     try { ExpoSpeechRecognitionModule.abort(); } catch (_) {}
+    stopVoiceForegroundService().catch(() => {});
     setListeningEnabled(false);
     setListeningPaused(false);
     setRecognizing(false);
@@ -457,7 +458,7 @@ export default function App() {
       if (isFinalResult) {
         finalTranscriptRef.current = (finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText;
         setTranscript(finalTranscriptRef.current);
-        if (screen === 'crossApp') {
+        if (screen === 'crossApp' || (Platform.OS === 'android' && AppState.currentState !== 'active')) {
           // Refresh field metadata at the moment speech arrives. Accessibility
           // only supplies structure (hint/type/IDs), never the field's contents.
           const currentField = await getFocusedAccessibilityFieldInfo();
