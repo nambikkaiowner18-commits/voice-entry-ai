@@ -1888,22 +1888,18 @@ export default function App() {
   const startListening = async () => {
     try {
       if (screen === 'crossApp') {
+        // Starting Voice Mode also refreshes the focused field; no separate
+        // "Check" button is required before the user can begin speaking.
         const latestField = await getFocusedAccessibilityFieldInfo();
-        const sameCheckedField = latestField &&
-          focusedExternalField?.appPackage &&
-          focusedExternalField?.viewId &&
-          focusedExternalField?.windowId &&
-          latestField.appPackage === focusedExternalField.appPackage &&
-          latestField.viewId === focusedExternalField.viewId &&
-          latestField.windowId === focusedExternalField.windowId;
-        if (!sameCheckedField) {
+        if (!latestField?.appPackage || !latestField?.viewId || !latestField?.windowId) {
           setFocusedExternalField(latestField);
           setPendingExternalValue('');
           setPendingExternalTarget(null);
           setPendingExternalError('');
-          setMessage(t('Field மாறிவிட்டது அல்லது காலாவதியாகிவிட்டது. வெளி App-ல் Field தேர்ந்தெடுத்து மீண்டும் Check செய்யுங்கள்.'));
+          setMessage(t('வெளி App-ல் password அல்லாத editable field ஒன்றைத் தேர்ந்தெடுத்து மீண்டும் Start செய்யுங்கள். இந்த App அந்த Field-ஐ பாதுகாப்பாக அடையாளம் காண வேண்டும்.'));
           return;
         }
+        setFocusedExternalField(latestField);
       }
       setMessage(t('Microphone permission கேட்கப்படுகிறது...'));
       const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
