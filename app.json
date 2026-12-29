@@ -32,7 +32,12 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.nambikkai.voiceentryai"
+      "bundleIdentifier": "com.nambikkai.voiceentryai",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Voice Entry AI uses the camera to scan documents.",
+        "NSMicrophoneUsageDescription": "Voice Entry AI uses the microphone for voice entry.",
+        "NSSpeechRecognitionUsageDescription": "Voice Entry AI converts your speech into text."
+      }
     },
     "android": {
       "package": "com.nambikkai.voiceentryai"
