@@ -30,7 +30,7 @@ import { createForm, FIELD_TYPES, validateForm, validateField, normalizeSpokenDi
 import { parseVoiceFieldCommand } from './src/core/voiceFormParser';
 import { parsePdfFormVoiceCommand } from './src/core/pdfVoiceMapper';
 import { parseFocusedFieldUtterance, validateFocusedFieldValue } from './src/core/externalFieldParser';
-import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, getFocusedAccessibilityFieldInfo, openAccessibilitySettings, requestConfirmedExternalInsert } from './modules/voice-entry-accessibility';
+import { isAccessibilityServiceEnabled, isAccessibilityServiceConnected, getFocusedAccessibilityFieldInfo, openAccessibilitySettings, requestConfirmedExternalInsert, startVoiceForegroundService, stopVoiceForegroundService, insertIntoFocusedAccessibilityField } from './modules/voice-entry-accessibility';
 import {
   isSupabaseConfigured, isSupabaseProjectAllowed,
   createEmailAccount, signInWithEmail, sendPasswordReset, signOutUser,
@@ -115,6 +115,7 @@ export default function App() {
     listeningEnabledRef.current = false;
     if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
     try { ExpoSpeechRecognitionModule.abort(); } catch (_) {}
+    stopVoiceForegroundService().catch(() => {});
   }, []);
 
   const startRecognitionSession = () => {
@@ -138,6 +139,7 @@ export default function App() {
       if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
       restartTimerRef.current = null;
       setMessage(t('Voice Recognition தொடங்கவில்லை. Permission அல்லது Speech Service சரிபார்த்து மீண்டும் Start செய்யுங்கள்.'));
+      stopVoiceForegroundService().catch(() => {});
     }
   };
 
@@ -158,6 +160,7 @@ export default function App() {
     if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
     restartTimerRef.current = null;
     try { ExpoSpeechRecognitionModule.stop(); } catch (_) {}
+    stopVoiceForegroundService().catch(() => {});
     setMessage(t('Voice Mode நிறுத்தப்பட்டது.'));
   };
 
@@ -167,10 +170,18 @@ export default function App() {
     if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
     restartTimerRef.current = null;
     try { ExpoSpeechRecognitionModule.stop(); } catch (_) {}
+    stopVoiceForegroundService().catch(() => {});
     setMessage(t('Voice Mode Pause செய்யப்பட்டது.'));
   };
 
-  const resumeListening = () => {
+  const resumeListening = async () => {
+    if (Platform.OS === 'android') {
+      const foregroundStarted = await startVoiceForegroundService();
+      if (!foregroundStarted) {
+        setMessage(t('Background Voice Mode service தொடங்கவில்லை. App-ஐ திறந்த நிலையில் மீண்டும் முயற்சிக்கவும்.'));
+        return;
+      }
+    }
     listeningPausedRef.current = false;
     setListeningPaused(false);
     setMessage(t('மீண்டும் கேட்கத் தொடங்குகிறது...'));
@@ -436,7 +447,7 @@ export default function App() {
       setMessage(t('Voice Mode நிறுத்தப்பட்டது.'));
     }
   });
-  useSpeechRecognitionEvent('result', (event) => {
+  useSpeechRecognitionEvent('result', async (event) => {
     // Ignore late native events after Stop/Pause so stale speech cannot create a pending field value.
     if (!listeningEnabledRef.current || listeningPausedRef.current) return;
     const speechResult = event.results?.[0];
@@ -447,16 +458,36 @@ export default function App() {
         finalTranscriptRef.current = (finalTranscriptRef.current ? finalTranscriptRef.current + ' ' : '') + spokenText;
         setTranscript(finalTranscriptRef.current);
         if (screen === 'crossApp') {
-          const parsedExternalValue = parseFocusedFieldUtterance(focusedExternalField?.hint, spokenText);
-          const checkedExternalValue = validateFocusedFieldValue(focusedExternalField?.inputKind, parsedExternalValue);
-          setPendingExternalValue(checkedExternalValue.value);
-          setPendingExternalError(checkedExternalValue.error || '');
-          setPendingExternalTarget(focusedExternalField ? {
-            appPackage: focusedExternalField.appPackage,
-            viewId: focusedExternalField.viewId,
-            windowId: focusedExternalField.windowId,
-          } : null);
-          setMessage(t('வெளி App field-க்கான மதிப்பு கிடைத்தது. சரிபார்த்து Confirm செய்யுங்கள்.'));
+          // Refresh field metadata at the moment speech arrives. Accessibility
+          // only supplies structure (hint/type/IDs), never the field's contents.
+          const currentField = await getFocusedAccessibilityFieldInfo();
+          const parsedExternalValue = parseFocusedFieldUtterance(currentField?.hint, spokenText);
+          const checkedExternalValue = validateFocusedFieldValue(currentField?.inputKind, parsedExternalValue);
+          const target = currentField ? {
+            appPackage: currentField.appPackage,
+            viewId: currentField.viewId,
+            windowId: currentField.windowId,
+          } : null;
+
+          // When the user has switched to another app, fill the exact focused
+          // field automatically. Native code revalidates app/window/view ID and
+          // rejects password, hidden, disabled, or non-editable fields.
+          if (AppState.currentState !== 'active' && checkedExternalValue.value && !checkedExternalValue.error && target) {
+            const inserted = await insertIntoFocusedAccessibilityField(checkedExternalValue.value, target);
+            if (inserted) {
+              setPendingExternalValue('');
+              setPendingExternalTarget(null);
+              setPendingExternalError('');
+              setMessage(t('குரல் மதிப்பு வெளி App-ல் உள்ள சரியான Field-ல் தானாகச் சேர்க்கப்பட்டது.'));
+            } else {
+              setMessage(t('இந்த Field-ஐ பாதுகாப்பாக நிரப்ப முடியவில்லை. Field மாறியிருக்கலாம் அல்லது App ஆதரிக்கப்படாமல் இருக்கலாம்.'));
+            }
+          } else {
+            setPendingExternalValue(checkedExternalValue.value);
+            setPendingExternalError(checkedExternalValue.error || '');
+            setPendingExternalTarget(target);
+            setMessage(t('வெளி App field-க்கான மதிப்பு கிடைத்தது. சரிபார்த்து Confirm செய்யுங்கள்.'));
+          }
         }
         if (screen === 'scan' && pdfDetectedFields.length > 0) {
           const parsedPdf = parsePdfFormVoiceCommand(pdfDetectedFields, spokenText);
@@ -489,6 +520,7 @@ export default function App() {
       setListeningPaused(false);
       if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
       restartTimerRef.current = null;
+      stopVoiceForegroundService().catch(() => {});
       setMessage(event.message || t('Microphone அல்லது Speech Recognition அனுமதி கிடைக்கவில்லை. Permission சரிபார்த்து மீண்டும் Start செய்யுங்கள்.'));
       return;
     }
@@ -1877,6 +1909,13 @@ export default function App() {
       if (!permission.granted) {
         setMessage(t('Microphone மற்றும் Speech Recognition permission தேவை.'));
         return;
+      }
+      if (Platform.OS === 'android') {
+        const foregroundStarted = await startVoiceForegroundService();
+        if (!foregroundStarted) {
+          setMessage(t('Background Voice Mode service தொடங்கவில்லை. மீண்டும் முயற்சிக்கவும்.'));
+          return;
+        }
       }
       setTranscript('');
       finalTranscriptRef.current = '';
