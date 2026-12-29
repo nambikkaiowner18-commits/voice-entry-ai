@@ -31,7 +31,8 @@
       "./plugins/withVoiceEntryAccessibility"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nambikkai.voiceentryai"
     },
     "android": {
       "package": "com.nambikkai.voiceentryai"
