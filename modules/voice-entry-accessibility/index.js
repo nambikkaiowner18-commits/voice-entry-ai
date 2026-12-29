@@ -55,6 +55,22 @@ export const getFocusedAccessibilityFieldInfo = async () => {
   }
 };
 
+export const insertIntoFocusedAccessibilityField = async (value, target) => {
+  if (Platform.OS !== 'android' || !nativeModule || !target) return false;
+  const { appPackage, viewId, windowId } = target;
+  if (!appPackage || !viewId || !windowId) return false;
+  try {
+    return await nativeModule.insertIntoFocusedField(
+      String(value ?? ''),
+      String(appPackage),
+      String(viewId),
+      String(windowId)
+    );
+  } catch (_) {
+    return false;
+  }
+};
+
 export const openAccessibilitySettings = async () => {
   if (Platform.OS !== 'android' || !nativeModule) return false;
   try {
