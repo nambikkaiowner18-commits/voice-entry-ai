@@ -28,6 +28,24 @@ export const isAccessibilityServiceConnected = async () => {
   }
 };
 
+export const startVoiceForegroundService = async () => {
+  if (Platform.OS !== 'android' || !nativeModule) return true;
+  try {
+    return await nativeModule.startVoiceForegroundService();
+  } catch (_) {
+    return false;
+  }
+};
+
+export const stopVoiceForegroundService = async () => {
+  if (Platform.OS !== 'android' || !nativeModule) return true;
+  try {
+    return await nativeModule.stopVoiceForegroundService();
+  } catch (_) {
+    return false;
+  }
+};
+
 export const getFocusedAccessibilityFieldInfo = async () => {
   if (Platform.OS !== 'android' || !nativeModule) return null;
   try {
