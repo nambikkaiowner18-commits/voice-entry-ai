@@ -2701,6 +2701,8 @@ export default function App() {
           {renderAppLanguageSelector()}
           <Text style={styles.title}>{t('எந்த App-லிருந்தாலும் உதவி')}</Text>
           <Text style={styles.subtitle}>{t('Android Accessibility அனுமதி மூலம் ஆதரிக்கப்படும் Apps-ல் form fields-ஐ கண்டறிய அடித்தளம்.')}</Text>
+{Platform.OS === 'android' ? (
+            <>
           <Animated.View style={[styles.transcriptCard, { opacity: settingsGuidePulse.interpolate({ inputRange: [0, 0.35], outputRange: [1, 0.78] }) }]}>
             <Text style={styles.transcriptTitle}>{t('STEP 1 · ACCESSIBILITY PERMISSION')}</Text>
             <Text style={styles.status}>{t('Voice Entry AI Settings பக்கத்தைத் திறக்கும். அங்கே “Use Voice Entry AI” switch-ஐ ON செய்து Allow/Enable அழுத்துங்கள். பிறகு Back அழுத்தி இந்த App-க்கு வாருங்கள்; permission தானாகச் சரிபார்க்கப்படும்.')}</Text>
@@ -2767,6 +2769,15 @@ export default function App() {
             <Text style={styles.transcriptTitle}>{t('NEXT STEP')}</Text>
             <Text style={styles.status}>{t('Field Hint-ஐத் தெளிவாகச் சொல்லி, “Name is Arun” அல்லது “Name: Arun” என்றால் பொருந்தும் பெயர் prefix மட்டும் நீக்கப்படும்; சாதாரணமாகச் சொன்ன மதிப்பு அப்படியே இருக்கும். இறுதி நிரப்புதல் முன் உங்கள் confirmation அவசியம். சில Apps இந்த metadata-ஐ வழங்காமல் இருக்கலாம்.')}</Text>
           </View>
+            </>
+          ) : (
+            <View style={styles.transcriptCard}>
+              <Text style={styles.transcriptTitle}>{t('iPHONE VOICE ASSISTANT')}</Text>
+              <Text style={styles.status}>{t('iPhone பாதுகாப்பு விதிகளால் Voice Entry AI மற்ற Apps-ஐ பின்னணியில் கேட்டு அவற்றின் fields-ஐ நேரடியாக நிரப்ப முடியாது.')}</Text>
+              <Text style={styles.status}>{t('இந்த App-க்குள் Voice Mode பயன்படுத்தலாம். மற்ற Apps-ல் எழுத, iPhone keyboard-இல் உள்ள microphone Dictation வசதியைப் பயன்படுத்துங்கள்.')}</Text>
+              <Text style={styles.status}>{t('Document Scanner மற்றும் PDF tools iPhone-ல் native iOS வசதிகளைப் பயன்படுத்தும். iOS build மற்றும் iPhone test முடிந்த பிறகே முழு ஆதரவை உறுதி செய்ய முடியும்.')}</Text>
+            </View>
+          )}
         </ScrollView>
       </SafeAreaView>
     );
