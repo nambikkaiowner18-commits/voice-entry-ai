@@ -7,9 +7,32 @@ const SERVICE_NAME = 'com.nambikkai.voiceentryai.VoiceEntryAccessibilityService'
 function withVoiceEntryAccessibility(config) {
   const packageName = config.android?.package;
   config = withAndroidManifest(config, (mod) => {
-    const app = mod.modResults.manifest.application?.[0];
+    const manifest = mod.modResults.manifest;
+    const app = manifest.application?.[0];
     if (!app) throw new Error('Android application node was not found.');
     app.$ = app.$ || {};
+    manifest['uses-permission'] = manifest['uses-permission'] || [];
+    for (const permissionName of [
+      'android.permission.FOREGROUND_SERVICE',
+      'android.permission.FOREGROUND_SERVICE_MICROPHONE',
+      'android.permission.POST_NOTIFICATIONS',
+    ]) {
+      if (!manifest['uses-permission'].some((item) => item.$?.['android:name'] === permissionName)) {
+        manifest['uses-permission'].push({ $: { 'android:name': permissionName } });
+      }
+    }
+    app.service = app.service || [];
+    const microphoneServiceName = 'com.nambikkai.voiceentryai.VoiceEntryMicrophoneService';
+    if (!app.service.some((item) => item.$?.['android:name'] === microphoneServiceName)) {
+      app.service.push({
+        $: {
+          'android:name': microphoneServiceName,
+          'android:label': 'Voice Entry AI Voice Mode',
+          'android:exported': 'false',
+          'android:foregroundServiceType': 'microphone',
+        },
+      });
+    }
     app.$['android:icon'] = '@mipmap/ic_launcher';
     app.$['android:roundIcon'] = '@mipmap/ic_launcher_round';
     app.service = app.service || [];
