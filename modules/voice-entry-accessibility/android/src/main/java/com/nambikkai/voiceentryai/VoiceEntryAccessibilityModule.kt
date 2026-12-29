@@ -45,11 +45,30 @@ class VoiceEntryAccessibilityModule : Module() {
 
     Function("openSettings") {
       val context = appContext.reactContext ?: return@Function false
-      val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+      val serviceComponent = ComponentName(context, VoiceEntryAccessibilityService::class.java)
+      val detailIntent = Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS").apply {
+        putExtra("android.intent.extra.COMPONENT_NAME", serviceComponent.flattenToString())
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       }
-      context.startActivity(intent)
-      true
+      try {
+        // Prefer the Voice Entry AI service's own details page so the user does
+        // not have to search through the full Accessibility settings list.
+        if (detailIntent.resolveActivity(context.packageManager) != null) {
+          context.startActivity(detailIntent)
+          return@Function true
+        }
+      } catch (_: Exception) {
+        // Some Android/OEM Settings apps do not expose the detail destination.
+      }
+      return@Function try {
+        val fallbackIntent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(fallbackIntent)
+        true
+      } catch (_: Exception) {
+        false
+      }
     }
 
   }
