@@ -35,6 +35,41 @@ class VoiceEntryAccessibilityModule : Module() {
       VoiceEntryAccessibilityService.isConnected()
     }
 
+    Function("startVoiceForegroundService") {
+      val context = appContext.reactContext ?: return@Function false
+      val intent = Intent(context, VoiceEntryMicrophoneService::class.java).apply {
+        action = VoiceEntryMicrophoneService.ACTION_START
+      }
+      try {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+          context.startForegroundService(intent)
+        } else {
+          context.startService(intent)
+        }
+        true
+      } catch (_: Exception) {
+        false
+      }
+    }
+
+    Function("stopVoiceForegroundService") {
+      val context = appContext.reactContext ?: return@Function false
+      val intent = Intent(context, VoiceEntryMicrophoneService::class.java).apply {
+        action = VoiceEntryMicrophoneService.ACTION_STOP
+      }
+      try {
+        context.startService(intent)
+        true
+      } catch (_: Exception) {
+        try {
+          context.stopService(Intent(context, VoiceEntryMicrophoneService::class.java))
+          true
+        } catch (_: Exception) {
+          false
+        }
+      }
+    }
+
     Function("getFocusedFieldInfo") {
       VoiceEntryAccessibilityService.getFocusedFieldInfo()
     }
