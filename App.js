@@ -1549,7 +1549,7 @@ export default function App() {
         scannerMode: 'full',
         galleryImportAllowed: true,
         includePdf: isAndroid,
-        quality: 0.92,
+        quality: 1.0, // Preserve maximum image quality on iOS; Android ML Kit uses its native JPEG output.
       });
       const firstPage = result?.pages?.[0];
       if (!firstPage?.uri) {
