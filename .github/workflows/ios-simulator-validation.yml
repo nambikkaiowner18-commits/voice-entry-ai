@@ -1,0 +1,56 @@
+name: iOS Simulator build validation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  ios-simulator-build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check Expo SDK dependency compatibility
+        run: npx expo install --check
+
+      - name: Generate iOS native project
+        run: npx expo prebuild --platform ios --no-install --clean
+
+      - name: Install iOS CocoaPods dependencies
+        run: |
+          cd ios
+          pod install
+
+      - name: Compile iOS Simulator app
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://ofzzzzyzcwlycofdesnl.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "Missing GitHub Actions secret: EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+            exit 1
+          fi
+          xcodebuild \
+            -workspace ios/VoiceEntryAI.xcworkspace \
+            -scheme VoiceEntryAI \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
