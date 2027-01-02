@@ -518,6 +518,11 @@ const TEXT = {
 
 export function translateAppText(value, language = 'ta') {
   if (typeof value !== 'string') return value;
-  const entry = TEXT[value];
+  // First handle source-language keys, then already-rendered strings. The
+  // reverse lookup lets visible status messages switch languages without
+  // losing their original translation key.
+  const entry = TEXT[value] || Object.values(TEXT).find((translations) =>
+    Object.values(translations).some((translated) => translated === value),
+  );
   return entry?.[language] || entry?.ta || value;
 }
