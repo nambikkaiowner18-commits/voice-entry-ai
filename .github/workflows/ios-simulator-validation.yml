@@ -1,12 +1,7 @@
 name: iOS Simulator build validation
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+  # iOS validation is paused while the project is Android-only.
   workflow_dispatch:
 
 jobs:
