@@ -1959,7 +1959,11 @@ export default function App() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.authContainer} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View style={styles.authBrandMark}><Text style={styles.authBrandIcon}>V</Text></View>
+          <View style={styles.authBrandMark}>
+            <View style={styles.brandWave}>
+              {[12, 22, 32, 22, 12].map((height, index) => <View key={index} style={[styles.brandWaveBar, { height }]} />)}
+            </View>
+          </View>
           <Text style={styles.authEyebrow}>{t('YOUR PERSONAL AI ASSISTANT')}</Text>
           <Text style={styles.authMainTitle}>Voice Entry AI</Text>
           <Text style={styles.authSubtitle}>{t('உங்கள் Smart Data Entry Assistant')}</Text>
@@ -2908,7 +2912,11 @@ export default function App() {
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.homeContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.homeHeader}>
-          <View style={styles.brandMark}><Text style={styles.brandMarkText}>V</Text></View>
+          <View style={styles.brandMark}>
+            <View style={styles.brandWave}>
+              {[7, 12, 18, 12, 7].map((height, index) => <View key={index} style={[styles.brandWaveBar, { height }]} />)}
+            </View>
+          </View>
           <View style={styles.homeHeaderText}>
             <Text style={styles.brandEyebrow}>{t('YOUR PERSONAL AI ASSISTANT')}</Text>
             <Text style={styles.homeGreeting}>{t('வணக்கம்!')}</Text>
@@ -2919,6 +2927,7 @@ export default function App() {
         </View>
         <View style={styles.heroCard}>
           <View style={styles.heroGlow} />
+          <View style={styles.heroGlowSecondary} />
           <Text style={styles.heroEyebrow}>VOICE ENTRY AI</Text>
           <Text style={styles.heroTitle}>{t('சொல்லுங்கள்.\nநாங்கள் நிரப்புகிறோம்.')}</Text>
           <Text style={styles.heroSubtitle}>{t('Speak naturally. Fill forms smarter.')}</Text>
@@ -3025,7 +3034,8 @@ const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   authContainer: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, paddingTop: 42, paddingBottom: 42, backgroundColor: '#0D1222' },
   authBrandMark: { width: 72, height: 72, borderRadius: 24, backgroundColor: '#7658F5', alignItems: 'center', justifyContent: 'center', marginBottom: 16, borderWidth: 1, borderColor: '#A99BFF' },
-  authBrandIcon: { color: '#FFFFFF', fontSize: 38, fontWeight: '900' },
+  brandWave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 },
+  brandWaveBar: { width: 4, borderRadius: 4, backgroundColor: '#FFFFFF' },
   authEyebrow: { color: '#A99BFF', fontSize: 9, fontWeight: '900', letterSpacing: 2.1, marginBottom: 8 },
   authMainTitle: { color: '#FFFFFF', fontSize: 30, fontWeight: '900', textAlign: 'center' },
   authSubtitle: { color: '#AEB8CD', marginTop: 8, textAlign: 'center', fontSize: 13 },
@@ -3072,6 +3082,7 @@ const styles = StyleSheet.create({
   profileReadOnly: { color: '#E6EAF4', backgroundColor: '#111A2D', borderRadius: 12, padding: 14, marginBottom: 14, overflow: 'hidden' },
   heroCard: { width: '100%', overflow: 'hidden', backgroundColor: '#222044', borderRadius: 26, padding: 21, borderWidth: 1, borderColor: '#51458C', marginBottom: 28 },
   heroGlow: { position: 'absolute', width: 190, height: 190, borderRadius: 95, backgroundColor: '#5946A8', opacity: 0.28, right: -65, top: -75 },
+  heroGlowSecondary: { position: 'absolute', width: 125, height: 125, borderRadius: 63, backgroundColor: '#2E8BCE', opacity: 0.11, left: -55, bottom: -48 },
   heroEyebrow: { color: '#BDB3FF', fontSize: 10, fontWeight: '800', letterSpacing: 2 },
   heroTitle: { color: '#FFFFFF', fontSize: 29, lineHeight: 37, fontWeight: '900', marginTop: 12 },
   heroSubtitle: { color: '#C7C2E7', fontSize: 13, marginTop: 7 },
