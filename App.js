@@ -321,14 +321,14 @@ export default function App() {
     if (!authReady || !appLanguageReady || permissionIntroShownRef.current) return;
     permissionIntroShownRef.current = true;
     let active = true;
-    AsyncStorage.getItem('voice-entry-ai-permission-intro-v1')
+    AsyncStorage.getItem('voice-entry-ai-permission-intro-v2')
       .then((seen) => {
         if (!active || seen) return;
         Alert.alert(
           t('Voice Entry AI அனுமதிகள்'),
           t('இந்த App-ல் Voice Entry-க்கு Microphone, ஆவணப் படம் எடுக்க Camera, படங்களைத் தேர்வு செய்ய Photos அனுமதி தேவை. ஒவ்வொரு வசதியையும் முதலில் பயன்படுத்தும்போது Android அனுமதி கேட்கும். All Apps Assistant பயன்படுத்தினால் Accessibility அனுமதியை Android Settings-ல் நீங்களே இயக்க வேண்டும். தேவையில்லாத அனுமதியை வழங்க வேண்டாம்.'),
           [{ text: t('சரி, தொடரலாம்'), onPress: () => {
-            AsyncStorage.setItem('voice-entry-ai-permission-intro-v1', '1').catch(() => {});
+            AsyncStorage.setItem('voice-entry-ai-permission-intro-v2', '1').catch(() => {});
             // Ask for microphone and speech-recognition permissions during first app setup,
             // using Android's native runtime permission dialog (not the Settings screen).
             ExpoSpeechRecognitionModule.requestPermissionsAsync()
