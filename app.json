@@ -40,7 +40,10 @@
       }
     },
     "android": {
-      "package": "com.nambikkai.voiceentryai"
+      "package": "com.nambikkai.voiceentryai",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     }
   }
 }
