@@ -79,6 +79,18 @@ export default function App() {
   };
   const changeAppLanguage = (code) => {
     setAppLanguage(code);
+    // Keep the speech language aligned with the selected app language by default.
+    // Users can still choose a different voice language from the Voice Language control.
+    const matchingVoiceLanguage = { ta: 'ta-IN', en: 'en-IN', hi: 'hi-IN' }[code];
+    if (matchingVoiceLanguage) setLanguage(matchingVoiceLanguage);
+    // Status text is stored as translated strings. Re-translate it as well so
+    // switching the app language updates the currently visible notices immediately.
+    setMessage((current) => translateAppText(current, code));
+    setFormNotice((current) => translateAppText(current, code));
+    setScanNotice((current) => translateAppText(current, code));
+    setProfileNotice((current) => translateAppText(current, code));
+    setPendingExternalError((current) => translateAppText(current, code));
+    setPdfPreviewError((current) => translateAppText(current, code));
     AsyncStorage.setItem('voice-entry-ai-app-language-v1', code).catch(() => {});
   };
   const renderAppLanguageSelector = () => (
