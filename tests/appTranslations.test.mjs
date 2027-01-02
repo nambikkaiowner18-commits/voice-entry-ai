@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { APP_LANGUAGES, translateAppText } from '../src/core/appTranslations.js';
 
 test('app language choices are Tamil, English and Hindi', () => {
@@ -24,6 +25,17 @@ test('core home and scanner labels translate in all supported languages', () => 
   }
   assert.equal(translateAppText('Smart Scanner', 'en'), 'Smart Scanner');
   assert.equal(translateAppText('வணக்கம்!', 'hi'), 'नमस्ते!');
+});
+
+test('permission notices can be retranslated after the user changes app language', () => {
+  const tamil = translateAppText('Microphone permission அனுமதிக்கப்பட்டது. Voice Mode பயன்படுத்தத் தயாராக உள்ளது.', 'ta');
+  assert.equal(translateAppText(tamil, 'en'), 'Microphone permission is granted. Voice Mode is ready.');
+  assert.equal(translateAppText(tamil, 'hi'), 'Microphone की अनुमति मिल गई है। Voice Mode तैयार है।');
+});
+
+test('Android app manifest explicitly requests microphone permission', () => {
+  const appConfig = JSON.parse(readFileSync(new URL('../app.json', import.meta.url), 'utf8'));
+  assert.ok(appConfig.expo.android.permissions.includes('android.permission.RECORD_AUDIO'));
 });
 
 test('unknown text and language safely fall back to source Tamil text', () => {
